@@ -596,154 +596,475 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== DESIGN PATTERN ILLUSTRATION (STATIC, SINGLE PATTERN, RIGHT SIDE) =====
-const DesignPatternIllustration = () => {
+// ===== MODULAR GEOMETRIC DESIGN ILLUSTRATION =====
+const ModularGeometricDesign = () => {
+const containerRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+if (!containerRef.current || typeof window === "undefined") return;
+const ctx = gsap.context(() => {
+const modules = containerRef.current?.querySelectorAll(".geo-module");
+if (!modules) return;
+
+gsap.set(modules, { opacity: 0, scale: 0.7, y: 40 });
+
+ScrollTrigger.create({
+trigger: containerRef.current,
+start: "top 85%",
+onEnter: () => {
+gsap.to(modules, {
+opacity: 1,
+scale: 1,
+y: 0,
+duration: 0.8,
+stagger: 0.06,
+ease: "back.out(1.4)",
+});
+},
+once: true,
+});
+
+modules.forEach((mod, i) => {
+gsap.to(mod, {
+y: i % 2 === 0 ? -8 : 8,
+duration: 3 + (i % 3) * 0.5,
+yoyo: true,
+repeat: -1,
+ease: "sine.inOut",
+delay: i * 0.15,
+});
+});
+}, containerRef);
+
+return () => ctx.revert();
+}, []);
+
+const moduleBase = {
+transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+cursor: "pointer",
+};
+
 return (
 <div 
+ref={containerRef}
 style={{
 width: "100%",
+marginTop: "60px",
+marginBottom: "80px",
+display: "grid",
+gridTemplateColumns: "repeat(12, 1fr)",
+gridAutoRows: "minmax(60px, auto)",
+gap: "16px",
 maxWidth: "1400px",
-margin: "40px auto 60px auto",
+margin: "60px auto 80px auto",
 padding: "0 40px",
 boxSizing: "border-box",
-display: "flex",
-justifyContent: "flex-end",
 }}
 >
 <div 
+className="geo-module"
 style={{
-width: "520px",
-height: "420px",
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 3",
 backgroundColor: BLUE,
-borderRadius: "32px",
+borderRadius: "24px",
 position: "relative",
 overflow: "hidden",
-boxShadow: "0 20px 60px rgba(13,60,252,0.25)",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
 }}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; e.currentTarget.style.boxShadow = "0 20px 50px rgba(13,60,252,0.35)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; e.currentTarget.style.boxShadow = "0 12px 40px rgba(13,60,252,0.25)"; }}
+>
+<div style={{
+position: "absolute",
+top: "24px",
+left: "24px",
+right: "24px",
+bottom: "24px",
+display: "flex",
+flexDirection: "column",
+justifyContent: "space-between",
+}}>
+<div style={{
+width: "48px",
+height: "48px",
+borderRadius: "12px",
+backgroundColor: WHITE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+width: "20px",
+height: "20px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+}} />
+</div>
+<div>
+<div style={{
+fontSize: "14px",
+fontWeight: 700,
+color: WHITE,
+opacity: 0.8,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.1em",
+textTransform: "uppercase",
+marginBottom: "8px",
+}}>Module 01</div>
+<div style={{
+fontSize: "28px",
+fontWeight: 800,
+color: WHITE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.02em",
+lineHeight: 1.1,
+}}>Design</div>
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 2",
+backgroundColor: LIME,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(227,251,150,0.3)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+display: "grid",
+gridTemplateColumns: "repeat(3, 1fr)",
+gap: "8px",
+}}>
+{[0,1,2,3,4,5,6,7,8].map((i) => (
+<div key={i} style={{
+width: "20px",
+height: "20px",
+borderRadius: "4px",
+backgroundColor: i % 2 === 0 ? BLACK : BLUE,
+opacity: 0.85,
+}} />
+))}
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 3",
+backgroundColor: BLACK,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
 >
 <svg 
-viewBox="0 0 520 420" 
+viewBox="0 0 200 200" 
 style={{ 
+position: "absolute", 
+inset: 0, 
 width: "100%", 
-height: "100%", 
-display: "block",
+height: "100%",
 }}
-preserveAspectRatio="xMidYMid slice"
 >
-{/* Grid pattern background */}
+<circle cx="100" cy="100" r="60" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.3" />
+<circle cx="100" cy="100" r="40" fill="none" stroke={LIME} strokeWidth="2" opacity="0.6" />
+<circle cx="100" cy="100" r="20" fill={BLUE} />
+<line x1="40" y1="100" x2="160" y2="100" stroke={WHITE} strokeWidth="1" opacity="0.3" />
+<line x1="100" y1="40" x2="100" y2="160" stroke={WHITE} strokeWidth="1" opacity="0.3" />
+</svg>
+<div style={{
+position: "absolute",
+bottom: "24px",
+left: "24px",
+color: WHITE,
+fontFamily: FONT_FAMILY,
+}}>
+<div style={{ fontSize: "12px", fontWeight: 700, opacity: 0.6, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "4px" }}>Module 03</div>
+<div style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em" }}>System</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLUE}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLUE; const svgs = e.currentTarget.querySelectorAll("svg *"); svgs.forEach((s: any) => { if (s.getAttribute("stroke") === BLUE) s.setAttribute("stroke", WHITE); if (s.getAttribute("fill") === BLUE) s.setAttribute("fill", WHITE); }); }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; const svgs = e.currentTarget.querySelectorAll("svg *"); svgs.forEach((s: any) => { if (s.getAttribute("stroke") === WHITE) s.setAttribute("stroke", BLUE); if (s.getAttribute("fill") === WHITE) s.setAttribute("fill", BLUE); }); }}
+>
+<svg viewBox="0 0 100 100" style={{ width: "100%", height: "100%", padding: "24px", boxSizing: "border-box" }}>
+<polygon points="50,15 85,75 15,75" fill="none" stroke={BLUE} strokeWidth="3" strokeLinejoin="round" />
+<circle cx="50" cy="55" r="8" fill={BLUE} />
+</svg>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 3",
+backgroundColor: BLUE,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "grid",
+gridTemplateColumns: "repeat(2, 1fr)",
+gridTemplateRows: "repeat(2, 1fr)",
+gap: "12px",
+padding: "24px",
+}}>
+<div style={{ backgroundColor: WHITE, borderRadius: "16px" }} />
+<div style={{ backgroundColor: LIME, borderRadius: "16px" }} />
+<div style={{ backgroundColor: LIME, borderRadius: "16px" }} />
+<div style={{ backgroundColor: WHITE, borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+<div style={{ width: "24px", height: "24px", borderRadius: "50%", backgroundColor: BLUE }} />
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLACK}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLACK; }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+display: "flex",
+gap: "6px",
+}}>
+{[0,1,2,3,4].map((i) => (
+<div key={i} style={{
+width: "8px",
+height: `${40 + i * 15}px`,
+backgroundColor: i === 2 ? BLUE : BLACK,
+borderRadius: "4px",
+}} />
+))}
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 1",
+backgroundColor: LIME,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "80px",
+display: "flex",
+alignItems: "center",
+padding: "0 24px",
+boxShadow: "0 8px 24px rgba(227,251,150,0.3)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateX(4px)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateX(0)"; }}
+>
+<div style={{
+fontSize: "18px",
+fontWeight: 800,
+color: BLACK,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.02em",
+}}>MODULAR</div>
+<div style={{
+marginLeft: "auto",
+width: "32px",
+height: "32px",
+borderRadius: "50%",
+backgroundColor: BLACK,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<ArrowRightIcon size={16} color={LIME} />
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 6",
+gridRow: "span 2",
+backgroundColor: BLACK,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
+>
+<svg viewBox="0 0 400 160" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
 <defs>
-<pattern id="dot-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-<circle cx="20" cy="20" r="1.5" fill={WHITE} opacity="0.15" />
-</pattern>
-<pattern id="line-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-<path d="M 40 0 L 0 0 0 40" fill="none" stroke={WHITE} strokeWidth="0.5" opacity="0.08" />
+<pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+<path d="M 20 0 L 0 0 0 20" fill="none" stroke={WHITE} strokeWidth="0.5" opacity="0.15" />
 </pattern>
 </defs>
+<rect width="400" height="160" fill="url(#grid-pattern)" />
+<circle cx="80" cy="80" r="40" fill={BLUE} />
+<circle cx="80" cy="80" r="25" fill={LIME} />
+<rect x="160" y="40" width="80" height="80" fill={WHITE} opacity="0.9" />
+<rect x="175" y="55" width="50" height="50" fill={BLUE} />
+<polygon points="320,40 360,120 280,120" fill={LIME} />
+</svg>
+<div style={{
+position: "absolute",
+bottom: "20px",
+left: "24px",
+color: WHITE,
+fontFamily: FONT_FAMILY,
+}}>
+<div style={{ fontSize: "11px", fontWeight: 700, opacity: 0.6, letterSpacing: "0.15em", textTransform: "uppercase" }}>Geometric</div>
+<div style={{ fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em" }}>Composition</div>
+</div>
+</div>
 
-<rect width="520" height="420" fill="url(#line-grid)" />
-<rect width="520" height="420" fill="url(#dot-grid)" />
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLUE}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLUE; const inner = e.currentTarget.querySelector(".inner-circle") as HTMLElement; if (inner) inner.style.backgroundColor = WHITE; const text = e.currentTarget.querySelector(".inner-text") as HTMLElement; if (text) text.style.color = WHITE; }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; const inner = e.currentTarget.querySelector(".inner-circle") as HTMLElement; if (inner) inner.style.backgroundColor = BLUE; const text = e.currentTarget.querySelector(".inner-text") as HTMLElement; if (text) text.style.color = BLUE; }}
+>
+<div style={{ textAlign: "center" }}>
+<div 
+className="inner-circle"
+style={{
+width: "80px",
+height: "80px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+margin: "0 auto 12px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+transition: "background-color 0.3s ease",
+}}
+>
+<div style={{
+width: "30px",
+height: "30px",
+borderRadius: "50%",
+backgroundColor: WHITE,
+}} />
+</div>
+<div 
+className="inner-text"
+style={{
+fontSize: "13px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.1em",
+textTransform: "uppercase",
+transition: "color 0.3s ease",
+}}>Circle</div>
+</div>
+</div>
 
-{/* Large circle - top left */}
-<circle cx="80" cy="90" r="120" fill="none" stroke={LIME} strokeWidth="2" opacity="0.6" />
-<circle cx="80" cy="90" r="80" fill="none" stroke={WHITE} strokeWidth="1.5" opacity="0.4" />
-<circle cx="80" cy="90" r="40" fill={LIME} opacity="0.9" />
-
-{/* Diagonal lines */}
-<line x1="200" y1="0" x2="520" y2="320" stroke={WHITE} strokeWidth="1" opacity="0.2" />
-<line x1="240" y1="0" x2="520" y2="280" stroke={WHITE} strokeWidth="1" opacity="0.2" />
-<line x1="280" y1="0" x2="520" y2="240" stroke={WHITE} strokeWidth="1" opacity="0.2" />
-
-{/* Square grid - center right */}
-<g transform="translate(280, 140)">
-{[0,1,2,3].map((row) => (
-[0,1,2,3].map((col) => {
-const filled = (row + col) % 2 === 0;
-return (
-<rect 
-key={`${row}-${col}`}
-x={col * 32} 
-y={row * 32} 
-width="28" 
-height="28" 
-fill={filled ? WHITE : LIME} 
-opacity={filled ? 0.9 : 0.7}
-rx="2"
-/>
-);
-})
-))}
-</g>
-
-{/* Triangle - bottom left */}
-<polygon 
-points="40,380 140,380 90,280" 
-fill="none" 
-stroke={WHITE} 
-strokeWidth="2" 
-opacity="0.7"
-/>
-<polygon 
-points="60,370 120,370 90,310" 
-fill={LIME} 
-opacity="0.8"
-/>
-
-{/* Circle arc - bottom right */}
-<path 
-d="M 420 420 A 100 100 0 0 1 520 320" 
-fill="none" 
-stroke={LIME} 
-strokeWidth="3" 
-opacity="0.8"
-/>
-<path 
-d="M 380 420 A 140 140 0 0 1 520 280" 
-fill="none" 
-stroke={WHITE} 
-strokeWidth="1.5" 
-opacity="0.4"
-/>
-
-{/* Small dots cluster */}
-<g>
-<circle cx="220" cy="60" r="4" fill={WHITE} />
-<circle cx="240" cy="50" r="3" fill={LIME} />
-<circle cx="260" cy="70" r="5" fill={WHITE} opacity="0.8" />
-<circle cx="230" cy="85" r="2.5" fill={LIME} />
-</g>
-
-{/* Cross shape */}
-<g transform="translate(460, 80)">
-<rect x="-3" y="-20" width="6" height="40" fill={WHITE} opacity="0.9" rx="2" />
-<rect x="-20" y="-3" width="40" height="6" fill={WHITE} opacity="0.9" rx="2" />
-</g>
-
-{/* Horizontal bars */}
-<g transform="translate(180, 320)">
-<rect x="0" y="0" width="80" height="6" fill={WHITE} opacity="0.9" rx="3" />
-<rect x="0" y="14" width="60" height="6" fill={LIME} opacity="0.9" rx="3" />
-<rect x="0" y="28" width="100" height="6" fill={WHITE} opacity="0.6" rx="3" />
-</g>
-
-{/* Concentric arcs */}
-<path d="M 0 200 A 80 80 0 0 1 80 120" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.5" />
-<path d="M 0 220 A 100 100 0 0 1 100 120" fill="none" stroke={LIME} strokeWidth="1.5" opacity="0.6" />
-
-{/* Diamond shape */}
-<g transform="translate(400, 200)">
-<polygon 
-points="0,-30 30,0 0,30 -30,0" 
-fill="none" 
-stroke={WHITE} 
-strokeWidth="2" 
-opacity="0.8"
-/>
-<polygon 
-points="0,-18 18,0 0,18 -18,0" 
-fill={LIME} 
-opacity="0.9"
-/>
-</g>
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: BLUE,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "rotate(2deg) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "rotate(0) scale(1)"; }}
+>
+<svg viewBox="0 0 120 120" style={{ width: "70%", height: "70%" }}>
+<rect x="20" y="20" width="40" height="40" fill={WHITE} rx="4" />
+<rect x="60" y="60" width="40" height="40" fill={LIME} rx="4" />
+<rect x="60" y="20" width="40" height="40" fill={WHITE} opacity="0.5" rx="4" />
+<rect x="20" y="60" width="40" height="40" fill={LIME} opacity="0.5" rx="4" />
 </svg>
 </div>
 </div>
@@ -965,6 +1286,69 @@ return (
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
+
+{/* ===== SECTION BARU: ACHIEVEMENTS 2024 - 2026 (BG PUTIH, TEKS BIRU) ===== */}
+<div style={{
+marginTop: "24px",
+width: "100%",
+backgroundColor: WHITE,
+borderRadius: "16px",
+padding: "28px 32px",
+display: "flex",
+alignItems: "center",
+justifyContent: "space-between",
+gap: "20px",
+flexWrap: "wrap",
+boxShadow: "0 8px 24px rgba(13,60,252,0.15)",
+border: `2px solid ${BLUE}`,
+}}>
+<div style={{
+display: "flex",
+alignItems: "center",
+gap: "20px",
+flex: 1,
+minWidth: "280px",
+}}>
+<div style={{
+width: "56px",
+height: "56px",
+borderRadius: "14px",
+backgroundColor: BLUE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+flexShrink: 0,
+}}>
+<ArrowRightIcon size={28} color={WHITE} />
+</div>
+<div style={{
+fontSize: "50px",
+fontWeight: 700,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.03em",
+lineHeight: 1.05,
+}}>
+Achievements in 2024 - 2026
+</div>
+</div>
+<div style={{
+display: "flex",
+alignItems: "center",
+gap: "8px",
+color: BLUE,
+fontSize: "14px",
+fontWeight: 700,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.08em",
+textTransform: "uppercase",
+}}>
+<span>Milestone Progress</span>
+<ArrowRightIcon size={18} color={BLUE} />
+</div>
+</div>
+{/* ===== AKHIR SECTION ACHIEVEMENTS ===== */}
+
 </div>
 </div>
 <div style={{ maxWidth: "1400px", margin: "40px auto 0 auto", paddingTop: "20px", borderTop: "1px solid rgba(255,255,255,0.2)", position: "relative", zIndex: 1 }}>
@@ -2780,7 +3164,7 @@ return (
 <span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
 {appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
 </span>
-<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
+<StabiloBadge label={meta.label} bg={meta.bg} text={meta.text} border={meta.border} size="sm" />
 </div>
 )}
 <button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -3899,8 +4283,8 @@ Providing ease<br />without cost in all products
 </div>
 </div>
 
-{/* ===== DESIGN PATTERN ILLUSTRATION (STATIC, SINGLE PATTERN, RIGHT SIDE) ===== */}
-<DesignPatternIllustration />
+{/* ===== MODULAR GEOMETRIC DESIGN ILLUSTRATION ===== */}
+<ModularGeometricDesign />
 
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
