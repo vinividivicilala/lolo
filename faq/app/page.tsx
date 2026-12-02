@@ -811,40 +811,31 @@ return (
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
-{/* ===== SECTION ACHIEVEMENTS 2024 - 2026 (BG PUTIH, TEKS BIRU, 50PX, ARROW SVG) ===== */}
+{/* ===== SECTION ACHIEVEMENTS - BG PUTIH TEKS BIRU ===== */}
 <div style={{
 backgroundColor: WHITE,
 borderRadius: "16px",
 padding: "24px 28px",
 display: "flex",
 alignItems: "center",
-justifyContent: "space-between",
+justifyContent: "flex-end",
 gap: "20px",
-boxShadow: "0 6px 24px rgba(255,255,255,0.15)",
-border: `1.5px solid ${WHITE}`,
+boxShadow: "0 6px 24px rgba(0,0,0,0.08)",
+width: "100%",
+boxSizing: "border-box",
 }}>
-<div style={{
+<span style={{
 fontSize: "50px",
-fontWeight: 400,
+fontWeight: 700,
 color: BLUE,
 fontFamily: FONT_FAMILY,
 letterSpacing: "-0.03em",
-lineHeight: 1.05,
-margin: 0,
-whiteSpace: "nowrap",
+lineHeight: 1,
+textAlign: "right",
 }}>
-Achievements in 2024 - 2026
-</div>
-<div style={{
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-flexShrink: 0,
-}}>
-<svg width="50" height="50" viewBox="0 0 24 24" fill="none" style={{ display: "block" }}>
-<path d="M5 12H19M19 12L13 6M19 12L13 18" stroke={BLUE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-</svg>
-</div>
+Achievements in<br />2024 — 2026
+</span>
+<ArrowRightIcon size={50} color={BLUE} />
 </div>
 </div>
 </div>
@@ -3238,7 +3229,6 @@ const renderSearchBar = () => (
 </div>
 );
 
-// ===== RENDER CHATBOT MODE =====
 const renderChatbotMode = () => {
 const effUser = getEffectiveUser();
   
