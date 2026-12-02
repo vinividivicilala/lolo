@@ -596,6 +596,647 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
+// ===== MODULAR GEOMETRIC DESIGN ILLUSTRATION =====
+const ModularGeometricDesign = () => {
+const containerRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+if (!containerRef.current || typeof window === "undefined") return;
+const ctx = gsap.context(() => {
+const modules = containerRef.current?.querySelectorAll(".geo-module");
+if (!modules) return;
+
+gsap.set(modules, { opacity: 0, scale: 0.7, y: 40 });
+
+ScrollTrigger.create({
+trigger: containerRef.current,
+start: "top 85%",
+onEnter: () => {
+gsap.to(modules, {
+opacity: 1,
+scale: 1,
+y: 0,
+duration: 0.8,
+stagger: 0.06,
+ease: "back.out(1.4)",
+});
+},
+once: true,
+});
+
+modules.forEach((mod, i) => {
+gsap.to(mod, {
+y: i % 2 === 0 ? -8 : 8,
+duration: 3 + (i % 3) * 0.5,
+yoyo: true,
+repeat: -1,
+ease: "sine.inOut",
+delay: i * 0.15,
+});
+});
+}, containerRef);
+
+return () => ctx.revert();
+}, []);
+
+const moduleBase = {
+transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+cursor: "pointer",
+};
+
+return (
+<div 
+ref={containerRef}
+style={{
+width: "100%",
+display: "grid",
+gridTemplateColumns: "repeat(12, 1fr)",
+gridAutoRows: "minmax(60px, auto)",
+gap: "16px",
+maxWidth: "1400px",
+margin: "60px auto 80px auto",
+padding: "0 40px",
+boxSizing: "border-box",
+}}
+>
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 3",
+backgroundColor: BLUE,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; e.currentTarget.style.boxShadow = "0 20px 50px rgba(13,60,252,0.35)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; e.currentTarget.style.boxShadow = "0 12px 40px rgba(13,60,252,0.25)"; }}
+>
+<div style={{
+position: "absolute",
+top: "24px",
+left: "24px",
+right: "24px",
+bottom: "24px",
+display: "flex",
+flexDirection: "column",
+justifyContent: "space-between",
+}}>
+<div style={{
+width: "48px",
+height: "48px",
+borderRadius: "12px",
+backgroundColor: WHITE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+width: "20px",
+height: "20px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+}} />
+</div>
+<div>
+<div style={{
+fontSize: "14px",
+fontWeight: 700,
+color: WHITE,
+opacity: 0.8,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.1em",
+textTransform: "uppercase",
+marginBottom: "8px",
+}}>Module 01</div>
+<div style={{
+fontSize: "28px",
+fontWeight: 800,
+color: WHITE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.02em",
+lineHeight: 1.1,
+}}>Design</div>
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 2",
+backgroundColor: LIME,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(227,251,150,0.3)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+display: "grid",
+gridTemplateColumns: "repeat(3, 1fr)",
+gap: "8px",
+}}>
+{[0,1,2,3,4,5,6,7,8].map((i) => (
+<div key={i} style={{
+width: "20px",
+height: "20px",
+borderRadius: "4px",
+backgroundColor: i % 2 === 0 ? BLACK : BLUE,
+opacity: 0.85,
+}} />
+))}
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 4",
+gridRow: "span 3",
+backgroundColor: BLACK,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
+>
+<svg 
+viewBox="0 0 200 200" 
+style={{ 
+position: "absolute", 
+inset: 0, 
+width: "100%", 
+height: "100%",
+}}
+>
+<circle cx="100" cy="100" r="60" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.3" />
+<circle cx="100" cy="100" r="40" fill="none" stroke={LIME} strokeWidth="2" opacity="0.6" />
+<circle cx="100" cy="100" r="20" fill={BLUE} />
+<line x1="40" y1="100" x2="160" y2="100" stroke={WHITE} strokeWidth="1" opacity="0.3" />
+<line x1="100" y1="40" x2="100" y2="160" stroke={WHITE} strokeWidth="1" opacity="0.3" />
+</svg>
+<div style={{
+position: "absolute",
+bottom: "24px",
+left: "24px",
+color: WHITE,
+fontFamily: FONT_FAMILY,
+}}>
+<div style={{ fontSize: "12px", fontWeight: 700, opacity: 0.6, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "4px" }}>Module 03</div>
+<div style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em" }}>System</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLUE}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLUE; const svgs = e.currentTarget.querySelectorAll("svg *"); svgs.forEach((s: any) => { if (s.getAttribute("stroke") === BLUE) s.setAttribute("stroke", WHITE); if (s.getAttribute("fill") === BLUE) s.setAttribute("fill", WHITE); }); }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; const svgs = e.currentTarget.querySelectorAll("svg *"); svgs.forEach((s: any) => { if (s.getAttribute("stroke") === WHITE) s.setAttribute("stroke", BLUE); if (s.getAttribute("fill") === WHITE) s.setAttribute("fill", BLUE); }); }}
+>
+<svg viewBox="0 0 100 100" style={{ width: "100%", height: "100%", padding: "24px", boxSizing: "border-box" }}>
+<polygon points="50,15 85,75 15,75" fill="none" stroke={BLUE} strokeWidth="3" strokeLinejoin="round" />
+<circle cx="50" cy="55" r="8" fill={BLUE} />
+</svg>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 3",
+backgroundColor: BLUE,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "240px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0) scale(1)"; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "grid",
+gridTemplateColumns: "repeat(2, 1fr)",
+gridTemplateRows: "repeat(2, 1fr)",
+gap: "12px",
+padding: "24px",
+}}>
+<div style={{ backgroundColor: WHITE, borderRadius: "16px" }} />
+<div style={{ backgroundColor: LIME, borderRadius: "16px" }} />
+<div style={{ backgroundColor: LIME, borderRadius: "16px" }} />
+<div style={{ backgroundColor: WHITE, borderRadius: "16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+<div style={{ width: "24px", height: "24px", borderRadius: "50%", backgroundColor: BLUE }} />
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLACK}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLACK; }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; }}
+>
+<div style={{
+position: "absolute",
+inset: 0,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<div style={{
+display: "flex",
+gap: "6px",
+}}>
+{[0,1,2,3,4].map((i) => (
+<div key={i} style={{
+width: "8px",
+height: `${40 + i * 15}px`,
+backgroundColor: i === 2 ? BLUE : BLACK,
+borderRadius: "4px",
+}} />
+))}
+</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 1",
+backgroundColor: LIME,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "80px",
+display: "flex",
+alignItems: "center",
+padding: "0 24px",
+boxShadow: "0 8px 24px rgba(227,251,150,0.3)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateX(4px)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateX(0)"; }}
+>
+<div style={{
+fontSize: "18px",
+fontWeight: 800,
+color: BLACK,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.02em",
+}}>MODULAR</div>
+<div style={{
+marginLeft: "auto",
+width: "32px",
+height: "32px",
+borderRadius: "50%",
+backgroundColor: BLACK,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}>
+<ArrowRightIcon size={16} color={LIME} />
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 6",
+gridRow: "span 2",
+backgroundColor: BLACK,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(0,0,0,0.25)",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
+>
+<svg viewBox="0 0 400 160" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+<defs>
+<pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+<path d="M 20 0 L 0 0 0 20" fill="none" stroke={WHITE} strokeWidth="0.5" opacity="0.15" />
+</pattern>
+</defs>
+<rect width="400" height="160" fill="url(#grid-pattern)" />
+<circle cx="80" cy="80" r="40" fill={BLUE} />
+<circle cx="80" cy="80" r="25" fill={LIME} />
+<rect x="160" y="40" width="80" height="80" fill={WHITE} opacity="0.9" />
+<rect x="175" y="55" width="50" height="50" fill={BLUE} />
+<polygon points="320,40 360,120 280,120" fill={LIME} />
+</svg>
+<div style={{
+position: "absolute",
+bottom: "20px",
+left: "24px",
+color: WHITE,
+fontFamily: FONT_FAMILY,
+}}>
+<div style={{ fontSize: "11px", fontWeight: 700, opacity: 0.6, letterSpacing: "0.15em", textTransform: "uppercase" }}>Geometric</div>
+<div style={{ fontSize: "20px", fontWeight: 800, letterSpacing: "-0.02em" }}>Composition</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: WHITE,
+border: `2px solid ${BLUE}`,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = BLUE; const inner = e.currentTarget.querySelector(".inner-circle") as HTMLElement; if (inner) inner.style.backgroundColor = WHITE; const text = e.currentTarget.querySelector(".inner-text") as HTMLElement; if (text) text.style.color = WHITE; }}
+onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = WHITE; const inner = e.currentTarget.querySelector(".inner-circle") as HTMLElement; if (inner) inner.style.backgroundColor = BLUE; const text = e.currentTarget.querySelector(".inner-text") as HTMLElement; if (text) text.style.color = BLUE; }}
+>
+<div style={{ textAlign: "center" }}>
+<div 
+className="inner-circle"
+style={{
+width: "80px",
+height: "80px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+margin: "0 auto 12px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+transition: "background-color 0.3s ease",
+}}
+>
+<div style={{
+width: "30px",
+height: "30px",
+borderRadius: "50%",
+backgroundColor: WHITE,
+}} />
+</div>
+<div 
+className="inner-text"
+style={{
+fontSize: "13px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.1em",
+textTransform: "uppercase",
+transition: "color 0.3s ease",
+}}>Circle</div>
+</div>
+</div>
+
+<div 
+className="geo-module"
+style={{
+...moduleBase,
+gridColumn: "span 3",
+gridRow: "span 2",
+backgroundColor: BLUE,
+borderRadius: "24px",
+position: "relative",
+overflow: "hidden",
+minHeight: "160px",
+boxShadow: "0 12px 40px rgba(13,60,252,0.25)",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+}}
+onMouseEnter={(e) => { e.currentTarget.style.transform = "rotate(2deg) scale(1.02)"; }}
+onMouseLeave={(e) => { e.currentTarget.style.transform = "rotate(0) scale(1)"; }}
+>
+<svg viewBox="0 0 120 120" style={{ width: "70%", height: "70%" }}>
+<rect x="20" y="20" width="40" height="40" fill={WHITE} rx="4" />
+<rect x="60" y="60" width="40" height="40" fill={LIME} rx="4" />
+<rect x="60" y="20" width="40" height="40" fill={WHITE} opacity="0.5" rx="4" />
+<rect x="20" y="60" width="40" height="40" fill={LIME} opacity="0.5" rx="4" />
+</svg>
+</div>
+</div>
+);
+};
+
+// ===== ACHIEVEMENTS SECTION - NEW =====
+const AchievementsSection = () => {
+const sectionRef = useRef<HTMLDivElement>(null);
+const titleRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+if (!sectionRef.current || typeof window === "undefined") return;
+const ctx = gsap.context(() => {
+gsap.fromTo(sectionRef.current, 
+{ opacity: 0, y: 60 },
+{ 
+opacity: 1, 
+y: 0, 
+duration: 1, 
+ease: "power3.out",
+scrollTrigger: {
+trigger: sectionRef.current,
+start: "top 85%",
+toggleActions: "play none none reverse",
+}
+}
+);
+}, sectionRef);
+return () => ctx.revert();
+}, []);
+
+return (
+<div 
+ref={sectionRef}
+style={{ 
+width: "100%", 
+backgroundColor: WHITE, 
+borderRadius: "32px", 
+padding: "60px 50px", 
+marginTop: "40px",
+marginBottom: "20px",
+boxSizing: "border-box",
+border: `2px solid ${BLUE}`,
+position: "relative",
+overflow: "hidden",
+}}
+>
+{/* Background decorative elements */}
+<div style={{
+position: "absolute",
+top: "-80px",
+right: "-80px",
+width: "300px",
+height: "300px",
+borderRadius: "50%",
+backgroundColor: `${BLUE}08`,
+pointerEvents: "none",
+}} />
+<div style={{
+position: "absolute",
+bottom: "-60px",
+left: "-60px",
+width: "200px",
+height: "200px",
+borderRadius: "50%",
+backgroundColor: `${LIME}30`,
+pointerEvents: "none",
+}} />
+
+<div style={{ 
+display: "flex", 
+alignItems: "center", 
+justifyContent: "space-between", 
+gap: "40px",
+flexWrap: "wrap",
+position: "relative",
+zIndex: 1,
+}}>
+{/* LEFT: Title with arrow */}
+<div ref={titleRef} style={{ display: "flex", alignItems: "center", gap: "24px", flex: "1 1 auto", minWidth: "300px" }}>
+<div style={{
+fontSize: "50px",
+fontWeight: 700,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.03em",
+lineHeight: 1.05,
+margin: 0,
+}}>
+Achievements in<br />2024 — 2026
+</div>
+<div style={{
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+width: "80px",
+height: "80px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+flexShrink: 0,
+boxShadow: "0 8px 24px rgba(13,60,252,0.3)",
+}}>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+<path d="M5 12H19M19 12L13 6M19 12L13 18" stroke={WHITE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+</svg>
+</div>
+</div>
+
+{/* RIGHT: Stats */}
+<div style={{ display: "flex", gap: "40px", flexWrap: "wrap" }}>
+<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+<div style={{ 
+fontSize: "48px", 
+fontWeight: 800, 
+color: BLUE, 
+fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.03em",
+lineHeight: 1,
+}}>10K+</div>
+<div style={{ 
+fontSize: "12px", 
+fontWeight: 700, 
+color: BLUE, 
+opacity: 0.7,
+fontFamily: FONT_FAMILY,
+textTransform: "uppercase",
+letterSpacing: "0.1em",
+}}>Active Users</div>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+<div style={{ 
+fontSize: "48px", 
+fontWeight: 800, 
+color: BLUE, 
+fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.03em",
+lineHeight: 1,
+}}>50+</div>
+<div style={{ 
+fontSize: "12px", 
+fontWeight: 700, 
+color: BLUE, 
+opacity: 0.7,
+fontFamily: FONT_FAMILY,
+textTransform: "uppercase",
+letterSpacing: "0.1em",
+}}>Products</div>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+<div style={{ 
+fontSize: "48px", 
+fontWeight: 800, 
+color: BLUE, 
+fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.03em",
+lineHeight: 1,
+}}>99%</div>
+<div style={{ 
+fontSize: "12px", 
+fontWeight: 700, 
+color: BLUE, 
+opacity: 0.7,
+fontFamily: FONT_FAMILY,
+textTransform: "uppercase",
+letterSpacing: "0.1em",
+}}>Satisfaction</div>
+</div>
+</div>
+</div>
+</div>
+);
+};
+
 // ===== FARID VERIFIED PANEL =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
@@ -806,11 +1447,50 @@ return (
 </div>
 </div>
 ))}
-<div style={{ flex: "0 0 auto", minWidth: "200px" }}>
+<div style={{ flex: "0 0 auto", minWidth: "200px", display: "flex", flexDirection: "column", gap: "16px" }}>
 <a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "10px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: RED, borderRadius: "12px", boxShadow: "0 6px 24px rgba(220,38,38,0.35)", pointerEvents: "auto" }}>
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
+{/* ===== NEW: ACHIEVEMENTS BOX - BG PUTIH TEKS BIRU ===== */}
+<div style={{
+display: "flex",
+alignItems: "center",
+gap: "16px",
+backgroundColor: WHITE,
+borderRadius: "16px",
+padding: "20px 24px",
+boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
+minWidth: "320px",
+}}>
+<div style={{
+fontSize: "50px",
+fontWeight: 700,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.03em",
+lineHeight: 1,
+margin: 0,
+flex: 1,
+}}>
+Achievements<br />in 2024 — 2026
+</div>
+<div style={{
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+width: "60px",
+height: "60px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+flexShrink: 0,
+boxShadow: "0 6px 18px rgba(13,60,252,0.35)",
+}}>
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+<path d="M5 12H19M19 12L13 6M19 12L13 18" stroke={WHITE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+</svg>
+</div>
+</div>
 </div>
 </div>
 <div style={{ maxWidth: "1400px", margin: "40px auto 0 auto", paddingTop: "20px", borderTop: "1px solid rgba(255,255,255,0.2)", position: "relative", zIndex: 1 }}>
@@ -839,7 +1519,7 @@ return (
 );
 };
 
-// ===== NAVBAR BUTTON - DIPERBAIKI: ITEM PANEL BG PUTIH TEKS BIRU + ARROW 30PX =====
+// ===== NAVBAR BUTTON =====
 const NavbarButton = ({ label, panelTitle, panelDescription, panelImage, panelRightTitle, panelRightDescription, iconType, bigPanelWidth = 850, bigPanelHeight = 260, buttonColor = BLUE, buttonHoverColor = "#000000", panelColor = BLUE, iconButtonColor = "#000000", iconButtonHoverColor = BLUE, panelBoxColor = "rgba(255,255,255,0.12)", panelBoxBorder = "rgba(255,255,255,0.25)", labelTextColor = "#ffffff", labelTextHoverColor = "#ffffff", titleTextColor = "#ffffff", descriptionTextColor = "rgba(255,255,255,0.9)", iconComponent = null, isResources = false }: any) => {
 const [open, setOpen] = useState(false);
 const linesTopRef = useRef<SVGLineElement>(null);
@@ -861,7 +1541,6 @@ else gsap.to(panelRef.current, { opacity: 0, y: -20, scale: 0.96, duration: 0.25
 }, [open]);
 const strokeColor = open ? labelTextHoverColor : labelTextColor;
 
-// ===== KOMPONEN ITEM PANEL: BG PUTIH + TEKS BIRU + ICON + ARROW 30PX =====
 const PanelItem = ({ icon, title, description, linkHref = "#" }: { icon: React.ReactNode; title: string; description: string; linkHref?: string }) => (
 <Link href={linkHref} style={{ textDecoration: "none", display: "block" }}>
 <div style={{ 
@@ -2627,7 +3306,7 @@ return (
 <span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
 {appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
 </span>
-<StabiloBadge label={meta.label} bg={meta.bg} text={meta.text} border={meta.border} size="sm" />
+<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
 </div>
 )}
 <button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -2644,11 +3323,11 @@ const [messages, setMessages] = useState<AppealMessage[]>([]);
 const [messageText, setMessageText] = useState("");
 const [replyTo, setReplyTo] = useState<AppealMessage | null>(null);
 const [encryptionReady, setEncryptionReady] = useState(false);
-const [typingName, setTypingName] = useState<string | null>(null);
 const [status, setStatus] = useState<string>(appealTicket?.status || "waiting");
 const messagesEndRef = useRef<HTMLDivElement>(null);
 const chatRef = useRef<HTMLDivElement>(null);
 const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+const typingName = useRealtimeTypingAppeal(db, appealTicket?.id, user?.uid);
 useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
 useEffect(() => {
 if (!db || !appealTicket) return;
@@ -2666,10 +3345,9 @@ const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any)
 if (!snap.exists()) return;
 const d = snap.data();
 setStatus(d.status || "waiting");
-setTypingName(d.typing && d.typingUserId !== user?.uid ? (d.typingUserName || null) : null);
 });
 return () => unsub();
-}, [db, appealTicket, user]);
+}, [db, appealTicket]);
 useEffect(() => {
 if (!db || !appealTicket || !user) return;
 messages.filter((m) => m.senderId !== user.uid && m.senderId !== "system" && !m.read).forEach(async (msg) => { await updateDoc(doc(db, "appeal_tickets", appealTicket.id, "messages", msg.id), { read: true, deliveryStatus: "read" }); });
@@ -3204,7 +3882,6 @@ const renderSearchBar = () => (
 </div>
 );
 
-// ===== RENDER CHATBOT MODE =====
 const renderChatbotMode = () => {
 const effUser = getEffectiveUser();
   
@@ -3731,7 +4408,7 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 {/* ===== TEKS DESKRIPSI DI BAWAH JUDUL MENURU (AREA KONTEN UTAMA) ===== */}
 <div style={{ 
 marginTop: "20px",
-marginBottom: "40px",
+marginBottom: "20px",
 maxWidth: "1000px"
 }}>
 <div style={{ 
@@ -3746,6 +4423,10 @@ margin: 0
 Providing ease<br />without cost in all products
 </div>
 </div>
+
+{/* ===== MODULAR GEOMETRIC DESIGN ILLUSTRATION ===== */}
+<ModularGeometricDesign />
+
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
 {!isAdmin && showBannedAppealSection && bannedAppealTicket && (
