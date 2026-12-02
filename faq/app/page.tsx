@@ -596,385 +596,154 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== GEOMETRIC PATTERN DESIGN ILLUSTRATION (STATIC - NO HOVER, NO ANIMATION) =====
-const GeometricPatternDesign = () => {
+// ===== DESIGN PATTERN ILLUSTRATION (STATIC, SINGLE PATTERN, RIGHT SIDE) =====
+const DesignPatternIllustration = () => {
 return (
 <div 
 style={{
 width: "100%",
 maxWidth: "1400px",
-margin: "60px auto 80px auto",
+margin: "40px auto 60px auto",
 padding: "0 40px",
 boxSizing: "border-box",
-display: "grid",
-gridTemplateColumns: "repeat(12, 1fr)",
-gridTemplateRows: "repeat(4, auto)",
-gap: "16px",
+display: "flex",
+justifyContent: "flex-end",
 }}
 >
-{/* ROW 1: Large blue circle (left), LIME square grid (middle), Black triangle composition (right) */}
-<div style={{
-gridColumn: "span 4",
-gridRow: "span 2",
+<div 
+style={{
+width: "520px",
+height: "420px",
 backgroundColor: BLUE,
-borderRadius: "24px",
+borderRadius: "32px",
 position: "relative",
 overflow: "hidden",
-minHeight: "280px",
-aspectRatio: "1 / 1",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<svg viewBox="0 0 200 200" style={{ width: "75%", height: "75%" }}>
-<circle cx="100" cy="100" r="80" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.4" />
-<circle cx="100" cy="100" r="60" fill="none" stroke={LIME} strokeWidth="2" opacity="0.7" />
-<circle cx="100" cy="100" r="40" fill={WHITE} />
-<circle cx="100" cy="100" r="20" fill={BLUE} />
-<line x1="20" y1="100" x2="180" y2="100" stroke={WHITE} strokeWidth="1" opacity="0.3" />
-<line x1="100" y1="20" x2="100" y2="180" stroke={WHITE} strokeWidth="1" opacity="0.3" />
-<line x1="43" y1="43" x2="157" y2="157" stroke={WHITE} strokeWidth="1" opacity="0.2" />
-<line x1="157" y1="43" x2="43" y2="157" stroke={WHITE} strokeWidth="1" opacity="0.2" />
-</svg>
-<div style={{
-position: "absolute",
-top: "24px",
-left: "24px",
-fontSize: "11px",
-fontWeight: 800,
-color: WHITE,
-opacity: 0.7,
-letterSpacing: "0.15em",
-fontFamily: FONT_FAMILY,
-textTransform: "uppercase",
-}}>Pattern 01</div>
-</div>
-
-<div style={{
-gridColumn: "span 4",
-gridRow: "span 2",
-backgroundColor: LIME,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "280px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<div style={{
-display: "grid",
-gridTemplateColumns: "repeat(4, 1fr)",
-gridTemplateRows: "repeat(4, 1fr)",
-gap: "10px",
-width: "70%",
-height: "70%",
-}}>
-{Array.from({ length: 16 }).map((_, i) => {
-const colors = [BLUE, BLACK, WHITE, BLUE, BLACK, LIME, BLUE, BLACK, WHITE, BLUE, BLACK, LIME, BLUE, BLACK, WHITE, BLUE];
-const shapes = ["circle", "square", "triangle", "square", "square", "circle", "triangle", "square", "triangle", "square", "circle", "square", "square", "triangle", "square", "circle"];
-const shape = shapes[i];
-const color = colors[i];
-return (
-<div key={i} style={{
-width: "100%",
-height: "100%",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-{shape === "circle" && (
-<div style={{
-width: "70%",
-height: "70%",
-borderRadius: "50%",
-backgroundColor: color,
-}} />
-)}
-{shape === "square" && (
-<div style={{
-width: "70%",
-height: "70%",
-borderRadius: "6px",
-backgroundColor: color,
-}} />
-)}
-{shape === "triangle" && (
-<svg viewBox="0 0 40 40" style={{ width: "70%", height: "70%" }}>
-<polygon points="20,5 35,35 5,35" fill={color} />
-</svg>
-)}
-</div>
-);
-})}
-</div>
-<div style={{
-position: "absolute",
-bottom: "24px",
-right: "24px",
-fontSize: "11px",
-fontWeight: 800,
-color: BLACK,
-opacity: 0.6,
-letterSpacing: "0.15em",
-fontFamily: FONT_FAMILY,
-textTransform: "uppercase",
-}}>Pattern 02</div>
-</div>
-
-<div style={{
-gridColumn: "span 4",
-gridRow: "span 2",
-backgroundColor: BLACK,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "280px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<svg viewBox="0 0 200 200" style={{ width: "80%", height: "80%" }}>
-<polygon points="100,20 180,160 20,160" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.3" />
-<polygon points="100,50 150,140 50,140" fill="none" stroke={LIME} strokeWidth="2" opacity="0.6" />
-<polygon points="100,80 120,120 80,120" fill={BLUE} />
-<circle cx="100" cy="100" r="4" fill={LIME} />
-<line x1="100" y1="20" x2="100" y2="160" stroke={WHITE} strokeWidth="0.5" opacity="0.2" />
-</svg>
-<div style={{
-position: "absolute",
-top: "24px",
-right: "24px",
-fontSize: "11px",
-fontWeight: 800,
-color: WHITE,
-opacity: 0.7,
-letterSpacing: "0.15em",
-fontFamily: FONT_FAMILY,
-textTransform: "uppercase",
-}}>Pattern 03</div>
-</div>
-
-{/* ROW 2: White outlined square, Blue 2x2 grid, Black bar chart */}
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: WHITE,
-border: `2px solid ${BLUE}`,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<svg viewBox="0 0 100 100" style={{ width: "60%", height: "60%" }}>
-<rect x="10" y="10" width="80" height="80" fill="none" stroke={BLUE} strokeWidth="3" />
-<rect x="25" y="25" width="50" height="50" fill="none" stroke={BLUE} strokeWidth="2" opacity="0.6" />
-<rect x="40" y="40" width="20" height="20" fill={BLUE} />
-<line x1="10" y1="10" x2="40" y2="40" stroke={BLUE} strokeWidth="1" opacity="0.3" />
-<line x1="90" y1="10" x2="60" y2="40" stroke={BLUE} strokeWidth="1" opacity="0.3" />
-<line x1="10" y1="90" x2="40" y2="60" stroke={BLUE} strokeWidth="1" opacity="0.3" />
-<line x1="90" y1="90" x2="60" y2="60" stroke={BLUE} strokeWidth="1" opacity="0.3" />
-</svg>
-</div>
-
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: BLUE,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "grid",
-gridTemplateColumns: "1fr 1fr",
-gridTemplateRows: "1fr 1fr",
-gap: "12px",
-padding: "24px",
-}}>
-<div style={{ backgroundColor: WHITE, borderRadius: "14px" }} />
-<div style={{ backgroundColor: LIME, borderRadius: "14px" }} />
-<div style={{ backgroundColor: LIME, borderRadius: "14px" }} />
-<div style={{ backgroundColor: WHITE, borderRadius: "14px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-<div style={{ width: "28px", height: "28px", borderRadius: "50%", backgroundColor: BLUE }} />
-</div>
-</div>
-
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: WHITE,
-border: `2px solid ${BLACK}`,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<div style={{
-display: "flex",
-gap: "8px",
-alignItems: "flex-end",
-height: "60%",
-}}>
-{[60, 85, 45, 100, 70, 55, 90].map((h, i) => (
-<div key={i} style={{
-width: "12px",
-height: `${h}%`,
-backgroundColor: i === 3 ? BLUE : BLACK,
-borderRadius: "4px",
-}} />
-))}
-</div>
-</div>
-
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: LIME,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "flex",
-alignItems: "center",
-padding: "0 32px",
-}}>
-<div style={{ flex: 1 }}>
-<div style={{
-fontSize: "32px",
-fontWeight: 800,
-color: BLACK,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-marginBottom: "8px",
-}}>GEOMETRIC</div>
-<div style={{
-fontSize: "14px",
-fontWeight: 600,
-color: BLACK,
-opacity: 0.7,
-fontFamily: FONT_FAMILY,
-letterSpacing: "0.1em",
-textTransform: "uppercase",
-}}>Pattern Design</div>
-</div>
-<div style={{
-width: "56px",
-height: "56px",
-borderRadius: "50%",
-backgroundColor: BLACK,
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-flexShrink: 0,
-}}>
-<ArrowRightIcon size={24} color={LIME} />
-</div>
-</div>
-
-{/* ROW 3: Black wide composition with SVG pattern, White circle, Blue squares */}
-<div style={{
-gridColumn: "span 6",
-gridRow: "span 2",
-backgroundColor: BLACK,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-}}>
-<svg viewBox="0 0 600 220" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+boxShadow: "0 20px 60px rgba(13,60,252,0.25)",
+}}
+>
+<svg 
+viewBox="0 0 520 420" 
+style={{ 
+width: "100%", 
+height: "100%", 
+display: "block",
+}}
+preserveAspectRatio="xMidYMid slice"
+>
+{/* Grid pattern background */}
 <defs>
-<pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-<circle cx="2" cy="2" r="1.5" fill={WHITE} opacity="0.2" />
+<pattern id="dot-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+<circle cx="20" cy="20" r="1.5" fill={WHITE} opacity="0.15" />
+</pattern>
+<pattern id="line-grid" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke={WHITE} strokeWidth="0.5" opacity="0.08" />
 </pattern>
 </defs>
-<rect width="600" height="220" fill="url(#dot-grid)" />
-<circle cx="120" cy="110" r="60" fill={BLUE} />
-<circle cx="120" cy="110" r="38" fill={LIME} />
-<circle cx="120" cy="110" r="18" fill={BLACK} />
-<rect x="240" y="50" width="120" height="120" fill={WHITE} opacity="0.95" rx="8" />
-<rect x="260" y="70" width="80" height="80" fill={BLUE} rx="4" />
-<polygon points="480,50 540,170 420,170" fill={LIME} />
-<line x1="200" y1="110" x2="400" y2="110" stroke={WHITE} strokeWidth="1" opacity="0.3" />
-</svg>
-<div style={{
-position: "absolute",
-bottom: "24px",
-left: "28px",
-color: WHITE,
-fontFamily: FONT_FAMILY,
-}}>
-<div style={{ fontSize: "11px", fontWeight: 800, opacity: 0.6, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: "6px" }}>Composition</div>
-<div style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em" }}>Pattern 04</div>
-</div>
-</div>
 
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: WHITE,
-border: `2px solid ${BLUE}`,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<div style={{ textAlign: "center" }}>
-<div style={{
-width: "90px",
-height: "90px",
-borderRadius: "50%",
-backgroundColor: BLUE,
-margin: "0 auto 14px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<div style={{
-width: "34px",
-height: "34px",
-borderRadius: "50%",
-backgroundColor: WHITE,
-}} />
-</div>
-<div style={{
-fontSize: "12px",
-fontWeight: 800,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "0.15em",
-textTransform: "uppercase",
-}}>Circle</div>
-</div>
-</div>
+<rect width="520" height="420" fill="url(#line-grid)" />
+<rect width="520" height="420" fill="url(#dot-grid)" />
 
-<div style={{
-gridColumn: "span 3",
-gridRow: "span 2",
-backgroundColor: BLUE,
-borderRadius: "24px",
-position: "relative",
-overflow: "hidden",
-minHeight: "220px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<svg viewBox="0 0 140 140" style={{ width: "75%", height: "75%" }}>
-<rect x="15" y="15" width="50" height="50" fill={WHITE} rx="6" />
-<rect x="75" y="75" width="50" height="50" fill={LIME} rx="6" />
-<rect x="75" y="15" width="50" height="50" fill={WHITE} opacity="0.5" rx="6" />
-<rect x="15" y="75" width="50" height="50" fill={LIME} opacity="0.5" rx="6" />
-<circle cx="70" cy="70" r="8" fill={WHITE} />
+{/* Large circle - top left */}
+<circle cx="80" cy="90" r="120" fill="none" stroke={LIME} strokeWidth="2" opacity="0.6" />
+<circle cx="80" cy="90" r="80" fill="none" stroke={WHITE} strokeWidth="1.5" opacity="0.4" />
+<circle cx="80" cy="90" r="40" fill={LIME} opacity="0.9" />
+
+{/* Diagonal lines */}
+<line x1="200" y1="0" x2="520" y2="320" stroke={WHITE} strokeWidth="1" opacity="0.2" />
+<line x1="240" y1="0" x2="520" y2="280" stroke={WHITE} strokeWidth="1" opacity="0.2" />
+<line x1="280" y1="0" x2="520" y2="240" stroke={WHITE} strokeWidth="1" opacity="0.2" />
+
+{/* Square grid - center right */}
+<g transform="translate(280, 140)">
+{[0,1,2,3].map((row) => (
+[0,1,2,3].map((col) => {
+const filled = (row + col) % 2 === 0;
+return (
+<rect 
+key={`${row}-${col}`}
+x={col * 32} 
+y={row * 32} 
+width="28" 
+height="28" 
+fill={filled ? WHITE : LIME} 
+opacity={filled ? 0.9 : 0.7}
+rx="2"
+/>
+);
+})
+))}
+</g>
+
+{/* Triangle - bottom left */}
+<polygon 
+points="40,380 140,380 90,280" 
+fill="none" 
+stroke={WHITE} 
+strokeWidth="2" 
+opacity="0.7"
+/>
+<polygon 
+points="60,370 120,370 90,310" 
+fill={LIME} 
+opacity="0.8"
+/>
+
+{/* Circle arc - bottom right */}
+<path 
+d="M 420 420 A 100 100 0 0 1 520 320" 
+fill="none" 
+stroke={LIME} 
+strokeWidth="3" 
+opacity="0.8"
+/>
+<path 
+d="M 380 420 A 140 140 0 0 1 520 280" 
+fill="none" 
+stroke={WHITE} 
+strokeWidth="1.5" 
+opacity="0.4"
+/>
+
+{/* Small dots cluster */}
+<g>
+<circle cx="220" cy="60" r="4" fill={WHITE} />
+<circle cx="240" cy="50" r="3" fill={LIME} />
+<circle cx="260" cy="70" r="5" fill={WHITE} opacity="0.8" />
+<circle cx="230" cy="85" r="2.5" fill={LIME} />
+</g>
+
+{/* Cross shape */}
+<g transform="translate(460, 80)">
+<rect x="-3" y="-20" width="6" height="40" fill={WHITE} opacity="0.9" rx="2" />
+<rect x="-20" y="-3" width="40" height="6" fill={WHITE} opacity="0.9" rx="2" />
+</g>
+
+{/* Horizontal bars */}
+<g transform="translate(180, 320)">
+<rect x="0" y="0" width="80" height="6" fill={WHITE} opacity="0.9" rx="3" />
+<rect x="0" y="14" width="60" height="6" fill={LIME} opacity="0.9" rx="3" />
+<rect x="0" y="28" width="100" height="6" fill={WHITE} opacity="0.6" rx="3" />
+</g>
+
+{/* Concentric arcs */}
+<path d="M 0 200 A 80 80 0 0 1 80 120" fill="none" stroke={WHITE} strokeWidth="2" opacity="0.5" />
+<path d="M 0 220 A 100 100 0 0 1 100 120" fill="none" stroke={LIME} strokeWidth="1.5" opacity="0.6" />
+
+{/* Diamond shape */}
+<g transform="translate(400, 200)">
+<polygon 
+points="0,-30 30,0 0,30 -30,0" 
+fill="none" 
+stroke={WHITE} 
+strokeWidth="2" 
+opacity="0.8"
+/>
+<polygon 
+points="0,-18 18,0 0,18 -18,0" 
+fill={LIME} 
+opacity="0.9"
+/>
+</g>
 </svg>
 </div>
 </div>
@@ -1191,49 +960,11 @@ return (
 </div>
 </div>
 ))}
-<div style={{ flex: "0 0 auto", minWidth: "200px", display: "flex", flexDirection: "column", gap: "16px" }}>
+<div style={{ flex: "0 0 auto", minWidth: "200px" }}>
 <a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "10px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: RED, borderRadius: "12px", boxShadow: "0 6px 24px rgba(220,38,38,0.35)", pointerEvents: "auto" }}>
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
-<div style={{
-display: "flex",
-alignItems: "center",
-gap: "16px",
-backgroundColor: WHITE,
-borderRadius: "16px",
-padding: "20px 24px",
-boxShadow: "0 8px 24px rgba(0,0,0,0.15)",
-minWidth: "320px",
-}}>
-<div style={{
-fontSize: "50px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-margin: 0,
-flex: 1,
-}}>
-Achievements<br />in 2024 — 2026
-</div>
-<div style={{
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-width: "60px",
-height: "60px",
-borderRadius: "50%",
-backgroundColor: BLUE,
-flexShrink: 0,
-boxShadow: "0 6px 18px rgba(13,60,252,0.35)",
-}}>
-<svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-<path d="M5 12H19M19 12L13 6M19 12L13 18" stroke={WHITE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-</svg>
-</div>
-</div>
 </div>
 </div>
 <div style={{ maxWidth: "1400px", margin: "40px auto 0 auto", paddingTop: "20px", borderTop: "1px solid rgba(255,255,255,0.2)", position: "relative", zIndex: 1 }}>
@@ -4168,8 +3899,8 @@ Providing ease<br />without cost in all products
 </div>
 </div>
 
-{/* ===== GEOMETRIC PATTERN DESIGN ILLUSTRATION (STATIC) ===== */}
-<GeometricPatternDesign />
+{/* ===== DESIGN PATTERN ILLUSTRATION (STATIC, SINGLE PATTERN, RIGHT SIDE) ===== */}
+<DesignPatternIllustration />
 
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
