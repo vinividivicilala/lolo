@@ -406,7 +406,7 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 </svg>
 );
 
-// ===== VERIFIED SEAL =====
+// ===== VERIFIED SEAL - DIPERBAIKI: HAPUS ANIMASI BULAT, HANYA BADGE + CHECK =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
 const VERIFIED_CHECK_PATH = "M13.6 20.4L17.9 24.7L26.4 15.9";
 
@@ -414,18 +414,16 @@ const VerifiedSeal = ({ size = 16, variant = "white-on-blue", animated = false, 
 const wrapRef = useRef<HTMLSpanElement>(null);
 const sealRef = useRef<SVGPathElement>(null);
 const checkRef = useRef<SVGPathElement>(null);
-const ringRef = useRef<SVGCircleElement>(null);
 const sealFill = variant === "white-on-blue" ? WHITE : BLUE;
 const checkColor = variant === "white-on-blue" ? BLUE : WHITE;
 useEffect(() => {
 if (!animated || !wrapRef.current) return;
 const ctx = gsap.context(() => {
+// Hanya animasi badge pop + check draw, TANPA lingkaran
 gsap.set(wrapRef.current, { scale: 0, opacity: 0, rotate: -40 });
 gsap.set(checkRef.current, { strokeDasharray: 40, strokeDashoffset: 40, opacity: 0 });
-gsap.set(ringRef.current, { scale: 0.4, opacity: 0.55, transformOrigin: "50% 50%" });
 const tl = gsap.timeline();
-tl.to(ringRef.current, { scale: 2, opacity: 0, duration: 0.9, ease: "power2.out" }, 0)
-.to(wrapRef.current, { scale: 1, opacity: 1, rotate: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.05)
+tl.to(wrapRef.current, { scale: 1, opacity: 1, rotate: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.05)
 .to(sealRef.current, { rotate: 8, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: "50% 50%", ease: "sine.inOut" }, 0.35)
 .to(checkRef.current, { opacity: 1, duration: 0.05 }, 0.4)
 .to(checkRef.current, { strokeDashoffset: 0, duration: 0.45, ease: "power3.out" }, 0.42);
@@ -435,7 +433,6 @@ return () => ctx.revert();
 return (
 <span ref={wrapRef} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginLeft: 4, verticalAlign: "middle", lineHeight: 0 }}>
 <svg width={size} height={size} viewBox="0 0 40 40" style={{ display: "block", overflow: "visible" }}>
-<circle ref={ringRef} cx="20" cy="20" r="18" fill="none" stroke={sealFill} strokeWidth="2" opacity={animated ? 0.5 : 0} />
 <path ref={sealRef} fill={sealFill} d={VERIFIED_SEAL_PATH} />
 <path ref={checkRef} d={VERIFIED_CHECK_PATH} fill="none" stroke={checkColor} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
 </svg>
@@ -596,7 +593,7 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== FARID VERIFIED PANEL =====
+// ===== FARID VERIFIED PANEL - DIPERBAIKI: MENURU & 2026 TERLIHAT =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
 const panelRef = useRef<HTMLDivElement>(null);
@@ -672,11 +669,37 @@ return (
 </div>
 ))}
 </div>
-<div style={{ marginTop: "auto", paddingTop: "20px", width: "100%", overflow: "hidden", textAlign: "left", lineHeight: 0.85 }}>
-<span style={{ fontFamily: FONT_FAMILY, fontSize: "450px", fontWeight: 400, color: WHITE, letterSpacing: "-0.05em", lineHeight: 0.85, display: "block", userSelect: "none", whiteSpace: "nowrap" }}>Menuru</span>
+{/* DIPERBAIKI: Container untuk MENURU & 2026 - overflow visible agar teks terlihat */}
+<div style={{ marginTop: "auto", width: "100%", textAlign: "left" }}>
+<div style={{ 
+fontSize: "320px", 
+fontWeight: 400, 
+color: WHITE, 
+fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.05em", 
+lineHeight: 0.85, 
+display: "block", 
+userSelect: "none", 
+whiteSpace: "nowrap",
+overflow: "visible"
+}}>
+Menuru
 </div>
-<div style={{ width: "100%", overflow: "hidden", textAlign: "left", lineHeight: 0.85, marginBottom: "20px" }}>
-<span style={{ fontFamily: FONT_FAMILY, fontSize: "450px", fontWeight: 400, color: WHITE, letterSpacing: "-0.05em", lineHeight: 0.85, display: "block", userSelect: "none", whiteSpace: "nowrap" }}>2026</span>
+<div style={{ 
+fontSize: "320px", 
+fontWeight: 400, 
+color: WHITE, 
+fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.05em", 
+lineHeight: 0.85, 
+display: "block", 
+userSelect: "none", 
+whiteSpace: "nowrap",
+overflow: "visible",
+marginTop: "-20px"
+}}>
+2026
+</div>
 </div>
 </div>
 </div>
@@ -811,7 +834,6 @@ return (
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
-{/* ===== SECTION ACHIEVEMENTS - BG PUTIH TEKS BIRU ===== */}
 <div style={{
 backgroundColor: WHITE,
 borderRadius: "16px",
@@ -3752,7 +3774,6 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
-{/* ===== TEKS DESKRIPSI DI BAWAH JUDUL MENURU (AREA KONTEN UTAMA) ===== */}
 <div style={{ 
 marginTop: "20px",
 marginBottom: "40px",
