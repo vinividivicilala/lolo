@@ -406,7 +406,7 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 </svg>
 );
 
-// ===== VERIFIED SEAL - DIPERBAIKI: TANPA RING BULAT PUTIH & SHADOW =====
+// ===== VERIFIED SEAL =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
 const VERIFIED_CHECK_PATH = "M13.6 20.4L17.9 24.7L26.4 15.9";
 
@@ -422,7 +422,6 @@ const ctx = gsap.context(() => {
 gsap.set(wrapRef.current, { scale: 0, opacity: 0, rotate: -40 });
 gsap.set(checkRef.current, { strokeDasharray: 40, strokeDashoffset: 40, opacity: 0 });
 const tl = gsap.timeline();
-// HAPUS: animasi ring bulat putih
 tl.to(wrapRef.current, { scale: 1, opacity: 1, rotate: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.05)
 .to(sealRef.current, { rotate: 8, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: "50% 50%", ease: "sine.inOut" }, 0.35)
 .to(checkRef.current, { opacity: 1, duration: 0.05 }, 0.4)
@@ -433,7 +432,6 @@ return () => ctx.revert();
 return (
 <span ref={wrapRef} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginLeft: 4, verticalAlign: "middle", lineHeight: 0 }}>
 <svg width={size} height={size} viewBox="0 0 40 40" style={{ display: "block", overflow: "visible" }}>
-{/* HAPUS: circle ring putih */}
 <path ref={sealRef} fill={sealFill} d={VERIFIED_SEAL_PATH} />
 <path ref={checkRef} d={VERIFIED_CHECK_PATH} fill="none" stroke={checkColor} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
 </svg>
@@ -594,16 +592,23 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SHADOW, HURUF MENURU & 2026 TERLIHAT UTUH =====
+// ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SCROLLBAR, ANIMASI CLOSE GSAP =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
 const panelRef = useRef<HTMLDivElement>(null);
 const fullPageRef = useRef<HTMLDivElement>(null);
 const closeIconRef = useRef<HTMLDivElement>(null);
 const [isClosing, setIsClosing] = useState(false);
+
 useEffect(() => {
-if (open) { setPhase("loading"); setIsClosing(false); const timer = setTimeout(() => setPhase("expand"), 1800); return () => clearTimeout(timer); }
+if (open) { 
+  setPhase("loading"); 
+  setIsClosing(false); 
+  const timer = setTimeout(() => setPhase("expand"), 1800); 
+  return () => clearTimeout(timer); 
+}
 }, [open]);
+
 useEffect(() => {
 if (phase !== "expand" || !panelRef.current || !fullPageRef.current || !anchorRect) return;
 const panel = panelRef.current;
@@ -615,21 +620,48 @@ tl.to(panel, { top: 0, left: 0, width: "100vw", height: "100vh", borderRadius: "
 .to(full, { opacity: 1, duration: 0.4, ease: "power2.out" }, "-=0.35");
 return () => tl.kill();
 }, [phase, anchorRect]);
+
 const handleIconEnter = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); };
 const handleIconLeave = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); };
+
+// ===== ANIMASI CLOSE DENGAN GSAP =====
 const handleClose = () => {
 if (isClosing || !fullPageRef.current) return;
 setIsClosing(true);
-if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-gsap.to(fullPageRef.current, { opacity: 0, y: 40, duration: 0.4, ease: "power3.in", onComplete: () => { setIsClosing(false); onClose(); } });
+
+const tl = gsap.timeline({
+  onComplete: () => {
+    setIsClosing(false);
+    onClose();
+  }
+});
+
+// Animasi icon close berputar dan menghilang
+if (closeIconRef.current) {
+  tl.to(closeIconRef.current, { 
+    rotation: 90, 
+    scale: 0, 
+    duration: 0.4, 
+    ease: "back.in(1.7)" 
+  }, 0);
+}
+
+// Animasi panel fade out dan slide up sedikit
+tl.to(fullPageRef.current, { 
+  opacity: 0, 
+  y: 40, 
+  duration: 0.5, 
+  ease: "power3.in" 
+}, 0.1);
 };
+
 if (!open) return null;
+
 return (
 <>
 {(phase === "loading" || phase === "expand") && <div onClick={handleClose} style={{ position: "fixed", inset: 0, zIndex: 9700, background: "rgba(0,0,0,0.25)", pointerEvents: "auto" }} />}
 {(phase === "loading" || phase === "expand") && anchorRect && (
 <div ref={panelRef} style={{ position: "fixed", top: anchorRect.top, left: anchorRect.left, width: anchorRect.width, height: anchorRect.height, backgroundColor: BLUE, border: `2px solid ${WHITE}`, borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9800, pointerEvents: "auto", overflow: "hidden" }}>
-{/* HAPUS: boxShadow */}
 {phase === "loading" && (
 <div style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}>
 <VerifiedSeal size={26} variant="white-on-blue" animated={true} />
@@ -645,18 +677,37 @@ return (
 )}
 {(phase === "expand" || phase === "fullpage") && (
 <div ref={fullPageRef} style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", backgroundColor: BLUE, zIndex: 9799, display: phase === "fullpage" ? "flex" : "none", flexDirection: "column", fontFamily: FONT_FAMILY, color: WHITE, overflow: "hidden", opacity: 0 }}>
+{/* HEADER PANEL */}
 <div style={{ padding: "24px 40px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
 <VerifiedSeal size={32} variant="white-on-blue" animated={true} />
 <span style={{ fontSize: "28px", fontWeight: 800, color: WHITE, letterSpacing: "-0.02em" }}>Verified</span>
 </div>
-<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: WHITE, border: "none", color: BLUE, borderRadius: "50%", width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer" }}>
+<button 
+  onClick={handleClose} 
+  onMouseEnter={handleIconEnter} 
+  onMouseLeave={handleIconLeave} 
+  disabled={isClosing} 
+  style={{ 
+    background: WHITE, 
+    border: "none", 
+    color: BLUE, 
+    borderRadius: "50%", 
+    width: "44px", 
+    height: "44px", 
+    display: "flex", 
+    alignItems: "center", 
+    justifyContent: "center", 
+    cursor: isClosing ? "not-allowed" : "pointer" 
+  }}
+>
 <div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={26} color={BLUE} /></div>
 </button>
 </div>
-<div style={{ flex: 1, padding: "20px 40px", display: "flex", flexDirection: "column", overflowY: "auto", gap: "24px" }}>
+
+{/* CONTENT PANEL - OVERFLOW HIDDEN DI PARENT, AUTO DI CHILD TAPI SCROLLBAR DISEMBUNYIKAN VIA CSS GLOBAL */}
+<div style={{ flex: 1, padding: "20px 40px", display: "flex", flexDirection: "column", overflowY: "auto", overflowX: "hidden", gap: "24px" }}>
 <div style={{ backgroundColor: WHITE, borderRadius: "24px", padding: "32px", display: "flex", flexDirection: "column", gap: "16px", maxWidth: "900px" }}>
-{/* HAPUS: boxShadow */}
 <h2 style={{ fontSize: "48px", fontWeight: 800, margin: 0, color: BLUE, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Farid Ardiansyah</h2>
 <p style={{ fontSize: "16px", fontWeight: 500, margin: 0, color: BLUE, lineHeight: 1.6, maxWidth: "700px", opacity: 0.9 }}>Website ini dibangun dan dikembangkan oleh Farid Ardiansyah. Verified developer & owner of Menuru. Semua fitur, sistem, dan infrastruktur di platform ini dikelola secara langsung.</p>
 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -667,13 +718,11 @@ return (
 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", maxWidth: "900px" }}>
 {[{ label: "Nama", value: OWNER_NAME },{ label: "Email", value: OWNER_EMAIL },{ label: "Peran", value: "Founder & Developer" },{ label: "Status", value: "Verified" }].map((item, i) => (
 <div key={i} style={{ backgroundColor: WHITE, borderRadius: "16px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "6px" }}>
-{/* HAPUS: boxShadow */}
 <span style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "0.8px", textTransform: "uppercase", color: BLUE, opacity: 0.6 }}>{item.label}</span>
 <span style={{ fontSize: "16px", fontWeight: 700, color: BLUE, wordBreak: "break-word" }}>{item.value}</span>
 </div>
 ))}
 </div>
-{/* DIPERBAIKI: overflow visible agar huruf Menuru & 2026 terlihat utuh, tanpa scrollbar */}
 <div style={{ marginTop: "auto", paddingTop: "20px", width: "100%", overflow: "visible", textAlign: "left", lineHeight: 0.85 }}>
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "450px", fontWeight: 400, color: WHITE, letterSpacing: "-0.05em", lineHeight: 0.85, display: "block", userSelect: "none", whiteSpace: "nowrap" }}>Menuru</span>
 </div>
@@ -687,7 +736,7 @@ return (
 );
 };
 
-// ===== TOP BANNER - DIPERBAIKI: BURST TANPA SHADOW =====
+// ===== TOP BANNER =====
 const TopBanner = () => {
 const [showPanel, setShowPanel] = useState(false);
 const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
@@ -721,7 +770,6 @@ Farid Ardiansyah
 </div>
 {burst && (
 <div style={{ position: "fixed", inset: 0, zIndex: 9650, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-{/* DIPERBAIKI: HAPUS boxShadow */}
 <div ref={burstRef} style={{ width: 120, height: 120, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}>
 <VerifiedSeal size={72} variant="blue-on-white" animated={true} strokeWidth={2} />
 </div>
@@ -2481,28 +2529,72 @@ Passkey: {passkeyCount} terdaftar
 );
 };
 
-// ===== RIGHT NAVBAR =====
+// ===== RIGHT NAVBAR - DIPERBAIKI: TOMBOL SIGN UP DENGAN ANIMASI TEKS =====
 const RightNavbar = ({ user, auth, db, onOpenDashboard }: { user: any; auth: any; db: any; onOpenDashboard: () => void; }) => {
 const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
 const photoURL = user?.photoURL || "";
 const userIsAdmin = user?.email === ADMIN_EMAIL;
 const [isAnonymous, setIsAnonymous] = useState(false);
+const [signUpText, setSignUpText] = useState("Sign Up");
+const textRef = useRef<HTMLSpanElement>(null);
+
 useEffect(() => {
 if (!user || !db) return;
 getDoc(doc(db, "users", user.uid)).then((snap) => { if (snap.exists()) setIsAnonymous(snap.data().isAnonymous === true); }).catch(() => {});
 }, [user, db]);
+
+// ===== ANIMASI GANTI TEKS SIGN UP <-> FOR FREE <-> SIGN UP =====
+useEffect(() => {
+if (user) return; // Hanya animasi jika belum login
+  
+const texts = ["Sign Up", "For Free", "Sign Up"];
+let index = 0;
+  
+const animateText = () => {
+if (!textRef.current) return;
+    
+const nextIndex = (index + 1) % texts.length;
+const nextText = texts[nextIndex];
+    
+// Animasi keluar
+gsap.to(textRef.current, {
+opacity: 0,
+y: -10,
+duration: 0.3,
+ease: "power2.in",
+onComplete: () => {
+setSignUpText(nextText);
+index = nextIndex;
+      
+// Animasi masuk
+gsap.fromTo(textRef.current, 
+{ opacity: 0, y: 10 }, 
+{ opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }
+);
+}
+});
+};
+    
+const interval = setInterval(animateText, 2500); // Ganti teks setiap 2.5 detik
+    
+return () => clearInterval(interval);
+}, [user]);
+
 const displayNameAnon = isAnonymous ? "Anonim" : displayName;
 const handleLogout = async () => {
 if (!auth) return;
 try { if (db && user) await updateDoc(doc(db, "users", user.uid), { online: false, lastSeen: serverTimestamp() }); await signOut(auth); }
 catch (e) { console.error(e); }
 };
+
 if (!user) {
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
 <Link href="/signin" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "10px", padding: "10px 18px 10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)", cursor: "pointer" }}>
 <PeopleIcon size={20} color="#ffffff" />
-<span style={{ color: "#ffffff", fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap" }}>Sign In</span>
+<span ref={textRef} style={{ color: "#ffffff", fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap", display: "inline-block", minWidth: "60px", textAlign: "center" }}>
+{signUpText}
+</span>
 </Link>
 </div>
 );
