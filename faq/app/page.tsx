@@ -19,6 +19,7 @@ getDoc,
 setDoc,
 limit,
 deleteDoc,
+arrayUnion,
 } from "firebase/firestore";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -405,6 +406,60 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
+// ===== BELL ICON (NOTIFIKASI) =====
+const BellIcon = ({ size = 20, color = "#ffffff" }: { size?: number; color?: string }) => (
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M13.73 21a2 2 0 0 1-3.46 0" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+</svg>
+);
+
+// ===== RELATIVE TIME HELPER =====
+const getRelativeTime = (timestamp: any): string => {
+const now = Date.now();
+const then = timestamp?.toDate ? timestamp.toDate().getTime() : new Date(timestamp).getTime();
+if (isNaN(then)) return "baru saja";
+const diff = Math.floor((now - then) / 1000);
+if (diff < 5) return "0 detik yang lalu";
+if (diff < 60) return `${diff} detik yang lalu`;
+if (diff < 120) return "1 menit yang lalu";
+if (diff < 3600) return `${Math.floor(diff/60)} menit yang lalu`;
+if (diff < 7200) return "1 jam yang lalu";
+if (diff < 86400) return `${Math.floor(diff/3600)} jam yang lalu`;
+if (diff < 172800) return "1 hari yang lalu";
+return `${Math.floor(diff/86400)} hari yang lalu`;
+};
+
+// ===== SEED NOTIFICATIONS (FIREBASE) =====
+const seedNotifications = async () => {
+if (!db) return;
+try {
+const christmasRef = doc(db, "site_notifications", "christmas_2026");
+const christmasSnap = await getDoc(christmasRef);
+if (!christmasSnap.exists()) {
+await setDoc(christmasRef, {
+id: "christmas_2026",
+title: "Selamat Hari Natal 2026",
+message: "Selamat merayakan Hari Natal 2026. Semoga damai, kebahagiaan, dan kasih sayang menyertai Anda beserta keluarga tercinta di hari yang istimewa ini. Dari seluruh tim Menuru, kami mengucapkan terima kasih yang sebesar-besarnya atas kepercayaan Anda sepanjang tahun ini. Mari kita rayakan momen spesial ini dengan penuh sukacita dan kebersamaan.",
+createdAt: serverTimestamp(),
+readBy: [],
+});
+}
+const newyearRef = doc(db, "site_notifications", "newyear_2027");
+const newyearSnap = await getDoc(newyearRef);
+if (!newyearSnap.exists()) {
+await setDoc(newyearRef, {
+id: "newyear_2027",
+title: "Selamat Tahun Baru 2027",
+message: "Selamat menyambut Tahun Baru 2027. Mari kita mulai lembaran baru dengan semangat, harapan, dan pencapaian yang lebih baik. Semoga tahun yang akan datang membawa kesuksesan, kesehatan, dan kebahagiaan untuk Anda dan orang-orang tercinta. Terima kasih telah menjadi bagian dari perjalanan Menuru. Sampai jumpa di tahun yang penuh peluang baru.",
+createdAt: serverTimestamp(),
+readBy: [],
+});
+}
+} catch (e) {
+console.error("Error seeding notifications:", e);
+}
+};
 
 // ===== VERIFIED SEAL - TANPA RING BULAT PUTIH & SHADOW =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
@@ -579,6 +634,7 @@ interface AppealMessage { id: string; senderId: string; senderName: string; text
 interface AppealTicket { id: string; userId: string; userName: string; userEmail: string; userPhoto?: string; agentId?: string; agentName?: string; status: "waiting" | "active" | "resolved" | "closed"; topic: string; banReason: string; banMessage: string; createdAt: any; lastMessage?: string; lastMessageTime?: any; lastMessageSender?: string; unreadCount: number; typing: boolean; typingUserId?: string | null; typingUserName?: string | null; }
 interface PasskeyRecord { id: string; credentialId: string; name: string; createdAt: number; transports?: string[]; }
 interface AccountStatusInfo { isBanned: boolean; reason: string; message: string; canCreateTicket: boolean; canSendMessage: boolean; }
+interface SiteNotification { id: string; title: string; message: string; createdAt: any; readBy?: string[]; }
 
 const generateRandomTicketId = (createdAt: any): string => {
 if (!createdAt) return "#TICKET-000000-0000";
@@ -590,6 +646,354 @@ const hh = String(d.getHours()).padStart(2, "0");
 const min = String(d.getMinutes()).padStart(2, "0");
 const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
+};
+
+// ===== NOTIFICATION PANEL (SLIDE DARI KANAN) =====
+const NotificationPanel = ({ user, onClose }: { user: any; onClose: () => void; }) => {
+const overlayRef = useRef<HTMLDivElement>(null);
+const closeIconRef = useRef<HTMLDivElement>(null);
+const [isClosing, setIsClosing] = useState(false);
+const [notifications, setNotifications] = useState<SiteNotification[]>([]);
+const [selectedNotif, setSelectedNotif] = useState<SiteNotification | null>(null);
+const [readIds, setReadIds] = useState<string[]>([]);
+const [, setTick] = useState(0); // untuk refresh relative time
+
+// Refresh relative time setiap 10 detik
+useEffect(() => {
+const interval = setInterval(() => setTick(t => t + 1), 10000);
+return () => clearInterval(interval);
+}, []);
+
+// Load read IDs dari localStorage (untuk guest)
+useEffect(() => {
+try {
+const stored = localStorage.getItem("menuru_read_notifications");
+if (stored) setReadIds(JSON.parse(stored));
+} catch {}
+}, []);
+
+// Fetch notifications dari Firebase
+useEffect(() => {
+if (!db) return;
+const q = query(collection(db, "site_notifications"), orderBy("createdAt", "desc"));
+const unsub = onSnapshot(q, (snap: any) => {
+const list: SiteNotification[] = [];
+snap.forEach((d: any) => list.push({ id: d.id, ...d.data() } as SiteNotification));
+setNotifications(list);
+});
+return () => unsub();
+}, []);
+
+// Animasi masuk
+useEffect(() => {
+if (!overlayRef.current) return;
+gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
+}, []);
+
+const handleIconEnter = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); };
+const handleIconLeave = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); };
+
+// Animasi close dari bawah ke atas (reverse alur open)
+const handleClose = () => {
+if (isClosing || !overlayRef.current) return;
+setIsClosing(true);
+if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
+const tl = gsap.timeline({
+onComplete: () => {
+setIsClosing(false);
+gsap.set(overlayRef.current, { clearProps: "all" });
+onClose();
+}
+});
+tl.to(overlayRef.current, { 
+opacity: 0, 
+y: "100%", 
+duration: 0.6, 
+ease: "power3.in" 
+});
+};
+
+// Mark as read
+const markAsRead = async (notifId: string) => {
+// Update localStorage
+const newReadIds = [...readIds];
+if (!newReadIds.includes(notifId)) {
+newReadIds.push(notifId);
+setReadIds(newReadIds);
+try {
+localStorage.setItem("menuru_read_notifications", JSON.stringify(newReadIds));
+} catch {}
+}
+// Update Firebase jika user login
+if (user && db) {
+try {
+const ref = doc(db, "site_notifications", notifId);
+await updateDoc(ref, {
+readBy: arrayUnion(user.uid)
+});
+} catch (e) {
+console.error(e);
+}
+}
+};
+
+// Cek apakah notifikasi sudah dibaca
+const isRead = (notif: SiteNotification): boolean => {
+if (readIds.includes(notif.id)) return true;
+if (user && Array.isArray(notif.readBy) && notif.readBy.includes(user.uid)) return true;
+return false;
+};
+
+const unreadCount = notifications.filter(n => !isRead(n)).length;
+
+return (
+<div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "500px", backgroundColor: WHITE, zIndex: 9998, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+{/* HEADER */}
+<div style={{ padding: "24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, borderBottom: "1px solid rgba(13,60,252,0.1)" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+{selectedNotif && (
+<button onClick={() => setSelectedNotif(null)} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}>
+<ChevronLeftIcon size={24} color={BLUE} />
+</button>
+)}
+<h2 style={{ fontSize: "24px", fontWeight: 800, margin: 0, color: BLUE }}>
+{selectedNotif ? "Detail Pesan" : "Pesan Masuk"}
+</h2>
+{!selectedNotif && unreadCount > 0 && (
+<span style={{ 
+fontSize: "11px", 
+fontWeight: 800, 
+color: WHITE, 
+backgroundColor: BLUE, 
+padding: "3px 10px", 
+borderRadius: "12px",
+letterSpacing: "0.05em"
+}}>
+{unreadCount} BARU
+</span>
+)}
+</div>
+<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: BLUE, border: "none", color: WHITE, borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer" }}>
+<div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={24} color={WHITE} /></div>
+</button>
+</div>
+
+{/* CONTENT */}
+<div style={{ padding: "0 24px 24px 24px", flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+{selectedNotif ? (
+// ===== DETAIL VIEW =====
+<div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "24px", 
+color: WHITE,
+boxShadow: "0 8px 24px rgba(13,60,252,0.25)"
+}}>
+<div style={{ fontSize: "11px", fontWeight: 700, opacity: 0.8, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "8px" }}>
+Dari Menuru Official
+</div>
+<h3 style={{ fontSize: "22px", fontWeight: 800, margin: 0, marginBottom: "8px", letterSpacing: "-0.02em", lineHeight: 1.2 }}>
+{selectedNotif.title}
+</h3>
+<div style={{ fontSize: "12px", opacity: 0.85, fontWeight: 600 }}>
+{getRelativeTime(selectedNotif.createdAt)}
+</div>
+</div>
+<div style={{ 
+backgroundColor: "#F0F4FF", 
+borderRadius: "16px", 
+padding: "20px",
+border: `1.5px solid ${BLUE}20`
+}}>
+<p style={{ 
+fontSize: "15px", 
+lineHeight: 1.7, 
+color: BLUE, 
+margin: 0, 
+fontFamily: FONT_FAMILY,
+fontWeight: 500
+}}>
+{selectedNotif.message}
+</p>
+</div>
+<div style={{ 
+display: "flex", 
+alignItems: "center", 
+gap: "8px", 
+padding: "12px 16px", 
+backgroundColor: "rgba(74,222,128,0.1)", 
+borderRadius: "12px",
+border: "1px solid rgba(74,222,128,0.3)"
+}}>
+<CheckCircleIcon size={16} color={GREEN} />
+<span style={{ fontSize: "12px", fontWeight: 700, color: GREEN }}>
+Pesan ini telah ditandai sebagai dibaca
+</span>
+</div>
+</div>
+) : (
+// ===== LIST VIEW =====
+<>
+{notifications.length === 0 ? (
+<div style={{ 
+textAlign: "center", 
+padding: "60px 20px", 
+color: "#999",
+fontSize: "14px",
+fontFamily: FONT_FAMILY
+}}>
+Tidak ada pesan masuk
+</div>
+) : (
+<div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+{notifications.map((notif) => {
+const read = isRead(notif);
+return (
+<div 
+key={notif.id}
+onClick={() => {
+if (!read) markAsRead(notif.id);
+setSelectedNotif(notif);
+}}
+style={{ 
+backgroundColor: read ? "#F8F9FF" : WHITE, 
+borderRadius: "16px", 
+padding: "18px 20px",
+border: read ? `1.5px solid ${BLUE}15` : `2px solid ${BLUE}`,
+cursor: "pointer",
+transition: "all 0.2s ease",
+position: "relative",
+boxShadow: read ? "none" : "0 4px 16px rgba(13,60,252,0.15)"
+}}
+onMouseEnter={(e) => {
+e.currentTarget.style.transform = "translateY(-2px)";
+e.currentTarget.style.boxShadow = "0 8px 24px rgba(13,60,252,0.2)";
+}}
+onMouseLeave={(e) => {
+e.currentTarget.style.transform = "translateY(0)";
+e.currentTarget.style.boxShadow = read ? "none" : "0 4px 16px rgba(13,60,252,0.15)";
+}}
+>
+<div style={{ display: "flex", alignItems: "flex-start", gap: "14px" }}>
+{/* ICON PESAN */}
+<div style={{ 
+width: "44px", 
+height: "44px", 
+borderRadius: "12px", 
+backgroundColor: read ? `${BLUE}15` : BLUE,
+display: "flex", 
+alignItems: "center", 
+justifyContent: "center", 
+flexShrink: 0
+}}>
+<ChatIcon size={22} color={read ? BLUE : WHITE} />
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{ 
+display: "flex", 
+alignItems: "center", 
+gap: "8px", 
+marginBottom: "6px",
+flexWrap: "wrap"
+}}>
+{!read && (
+<span style={{
+width: "8px",
+height: "8px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+flexShrink: 0,
+animation: "statusPulse 1.4s ease-in-out infinite"
+}} />
+)}
+<h4 style={{ 
+fontSize: "16px", 
+fontWeight: read ? 600 : 800, 
+margin: 0, 
+color: BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.01em",
+flex: 1,
+minWidth: 0
+}}>
+{notif.title}
+</h4>
+</div>
+<p style={{ 
+fontSize: "13px", 
+color: BLUE, 
+margin: 0, 
+marginBottom: "8px",
+opacity: read ? 0.7 : 0.9,
+fontFamily: FONT_FAMILY,
+fontWeight: 500,
+lineHeight: 1.5,
+overflow: "hidden",
+textOverflow: "ellipsis",
+display: "-webkit-box",
+WebkitLineClamp: 2,
+WebkitBoxOrient: "vertical"
+}}>
+{notif.message}
+</p>
+<div style={{ 
+display: "flex", 
+alignItems: "center", 
+gap: "8px",
+fontSize: "11px",
+fontWeight: 700,
+color: read ? `${BLUE}80` : BLUE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "0.02em"
+}}>
+<ClockIcon size={12} color="currentColor" />
+<span>{getRelativeTime(notif.createdAt)}</span>
+{!read && (
+<span style={{
+marginLeft: "auto",
+padding: "2px 8px",
+backgroundColor: BLUE,
+color: WHITE,
+borderRadius: "4px",
+fontSize: "10px",
+fontWeight: 800,
+letterSpacing: "0.05em"
+}}>
+BARU
+</span>
+)}
+</div>
+</div>
+</div>
+</div>
+);
+})}
+</div>
+)}
+</>
+)}
+</div>
+
+{/* FOOTER */}
+<div style={{ 
+padding: "16px 24px", 
+borderTop: "1px solid rgba(13,60,252,0.1)", 
+flexShrink: 0,
+textAlign: "center"
+}}>
+<span style={{ 
+fontSize: "11px", 
+color: `${BLUE}80`, 
+fontFamily: FONT_FAMILY,
+fontWeight: 600,
+letterSpacing: "0.05em"
+}}>
+MENURU NOTIFICATION CENTER
+</span>
+</div>
+</div>
+);
 };
 
 // ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SPACEBAR KANAN & ANIMASI CLOSE DARI BAWAH KE ATAS =====
@@ -620,7 +1024,6 @@ const handleClose = () => {
 if (isClosing || !fullPageRef.current) return;
 setIsClosing(true);
 if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-// Animasi panel turun ke bawah (reverse dari open yang naik dari bawah)
 const tl = gsap.timeline({
 onComplete: () => {
 setIsClosing(false);
@@ -655,7 +1058,6 @@ return (
 </div>
 )}
 {(phase === "expand" || phase === "fullpage") && (
-// DIPERBAIKI: Hapus paddingRight berlebihan, pakai paddingLeft saja, dan overflow-x hidden
 <div ref={fullPageRef} style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", backgroundColor: BLUE, zIndex: 9799, display: phase === "fullpage" ? "flex" : "none", flexDirection: "column", fontFamily: FONT_FAMILY, color: WHITE, overflowX: "hidden", overflowY: "auto", opacity: 0 }}>
 <div style={{ padding: "24px 40px 24px 40px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
@@ -666,7 +1068,6 @@ return (
 <div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={26} color={BLUE} /></div>
 </button>
 </div>
-{/* DIPERBAIKI: padding kanan dihilangkan, hanya padding kiri & dalam, width 100% dengan boxSizing */}
 <div style={{ flex: 1, padding: "20px 40px 20px 40px", display: "flex", flexDirection: "column", gap: "24px", boxSizing: "border-box", width: "100%", maxWidth: "100%", marginRight: 0, paddingRight: 0 }}>
 <div style={{ backgroundColor: WHITE, borderRadius: "24px", padding: "32px", display: "flex", flexDirection: "column", gap: "16px", maxWidth: "900px", width: "100%", boxSizing: "border-box" }}>
 <h2 style={{ fontSize: "48px", fontWeight: 800, margin: 0, color: BLUE, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Farid Ardiansyah</h2>
@@ -1087,17 +1488,14 @@ isResources={true}
 );
 };
 
-// ===== RIGHT NAVBAR - DIPERBAIKI: SIGN UP DENGAN ROTATING TEXT 70PX =====
+// ===== RIGHT NAVBAR - DIPERBAIKI: SIGN UP DENGAN ROTATING TEXT 70PX + BELL ICON =====
 const RotatingSignUpButton = () => {
 const [textIndex, setTextIndex] = useState(0);
-const [isAnimating, setIsAnimating] = useState(false);
 const textRef = useRef<HTMLSpanElement>(null);
 const texts = ["Sign up", "for free"];
   
 useEffect(() => {
 const interval = setInterval(() => {
-setIsAnimating(true);
-// Animasi keluar: naik ke atas
 if (textRef.current) {
 gsap.to(textRef.current, {
 y: -30,
@@ -1106,17 +1504,10 @@ duration: 0.3,
 ease: "power2.in",
 onComplete: () => {
 setTextIndex((prev) => (prev + 1) % texts.length);
-// Animasi masuk: dari bawah
 if (textRef.current) {
 gsap.fromTo(textRef.current, 
 { y: 30, opacity: 0 },
-{ 
-y: 0, 
-opacity: 1, 
-duration: 0.3, 
-ease: "power2.out",
-onComplete: () => setIsAnimating(false)
-}
+{ y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }
 );
 }
 }
@@ -1166,7 +1557,7 @@ whiteSpace: "nowrap",
 );
 };
 
-const RightNavbar = ({ user, auth, db, onOpenDashboard }: { user: any; auth: any; db: any; onOpenDashboard: () => void; }) => {
+const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenNotifications, unreadNotifCount }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenNotifications: () => void; unreadNotifCount: number; }) => {
 const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
 const photoURL = user?.photoURL || "";
 const userIsAdmin = user?.email === ADMIN_EMAIL;
@@ -1184,13 +1575,97 @@ catch (e) { console.error(e); }
 if (!user) {
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+{/* ===== BELL ICON (NOTIFIKASI) ===== */}
+<button 
+onClick={onOpenNotifications}
+style={{ 
+position: "relative",
+display: "inline-flex", 
+alignItems: "center", 
+justifyContent: "center",
+width: "56px",
+height: "56px",
+backgroundColor: BLUE, 
+borderRadius: "14px", 
+border: `2px solid ${BLUE}`,
+cursor: "pointer",
+}}
+>
+<BellIcon size={26} color={WHITE} />
+{unreadNotifCount > 0 && (
+<span style={{
+position: "absolute",
+top: "-6px",
+right: "-6px",
+backgroundColor: RED,
+color: WHITE,
+fontSize: "11px",
+fontWeight: 800,
+fontFamily: FONT_FAMILY,
+minWidth: "22px",
+height: "22px",
+borderRadius: "11px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+padding: "0 6px",
+border: `2px solid ${WHITE}`,
+animation: "statusPulse 1.4s ease-in-out infinite"
+}}>
+{unreadNotifCount}
+</span>
+)}
+</button>
 <RotatingSignUpButton />
+</div>
 </div>
 );
 }
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+{/* ===== BELL ICON (NOTIFIKASI) - UNTUK USER LOGIN ===== */}
+<button 
+onClick={onOpenNotifications}
+style={{ 
+position: "relative",
+display: "inline-flex", 
+alignItems: "center", 
+justifyContent: "center",
+width: "56px",
+height: "56px",
+backgroundColor: BLUE, 
+borderRadius: "14px", 
+border: `2px solid ${BLUE}`,
+cursor: "pointer",
+}}
+>
+<BellIcon size={26} color={WHITE} />
+{unreadNotifCount > 0 && (
+<span style={{
+position: "absolute",
+top: "-6px",
+right: "-6px",
+backgroundColor: RED,
+color: WHITE,
+fontSize: "11px",
+fontWeight: 800,
+fontFamily: FONT_FAMILY,
+minWidth: "22px",
+height: "22px",
+borderRadius: "11px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+padding: "0 6px",
+border: `2px solid ${WHITE}`,
+animation: "statusPulse 1.4s ease-in-out infinite"
+}}>
+{unreadNotifCount}
+</span>
+)}
+</button>
 <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}` }}>
 <div style={{ width: "36px", height: "36px", borderRadius: "8px", overflow: "hidden", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
 {photoURL && !isAnonymous ? <img src={photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} referrerPolicy="no-referrer" /> : <span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>{displayNameAnon.charAt(0).toUpperCase()}</span>}
@@ -1820,580 +2295,6 @@ Passkey
 );
 };
 
-// ===== INLINE APPEAL CHAT =====
-const InlineAppealChat = ({ user, db, appealTicket, onClose }: { user: any; db: any; appealTicket: AppealTicket; onClose?: () => void; }) => {
-const [messages, setMessages] = useState<AppealMessage[]>([]);
-const [messageText, setMessageText] = useState("");
-const [encryptionReady, setEncryptionReady] = useState(false);
-const [status, setStatus] = useState<string>(appealTicket.status);
-const chatRef = useRef<HTMLDivElement>(null);
-const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-const typingName = useRealtimeTypingAppeal(db, appealTicket?.id, user?.uid);
-useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
-useEffect(() => {
-if (!db || !appealTicket) return;
-const unsub = onSnapshot(query(collection(db, "appeal_tickets", appealTicket.id, "messages"), orderBy("timestamp", "asc")), async (snap: any) => {
-const list: AppealMessage[] = [];
-for (const d of snap.docs) { const data = d.data(); let text = data.text || ""; if (data.isEncrypted) { try { text = await decryptMessage(text); } catch { text = "[Encrypted]"; } } list.push({ id: d.id, ...data, text } as AppealMessage); }
-setMessages(list);
-requestAnimationFrame(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; });
-});
-return () => unsub();
-}, [db, appealTicket]);
-useEffect(() => {
-if (!db || !appealTicket) return;
-const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any) => {
-if (!snap.exists()) return;
-const d = snap.data();
-setStatus(d.status || "waiting");
-});
-return () => unsub();
-}, [db, appealTicket]);
-const finished = status === "resolved" || status === "closed";
-const handleTyping = async (e: React.ChangeEvent<HTMLInputElement>) => {
-const v = e.target.value; setMessageText(v);
-if (!db || !appealTicket || !user || finished) return;
-const ref = doc(db, "appeal_tickets", appealTicket.id);
-await updateDoc(ref, v.length ? { typing: true, typingUserId: user.uid, typingUserName: user.displayName || user.email || "User" } : { typing: false, typingUserId: null, typingUserName: null });
-if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-typingTimeoutRef.current = setTimeout(async () => { await updateDoc(ref, { typing: false, typingUserId: null, typingUserName: null }); }, 2000);
-};
-const sendMessage = async () => {
-if (!db || !appealTicket || !messageText.trim() || !user || !encryptionReady || finished) return;
-try {
-const ref = doc(db, "appeal_tickets", appealTicket.id);
-await updateDoc(ref, { typing: false, typingUserId: null, typingUserName: null });
-const senderName = user.displayName || user.email || "User";
-await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: user.uid, senderName, text: await encryptMessage(messageText.trim()), timestamp: serverTimestamp(), read: false, isEncrypted: true, deliveryStatus: "sent" });
-await updateDoc(ref, { lastMessage: messageText.trim(), lastMessageTime: serverTimestamp(), lastMessageSender: senderName, ...(status === "waiting" ? { status: "active" } : {}) });
-setMessageText("");
-if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-} catch (e) { console.error(e); alert("Gagal mengirim pesan."); }
-};
-const fmt = (t: any) => { if (!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); };
-const meta = appealStatusMeta(status);
-return (
-<div style={{ display: "flex", flexDirection: "column", backgroundColor: WHITE, borderRadius: "14px", overflow: "hidden", border: `2px solid ${BLUE}` }}>
-<div style={{ padding: "10px 14px", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-<div style={{ display: "flex", alignItems: "center", gap: 6, color: WHITE, fontSize: 12, fontWeight: 800, fontFamily: FONT_FAMILY }}>
-{AGENT_NAME}<VerifiedSeal size={13} variant="white-on-blue" />
-</div>
-<AdminPresenceStatus />
-</div>
-<div style={{ padding: "8px 14px", backgroundColor: "#FAFBFF", borderBottom: `1px solid ${BLUE}20`, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-<span style={{ fontSize: 11, fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY }}>Ticket Chat Banding</span>
-<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
-</div>
-<div ref={chatRef} className="chat-messages-container" style={{ flex: 1, overflowY: "auto", padding: "16px", display: "flex", flexDirection: "column", gap: "10px", minHeight: "180px", maxHeight: "260px", backgroundColor: "#FAFBFF" }}>
-{messages.length === 0 ? <div style={{ textAlign: "center", color: "#999", fontSize: "13px", padding: "20px 0", fontFamily: FONT_FAMILY }}>Belum ada pesan. Tulis pesan banding Anda di bawah.</div> : messages.map((msg, idx) => {
-if (msg.senderId === "system") return (<div key={msg.id || idx} style={{ alignSelf: "center", maxWidth: "92%", textAlign: "center", backgroundColor: "#f4f4f5", border: `1px solid ${BLUE}30`, borderRadius: 10, padding: "8px 14px", fontSize: 12, fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY }}>{msg.text}</div>);
-const isMine = msg.senderId === user?.uid;
-return (
-<div key={msg.id || idx} style={{ alignSelf: isMine ? "flex-end" : "flex-start", maxWidth: "80%" }}>
-<div style={{ padding: "8px 12px", borderRadius: "10px", backgroundColor: isMine ? BLUE : "#ffffff", color: isMine ? WHITE : BLACK, fontSize: "13px", fontFamily: FONT_FAMILY, wordBreak: "break-word", border: isMine ? "none" : "1px solid rgba(0,0,0,0.06)" }}>
-{!isMine && <div style={{ fontSize: "10px", fontWeight: 800, color: BLUE, marginBottom: "3px", display: "flex", alignItems: "center" }}>{msg.senderName}{msg.senderName === AGENT_NAME && <VerifiedSeal size={11} variant="blue-on-white" />}</div>}
-<div>{msg.text}</div>
-<div style={{ display: "flex", justifyContent: "flex-end", marginTop: "3px" }}><span style={{ fontSize: "9px", opacity: 0.75 }}>{fmt(msg.timestamp)}</span></div>
-</div>
-</div>
-);
-})}
-{typingName && <TypingBubble name={typingName} />}
-{finished && <AppealSystemNote status={status} />}
-</div>
-{!finished ? (
-<div style={{ padding: "10px", display: "flex", gap: "8px", borderTop: "1px solid rgba(0,0,0,0.06)", backgroundColor: WHITE }}>
-<input type="text" value={messageText} onChange={handleTyping} onKeyPress={(e) => { if (e.key === "Enter" && !e.shiftKey && messageText.trim()) { e.preventDefault(); sendMessage(); } }} placeholder="Ketik pesan untuk admin..." style={{ flex: 1, padding: "10px 12px", border: `1px solid ${BLUE}30`, borderRadius: "8px", fontSize: "13px", outline: "none", fontFamily: FONT_FAMILY, color: BLUE, backgroundColor: WHITE }} />
-<button onClick={sendMessage} disabled={!messageText.trim()} style={{ padding: "10px 16px", backgroundColor: messageText.trim() ? BLUE : "#ccc", color: WHITE, border: "none", borderRadius: "8px", cursor: messageText.trim() ? "pointer" : "not-allowed", fontFamily: FONT_FAMILY, fontSize: "12px", fontWeight: 800, textTransform: "uppercase", display: "flex", alignItems: "center", gap: "6px" }}>
-<SendIcon size={13} color={WHITE} />Kirim
-</button>
-</div>
-) : (
-<div style={{ padding: "12px 14px", backgroundColor: status === "resolved" ? "rgba(0,0,0,0.04)" : "rgba(13,60,252,0.05)", textAlign: "center", fontSize: 12, fontWeight: 800, color: status === "resolved" ? BLACK : BLUE, fontFamily: FONT_FAMILY }}>
-Ticket chat ini telah {status === "resolved" ? "DITERIMA & SELESAI" : "DITOLAK"}. Anda dapat mengajukan banding baru.
-</div>
-)}
-</div>
-);
-};
-
-// ===== RIWAYAT PESAN BANDING =====
-const AppealTicketHistory = ({ user, db }: { user: any; db: any }) => {
-const [tickets, setTickets] = useState<AppealTicket[]>([]);
-const [openId, setOpenId] = useState<string | null>(null);
-const [thread, setThread] = useState<AppealMessage[]>([]);
-useEffect(() => {
-if (!user || !db) return;
-const unsub = onSnapshot(query(collection(db, "appeal_tickets"), where("userId", "==", user.uid), orderBy("createdAt", "desc")), (s: any) => {
-const list: AppealTicket[] = []; s.forEach((d: any) => list.push({ id: d.id, ...d.data() } as AppealTicket)); setTickets(list);
-}, (e) => console.error(e));
-return () => unsub();
-}, [user, db]);
-useEffect(() => {
-if (!db || !openId) { setThread([]); return; }
-const unsub = onSnapshot(query(collection(db, "appeal_tickets", openId, "messages"), orderBy("timestamp", "asc")), async (s: any) => {
-const list: AppealMessage[] = [];
-for (const d of s.docs) { const data = d.data(); let text = data.text || ""; if (data.isEncrypted) { try { text = await decryptMessage(text); } catch { text = "[Encrypted]"; } } list.push({ id: d.id, ...data, text } as AppealMessage); }
-setThread(list);
-});
-return () => unsub();
-}, [db, openId]);
-const fmtDate = (t: any) => { if (!t) return "-"; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
-return (
-<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: 14, boxSizing: "border-box" }}>
-<div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-<div style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><DocsIcon size={22} color={BLUE} /></div>
-<div>
-<div style={{ fontSize: 17, fontWeight: 800, color: WHITE }}>Riwayat Pesan Banding</div>
-<div style={{ fontSize: 12, color: WHITE, opacity: 0.85, fontWeight: 600 }}>{tickets.length} ticket banding tersimpan di akun Anda</div>
-</div>
-</div>
-{tickets.length === 0 ? (
-<div style={{ backgroundColor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 12, padding: "14px", fontSize: 13, color: WHITE, fontWeight: 600 }}>Belum ada riwayat banding.</div>
-) : tickets.map((t) => {
-const meta = appealStatusMeta(t.status);
-const isOpen = openId === t.id;
-return (
-<div key={t.id} style={{ backgroundColor: WHITE, borderRadius: 14, overflow: "hidden" }}>
-<div onClick={() => setOpenId(isOpen ? null : t.id)} style={{ padding: "12px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, cursor: "pointer" }}>
-<div style={{ minWidth: 0 }}>
-<div style={{ fontSize: 13, fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY }}>Ticket Banding • {fmtDate(t.createdAt)}</div>
-<div style={{ fontSize: 11, color: BLUE, opacity: 0.7, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.banReason || "Suspicious Activity"}</div>
-</div>
-<StabiloBadge label={meta.label} bg={meta.bg} text={meta.text} border={meta.border} size="sm" />
-</div>
-{isOpen && (
-<div style={{ borderTop: `1px solid ${BLUE}20`, padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, backgroundColor: "#FAFBFF", maxHeight: 260, overflowY: "auto" }} className="chat-messages-container">
-{thread.length === 0 ? <div style={{ fontSize: 12, color: "#999", fontFamily: FONT_FAMILY, textAlign: "center", padding: "10px 0" }}>Tidak ada pesan pada ticket ini.</div> : thread.map((m, i) => {
-if (m.senderId === "system") return <div key={m.id || i} style={{ alignSelf: "center", fontSize: 11, fontWeight: 800, color: BLUE, backgroundColor: WHITE, border: `1px solid ${BLUE}30`, borderRadius: 8, padding: "6px 12px", fontFamily: FONT_FAMILY, textAlign: "center" }}>{m.text}</div>;
-const mine = m.senderId === user?.uid;
-return (
-<div key={m.id || i} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: mine ? BLUE : WHITE, color: mine ? WHITE : BLACK, border: mine ? "none" : "1px solid rgba(0,0,0,0.06)", borderRadius: 10, padding: "8px 12px", fontSize: 12, fontFamily: FONT_FAMILY, wordBreak: "break-word" }}>
-<div style={{ fontSize: 10, fontWeight: 800, marginBottom: 2, color: mine ? WHITE : BLUE, display: "flex", alignItems: "center" }}>{m.senderName}{m.senderName === AGENT_NAME && <VerifiedSeal size={10} variant="blue-on-white" />}</div>
-{m.text}
-</div>
-);
-})}
-{(t.status === "resolved" || t.status === "closed") && <AppealSystemNote status={t.status} />}
-</div>
-)}
-</div>
-);
-})}
-</div>
-);
-};
-
-// ===== ACCOUNT STATUS PAGE =====
-const AccountStatusPage = ({ user, db, onBack, onOpenAppealChat }: { user: any; db: any; onBack: () => void; onOpenAppealChat: (reason: string, message: string) => void; }) => {
-const [banStatus, setBanStatus] = useState<AccountStatusInfo>({ isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true });
-const [loading, setLoading] = useState(true);
-const [appealTicket, setAppealTicket] = useState<AppealTicket | null>(null);
-const [appealMessage, setAppealMessage] = useState("");
-const [appealBusy, setAppealBusy] = useState(false);
-const [appealError, setAppealError] = useState("");
-const [appealSuccess, setAppealSuccess] = useState(false);
-const [clickError, setClickError] = useState("");
-const heroRef = useRef<HTMLDivElement>(null);
-const cardRef = useRef<HTMLDivElement>(null);
-useEffect(() => {
-if (!user || !db) { setLoading(false); return; }
-let active = true;
-setLoading(true);
-const unsubBot = onSnapshot(doc(db, "bot_blocks", user.uid), (snap) => {
-if (!active) return;
-if (snap.exists()) {
-const d = snap.data();
-if (d.isBlocked === true) {
-setBanStatus({ isBanned: true, reason: d.blockedReason || "Suspicious Activity", message: d.blockedMessage || "", canCreateTicket: d.canCreateTicket !== false, canSendMessage: d.canSendMessage !== false });
-setLoading(false);
-return;
-}
-}
-setBanStatus((prev) => ({ ...prev, isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true }));
-setLoading(false);
-}, (err) => { console.error(err); setLoading(false); });
-const unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
-if (!active) return;
-if (snap.exists()) {
-const u = snap.data();
-if (u.botBlocked === true) setBanStatus({ isBanned: true, reason: u.botBlockedReason || "Blocked by system", message: u.botBlockedMessage || "", canCreateTicket: u.canCreateTicket !== false, canSendMessage: u.canSendMessage !== false });
-}
-}, (err) => console.error(err));
-return () => { active = false; unsubBot(); unsubUser(); };
-}, [user, db]);
-useEffect(() => {
-if (!user || !db) return;
-const q = query(collection(db, "appeal_tickets"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(1));
-const unsub = onSnapshot(q, (s: any) => {
-if (s.empty) { setAppealTicket(null); return; }
-const d = s.docs[0];
-setAppealTicket({ id: d.id, ...d.data() } as AppealTicket);
-}, (err) => console.error(err));
-return () => unsub();
-}, [user, db]);
-useEffect(() => { if (heroRef.current) gsap.fromTo(heroRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }); }, []);
-useEffect(() => { if (cardRef.current) gsap.fromTo(cardRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.2 }); }, []);
-const handleSendAppeal = async () => {
-if (!user || !db) { setAppealError("Sesi tidak ditemukan."); return; }
-if (!appealMessage.trim()) { setAppealError("Pesan tidak boleh kosong."); return; }
-if (appealTicket && appealTicket.status !== "closed" && appealTicket.status !== "resolved") {
-setAppealError("Anda masih memiliki ticket banding yang aktif.");
-return;
-}
-setAppealBusy(true); setAppealError(""); setAppealSuccess(false);
-try {
-await addDoc(collection(db, "appeal_tickets"), { userId: user.uid, userName: user.displayName || user.email || "User", userEmail: user.email, userPhoto: user.photoURL || "", status: "waiting", topic: "Banding Banned", banReason: banStatus.reason, banMessage: banStatus.message, createdAt: serverTimestamp(), unreadCount: 0, typing: false, typingUserId: null, typingUserName: null });
-setAppealSuccess(true); setAppealMessage("");
-} catch (e: any) {
-console.error(e);
-setAppealError("Gagal membuat ticket banding: " + (e?.message || "Unknown"));
-} finally { setAppealBusy(false); }
-};
-const handleOpenAppealChat = () => {
-setClickError("");
-try {
-if (!user) { setClickError("Sesi tidak ditemukan."); return; }
-onOpenAppealChat(banStatus.reason, banStatus.message);
-} catch (e: any) {
-console.error(e);
-setClickError("Gagal membuka chat: " + (e?.message || "Unknown"));
-}
-};
-const isBanned = banStatus.isBanned;
-const normalFeatures = [
-"Akses penuh ke Live Chat Agent",
-"Membuat tiket dukungan baru",
-"Mengirim & menerima pesan",
-"Bergabung di komunitas Notes",
-"Mengelola Passkey & Google Authenticator",
-"Mengubah pengaturan privasi & anonim",
-];
-const bannedFeatures = [
-"Membuat tiket dukungan baru",
-"Mengirim pesan di Live Chat",
-"Bergabung di komunitas Notes",
-"Mengakses fitur interaktif",
-"Hanya dapat melihat status akun",
-"Mengirim pesan banding ke admin (tersedia)",
-];
-return (
-<div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-<button onClick={onBack} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}><ChevronLeftIcon size={24} color={BLUE} /></button>
-<h2 style={{ fontSize: "26px", fontWeight: 800, margin: 0, color: BLUE }}>Detail Status Akun</h2>
-</div>
-{loading ? (
-<div style={{ padding: "40px", textAlign: "center", color: BLUE, fontWeight: 600 }}>Memeriksa status akun...</div>
-) : (
-<>
-<div ref={heroRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "18px", position: "relative", overflow: "hidden", boxSizing: "border-box" }}>
-<div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "20px", flexWrap: "wrap", position: "relative", zIndex: 1 }}>
-<div style={{ display: "flex", alignItems: "center", gap: "16px", minWidth: 0 }}>
-<div style={{ width: "64px", height: "64px", borderRadius: "18px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-{isBanned ? <ShieldBanIcon size={32} color={RED} /> : <ShieldCheckIcon size={32} color={GREEN} />}
-</div>
-<div style={{ minWidth: 0 }}>
-<div style={{ fontSize: "24px", fontWeight: 800, color: WHITE, letterSpacing: "-0.02em", lineHeight: 1.15 }}>Status Akun</div>
-<div style={{ fontSize: "13px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Menuru Account Status</div>
-</div>
-</div>
-<div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "8px 14px", backgroundColor: WHITE, borderRadius: "12px", flexShrink: 0 }}>
-<span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: isBanned ? RED : GREEN, animation: "statusPulse 1.4s ease-in-out infinite" }} />
-<span style={{ fontSize: "11px", fontWeight: 800, color: BLUE, letterSpacing: "0.06em", textTransform: "uppercase" }}>{isBanned ? "BANNED" : "AKTIF / NORMAL"}</span>
-</div>
-</div>
-<p style={{ fontSize: "14px", color: WHITE, opacity: 0.95, lineHeight: 1.6, margin: 0, position: "relative", zIndex: 1 }}>
-{isBanned
-? `Akun Anda saat ini dalam status BANNED. Alasan: ${banStatus.reason || "Suspicious Activity"}. Anda tidak dapat menggunakan fitur interaktif sampai banding disetujui admin.`
-: "Akun Anda dalam status aktif dan normal. Semua fitur Menuru tersedia untuk Anda gunakan tanpa batasan."}
-</p>
-{isBanned && banStatus.message && (
-<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.35)", borderRadius: "12px", padding: "12px 14px", position: "relative", zIndex: 1 }}>
-<div style={{ fontSize: "11px", fontWeight: 800, color: WHITE, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "4px" }}>Pesan dari sistem</div>
-<div style={{ fontSize: "13px", color: WHITE, opacity: 0.95, lineHeight: 1.5, wordBreak: "break-word" }}>{banStatus.message}</div>
-</div>
-)}
-<div style={{ position: "absolute", bottom: "-30px", right: "-30px", width: "180px", height: "180px", borderRadius: "50%", backgroundColor: WHITE, opacity: 0.05, pointerEvents: "none" }} />
-</div>
-<div ref={cardRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-<div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-{isBanned ? <XCircleIcon size={22} color={RED} /> : <CheckCircleIcon size={22} color={GREEN} />}
-</div>
-<div style={{ minWidth: 0 }}>
-<div style={{ fontSize: "17px", fontWeight: 800, color: WHITE }}>{isBanned ? "Fitur yang Tidak Tersedia" : "Fitur yang Tersedia"}</div>
-<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>{isBanned ? "Akun dalam status banned" : "Akun dalam status normal"}</div>
-</div>
-</div>
-<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-{(isBanned ? bannedFeatures : normalFeatures).map((f, i) => (
-<div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "12px", backgroundColor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "12px", padding: "12px 14px", boxSizing: "border-box" }}>
-<div style={{ width: "24px", height: "24px", borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: "1px" }}>
-{isBanned ? <XCircleIcon size={16} color={RED} /> : <CheckCircleIcon size={16} color={GREEN} />}
-</div>
-<span style={{ fontSize: "13px", color: WHITE, lineHeight: 1.5, fontWeight: 600 }}>{f}</span>
-</div>
-))}
-</div>
-</div>
-{isBanned && (
-<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-<div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-<ChatIcon size={22} color={BLUE} />
-</div>
-<div style={{ minWidth: 0 }}>
-<div style={{ fontSize: "17px", fontWeight: 800, color: WHITE }}>Chat Ajukan Banding</div>
-<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Kirim pesan langsung ke admin</div>
-</div>
-</div>
-{appealTicket ? (
-<>
-<div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-<span style={{ fontSize: "13px", color: WHITE, fontWeight: 700 }}>
-{appealTicket.status === "resolved" ? "Banding telah diterima & selesai" : appealTicket.status === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
-</span>
-{(() => { const m = appealStatusMeta(appealTicket.status); return <StabiloBadge label={m.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />; })()}
-</div>
-<InlineAppealChat user={user} db={db} appealTicket={appealTicket} />
-{(appealTicket.status === "resolved" || appealTicket.status === "closed") ? (
-<>
-<div style={{ marginTop: "12px", padding: "12px 14px", backgroundColor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "12px" }}>
-<div style={{ fontSize: "12px", color: WHITE, fontWeight: 700, marginBottom: "8px" }}>Ajukan Banding Baru</div>
-<textarea
-value={appealMessage}
-onChange={(e) => setAppealMessage(e.target.value)}
-placeholder="Tulis alasan banding baru Anda di sini..."
-rows={3}
-style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "none", fontSize: "13px", fontFamily: FONT_FAMILY, outline: "none", color: BLUE, fontWeight: 600, resize: "vertical", boxSizing: "border-box", backgroundColor: WHITE }}
-/>
-</div>
-{appealError && (
-<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{appealError}</div>
-)}
-{appealSuccess && (
-<div style={{ backgroundColor: WHITE, borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: GREEN, display: "flex", alignItems: "center", gap: "8px" }}>
-<CheckCircleIcon size={16} color={GREEN} />
-Banding baru berhasil dikirim ke admin.
-</div>
-)}
-<div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-<button
-onClick={handleSendAppeal}
-disabled={appealBusy || !appealMessage.trim()}
-style={{ padding: "10px 18px", backgroundColor: appealBusy || !appealMessage.trim() ? "rgba(255,255,255,0.4)" : WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: appealBusy || !appealMessage.trim() ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
->
-{appealBusy ? "Mengirim..." : "Ajukan Banding Baru"}
-{!appealBusy && appealMessage.trim() && <SendIcon size={14} color={BLUE} />}
-</button>
-<button
-onClick={handleOpenAppealChat}
-style={{ padding: "10px 18px", backgroundColor: "transparent", color: WHITE, border: `2px solid ${WHITE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
->
-Lihat Riwayat Chat
-<ArrowRightIcon size={14} color={WHITE} />
-</button>
-</div>
-</>
-) : (
-<button onClick={handleOpenAppealChat} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}>
-Buka Ticket Chat
-<ArrowRightIcon size={14} color={BLUE} />
-</button>
-)}
-</>
-) : (
-<>
-<p style={{ fontSize: "13px", color: WHITE, opacity: 0.95, margin: 0, lineHeight: 1.6 }}>
-Jelaskan alasan Anda mengapa akun ini tidak seharusnya diblokir. Admin akan meninjau pesan Anda secara manual.
-</p>
-<textarea
-value={appealMessage}
-onChange={(e) => setAppealMessage(e.target.value)}
-placeholder="Tulis alasan banding Anda di sini..."
-rows={4}
-style={{ width: "100%", padding: "12px 14px", borderRadius: "12px", border: "none", fontSize: "14px", fontFamily: FONT_FAMILY, outline: "none", color: BLUE, fontWeight: 600, resize: "vertical", boxSizing: "border-box", backgroundColor: WHITE }}
-/>
-{appealError && (
-<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{appealError}</div>
-)}
-{clickError && (
-<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{clickError}</div>
-)}
-{appealSuccess && (
-<div style={{ backgroundColor: WHITE, borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: GREEN, display: "flex", alignItems: "center", gap: "8px" }}>
-<CheckCircleIcon size={16} color={GREEN} />
-Banding berhasil dikirim ke admin.
-</div>
-)}
-<div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-<button
-onClick={handleSendAppeal}
-disabled={appealBusy || !appealMessage.trim()}
-style={{ padding: "12px 22px", backgroundColor: appealBusy || !appealMessage.trim() ? "rgba(255,255,255,0.4)" : WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: 800, cursor: appealBusy || !appealMessage.trim() ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
->
-{appealBusy ? "Mengirim..." : "Kirim Banding"}
-{!appealBusy && appealMessage.trim() && <SendIcon size={16} color={BLUE} />}
-</button>
-<button
-onClick={handleOpenAppealChat}
-style={{ padding: "12px 22px", backgroundColor: "transparent", color: WHITE, border: `2px solid ${WHITE}`, borderRadius: "10px", fontSize: "14px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
->
-Buka Chat Banding
-<ArrowRightIcon size={16} color={WHITE} />
-</button>
-</div>
-</>
-)}
-<AppealTicketHistory user={user} db={db} />
-</div>
-)}
-<style jsx>{`
-@keyframes statusPulse {
-0%, 100% { opacity: 1; transform: scale(1); }
-50% { opacity: 0.4; transform: scale(1.35); }
-}
-`}</style>
-</>
-)}
-</div>
-);
-};
-
-// ===== DASHBOARD APPEAL CHAT =====
-const DashboardAppealChat = ({ user, db, appealTicket, onClose, isAdmin, onAccept, onReject, onResolve }: { user: any; db: any; appealTicket: AppealTicket; onClose?: () => void; isAdmin?: boolean; onAccept?: () => void; onReject?: () => void; onResolve?: () => void; }) => {
-const [messages, setMessages] = useState<AppealMessage[]>([]);
-const [messageText, setMessageText] = useState("");
-const [replyTo, setReplyTo] = useState<AppealMessage | null>(null);
-const [encryptionReady, setEncryptionReady] = useState(false);
-const [typingName, setTypingName] = useState<string | null>(null);
-const [status, setStatus] = useState<string>(appealTicket.status);
-const messagesEndRef = useRef<HTMLDivElement>(null);
-const chatRef = useRef<HTMLDivElement>(null);
-const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
-useEffect(() => {
-if (!db || !appealTicket) return;
-const unsub = onSnapshot(query(collection(db, "appeal_tickets", appealTicket.id, "messages"), orderBy("timestamp", "asc")), async (snap: any) => {
-const list: AppealMessage[] = [];
-for (const d of snap.docs) { const data = d.data(); let text = data.text || ""; if (data.isEncrypted) { try { text = await decryptMessage(text); } catch { text = "[Encrypted]"; } } list.push({ id: d.id, ...data, text } as AppealMessage); }
-setMessages(list);
-requestAnimationFrame(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; });
-});
-return () => unsub();
-}, [db, appealTicket]);
-useEffect(() => {
-if (!db || !appealTicket) return;
-const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any) => {
-if (!snap.exists()) return;
-const d = snap.data();
-setStatus(d.status || "waiting");
-setTypingName(d.typing && d.typingUserId !== user?.uid ? (d.typingUserName || null) : null);
-});
-return () => unsub();
-}, [db, appealTicket, user]);
-useEffect(() => {
-if (!db || !appealTicket || !user) return;
-messages.filter((m) => m.senderId !== user.uid && m.senderId !== "system" && !m.read).forEach(async (msg) => { await updateDoc(doc(db, "appeal_tickets", appealTicket.id, "messages", msg.id), { read: true, deliveryStatus: "read" }); });
-}, [messages, appealTicket, db, user]);
-const finished = status === "resolved" || status === "closed";
-const meta = appealStatusMeta(status);
-const handleTyping = async (e: React.ChangeEvent<HTMLInputElement>) => {
-const value = e.target.value; setMessageText(value);
-if (!appealTicket || !user || !db || finished) return;
-const ref = doc(db, "appeal_tickets", appealTicket.id);
-const nm = isAdmin ? AGENT_NAME : (user.displayName || user.email || "User");
-await updateDoc(ref, value.length ? { typing: true, typingUserId: user.uid, typingUserName: nm } : { typing: false, typingUserId: null, typingUserName: null });
-if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-typingTimeoutRef.current = setTimeout(async () => { await updateDoc(ref, { typing: false, typingUserId: null, typingUserName: null }); }, 2000);
-};
-const sendMessage = async () => {
-if (!db || !appealTicket || !messageText.trim() || !user || !encryptionReady || finished) return;
-try {
-const ticketRef = doc(db, "appeal_tickets", appealTicket.id);
-await updateDoc(ticketRef, { typing: false, typingUserId: null, typingUserName: null });
-const senderName = isAdmin ? AGENT_NAME : user.displayName || user.email || "User";
-const enc = await encryptMessage(messageText.trim());
-await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: user.uid, senderName, text: enc, timestamp: serverTimestamp(), read: false, isEncrypted: true, deliveryStatus: "sent", replyTo: replyTo ? { messageId: replyTo.id, senderName: replyTo.senderName, text: replyTo.text.length > 50 ? replyTo.text.substring(0, 50) + "..." : replyTo.text } : null });
-await updateDoc(ticketRef, { lastMessage: messageText.trim(), lastMessageTime: serverTimestamp(), lastMessageSender: senderName, ...(status === "waiting" ? { status: "active" } : {}), ...(isAdmin ? { agentId: user.uid, agentName: AGENT_NAME } : {}) });
-setMessageText(""); setReplyTo(null);
-if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-} catch (e) { console.error(e); alert("An error occurred."); }
-};
-const renderDeliveryStatus = (msg: AppealMessage, isMine: boolean) => {
-if (!isMine) return null;
-let label = "Sent"; let icon = <CheckIcon size={11} color="#ffffff" />;
-if (msg.read) { label = "Read"; icon = <DoubleCheckIcon size={11} color="#ffffff" />; }
-else if (msg.deliveryStatus === "delivered") { label = "Delivered"; icon = <DoubleCheckIcon size={11} color="#ffffff" />; }
-else if (msg.deliveryStatus === "sending") { label = "Sending"; icon = <ClockIcon size={11} color="#ffffff" />; }
-else if (msg.deliveryStatus === "failed") { label = "Failed"; icon = <ErrorIcon size={11} color="#ffffff" />; }
-return (<span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "10px", color: "#ffffff", fontFamily: FONT_FAMILY, fontWeight: 500 }}>{label}{icon}</span>);
-};
-const formatTime = (t: any) => { if (!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); };
-return (
-<div style={{ display: "flex", flexDirection: "column", height: "100%", backgroundColor: WHITE, borderRadius: "12px", overflow: "hidden", border: `2px solid ${BLUE}` }}>
-<div style={{ padding: "16px 20px", backgroundColor: BLUE, display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 12 }}>
-<div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
-<div style={{ width: 40, height: 40, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
-{isAdmin ? (appealTicket.userPhoto ? <img src={appealTicket.userPhoto} alt={appealTicket.userName} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: 16, fontWeight: 800, color: BLUE }}>{appealTicket.userName?.charAt(0).toUpperCase()}</span>) : <AgentIcon size={24} color={BLUE} />}
-</div>
-<div style={{ minWidth: 0 }}>
-<div style={{ fontWeight: 700, fontSize: 16, color: WHITE, fontFamily: FONT_FAMILY, display: "flex", alignItems: "center" }}>
-{isAdmin ? appealTicket.userName : AGENT_NAME}
-{!isAdmin && <VerifiedSeal size={14} variant="white-on-blue" />}
-</div>
-{isAdmin ? <AdminPresenceStatus /> : <UserPresenceStatus userId={user?.uid} />}
-</div>
-</div>
-{onClose && <button onClick={onClose} style={{ background: "transparent", border: `1.5px solid ${WHITE}`, color: WHITE, borderRadius: "8px", padding: "6px 14px", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY, flexShrink: 0 }}>Tutup</button>}
-</div>
-<div style={{ padding: "12px 20px", backgroundColor: "rgba(13,60,252,0.08)", borderBottom: `1px solid ${BLUE}30`, flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-<div style={{ fontSize: "12px", color: BLUE, fontFamily: FONT_FAMILY, fontWeight: 600 }}><strong>Alasan banned:</strong> {appealTicket.banReason || "Suspicious Activity"}</div>
-<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
-</div>
-<div ref={chatRef} className="chat-messages-container" style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: "12px", minHeight: 0 }}>
-{messages.length === 0 ? <div style={{ textAlign: "center", color: "#999", fontSize: "14px", padding: "30px 0", fontFamily: FONT_FAMILY }}>Belum ada pesan pada ticket ini.</div> : messages.map((msg, idx) => {
-if (msg.senderId === "system") return (<div key={msg.id || idx} style={{ alignSelf: "center", maxWidth: "92%", textAlign: "center", backgroundColor: "#f4f4f5", border: `1px solid ${BLUE}30`, borderRadius: 10, padding: "8px 16px", fontSize: 12, fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY }}>{msg.text}</div>);
-const isMine = msg.senderId === user?.uid;
-return (
-<div key={msg.id || idx} style={{ alignSelf: isMine ? "flex-end" : "flex-start", maxWidth: "75%" }}>
-<div style={{ padding: "12px 16px", borderRadius: "12px", backgroundColor: isMine ? BLUE : "#f4f4f5", color: isMine ? WHITE : BLACK, fontSize: "14px", fontFamily: FONT_FAMILY, wordBreak: "break-word", border: isMine ? "none" : "1px solid rgba(0,0,0,0.05)" }}>
-{!isMine && <div style={{ fontSize: "12px", fontWeight: 700, color: BLUE, marginBottom: "4px", display: "flex", alignItems: "center" }}>{msg.senderName}{msg.senderName === AGENT_NAME && <VerifiedSeal size={12} variant="blue-on-white" />}</div>}
-{msg.replyTo && <div style={{ padding: "6px 10px", backgroundColor: isMine ? "rgba(255,255,255,0.2)" : "rgba(13,60,252,0.1)", borderLeft: `3px solid ${isMine ? WHITE : BLUE}`, borderRadius: "4px", marginBottom: "6px", fontSize: "11px", color: isMine ? WHITE : BLUE, fontStyle: "italic", fontFamily: FONT_FAMILY }}><strong>{msg.replyTo.senderName}:</strong> {msg.replyTo.text}</div>}
-<div>{msg.text}</div>
-<div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "6px", marginTop: "5px" }}>{renderDeliveryStatus(msg, isMine)}<span style={{ fontSize: "10px", color: isMine ? WHITE : "#999" }}>{formatTime(msg.timestamp)}</span></div>
-</div>
-{!finished && <button onClick={() => setReplyTo(msg)} style={{ background: "transparent", border: "none", color: BLUE, fontSize: "10px", cursor: "pointer", fontFamily: FONT_FAMILY, fontWeight: 700, marginTop: "2px", display: "flex", alignItems: "center", gap: "4px" }}><ReplyIcon size={10} color={BLUE} />Reply</button>}
-</div>
-);
-})}
-{typingName && <TypingBubble name={typingName} />}
-{finished && <AppealSystemNote status={status} />}
-<div ref={messagesEndRef} />
-</div>
-{replyTo && !finished && <div style={{ padding: "8px 20px", backgroundColor: "rgba(13,60,252,0.06)", borderTop: `1px solid ${BLUE}20`, display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}><ReplyIcon size={14} color={BLUE} /><div style={{ flex: 1, fontSize: "12px", color: BLUE, fontFamily: FONT_FAMILY, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><strong>{replyTo.senderName}:</strong> {replyTo.text}</div><button onClick={() => setReplyTo(null)} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", fontSize: "16px", fontFamily: FONT_FAMILY, padding: 0, lineHeight: 1 }}>×</button></div>}
-{isAdmin && !finished && (
-<div style={{ padding: "10px 20px", borderTop: `1px solid ${BLUE}20`, display: "flex", gap: 10, backgroundColor: WHITE, flexShrink: 0, justifyContent: "center", flexWrap: "wrap" }}>
-<button onClick={onAccept} style={{ padding: "8px 16px", backgroundColor: LIME, color: BLACK, border: `1.5px solid ${LIME}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><CheckCircleIcon size={12} color={BLACK} />Terima</button>
-<button onClick={onReject} style={{ padding: "8px 16px", backgroundColor: BLUE, color: WHITE, border: `1.5px solid ${BLUE}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><XCircleIcon size={12} color={WHITE} />Tolak</button>
-<button onClick={onResolve} style={{ padding: "8px 16px", backgroundColor: BLACK, color: WHITE, border: `1.5px solid ${BLACK}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><CheckIcon size={12} color={WHITE} />Selesai</button>
-</div>
-)}
-{!finished ? (
-<div style={{ padding: "14px 20px", borderTop: `1px solid ${BLUE}20`, display: "flex", gap: "10px", backgroundColor: WHITE, flexShrink: 0 }}>
-<input type="text" value={messageText} onChange={handleTyping} onKeyPress={(e) => { if (e.key === "Enter" && !e.shiftKey && messageText.trim()) { e.preventDefault(); sendMessage(); } }} placeholder="Tulis pesan banding..." style={{ flex: 1, padding: "12px 16px", border: `1px solid ${BLUE}40`, borderRadius: "10px", fontSize: "14px", outline: "none", fontFamily: FONT_FAMILY, backgroundColor: WHITE, color: BLUE }} />
-<button onClick={sendMessage} disabled={!messageText.trim()} style={{ padding: "12px 24px", backgroundColor: messageText.trim() ? BLUE : "#ccc", color: WHITE, border: "none", borderRadius: "10px", cursor: messageText.trim() ? "pointer" : "not-allowed", fontFamily: FONT_FAMILY, fontSize: "13px", fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase" }}>Kirim</button>
-</div>
-) : (
-<div style={{ padding: "14px 20px", borderTop: `1px solid ${BLUE}20`, backgroundColor: status === "resolved" ? "rgba(0,0,0,0.04)" : "rgba(13,60,252,0.05)", textAlign: "center", fontFamily: FONT_FAMILY, fontSize: 13, color: status === "resolved" ? BLACK : BLUE, fontWeight: 800, flexShrink: 0 }}>
-Ticket chat ini telah {status === "resolved" ? "DITERIMA & SELESAI" : "DITOLAK"}.
-</div>
-)}
-</div>
-);
-};
-
 // ===== DASHBOARD OVERLAY =====
 const DashboardOverlay = ({ user, db, onClose, onOpenAppealChat }: { user: any; db: any; onClose: () => void; onOpenAppealChat: (reason: string, message: string) => void; }) => {
 const overlayRef = useRef<HTMLDivElement>(null);
@@ -2743,6 +2644,416 @@ Passkey: {passkeyCount} terdaftar
 50% { opacity: 0.4; transform: scale(1.35); }
 }
 `}</style>
+</div>
+);
+};
+
+// ===== DASHBOARD APPEAL CHAT =====
+const DashboardAppealChat = ({ user, db, appealTicket, onClose, isAdmin, onAccept, onReject, onResolve }: { user: any; db: any; appealTicket: AppealTicket; onClose?: () => void; isAdmin?: boolean; onAccept?: () => void; onReject?: () => void; onResolve?: () => void; }) => {
+const [messages, setMessages] = useState<AppealMessage[]>([]);
+const [messageText, setMessageText] = useState("");
+const [replyTo, setReplyTo] = useState<AppealMessage | null>(null);
+const [encryptionReady, setEncryptionReady] = useState(false);
+const [typingName, setTypingName] = useState<string | null>(null);
+const [status, setStatus] = useState<string>(appealTicket.status);
+const messagesEndRef = useRef<HTMLDivElement>(null);
+const chatRef = useRef<HTMLDivElement>(null);
+const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
+useEffect(() => {
+if (!db || !appealTicket) return;
+const unsub = onSnapshot(query(collection(db, "appeal_tickets", appealTicket.id, "messages"), orderBy("timestamp", "asc")), async (snap: any) => {
+const list: AppealMessage[] = [];
+for (const d of snap.docs) { const data = d.data(); let text = data.text || ""; if (data.isEncrypted) { try { text = await decryptMessage(text); } catch { text = "[Encrypted]"; } } list.push({ id: d.id, ...data, text } as AppealMessage); }
+setMessages(list);
+requestAnimationFrame(() => { if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight; });
+});
+return () => unsub();
+}, [db, appealTicket]);
+useEffect(() => {
+if (!db || !appealTicket) return;
+const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any) => {
+if (!snap.exists()) return;
+const d = snap.data();
+setStatus(d.status || "waiting");
+setTypingName(d.typing && d.typingUserId !== user?.uid ? (d.typingUserName || null) : null);
+});
+return () => unsub();
+}, [db, appealTicket, user]);
+useEffect(() => {
+if (!db || !appealTicket || !user) return;
+messages.filter((m) => m.senderId !== user.uid && m.senderId !== "system" && !m.read).forEach(async (msg) => { await updateDoc(doc(db, "appeal_tickets", appealTicket.id, "messages", msg.id), { read: true, deliveryStatus: "read" }); });
+}, [messages, appealTicket, db, user]);
+const finished = status === "resolved" || status === "closed";
+const meta = appealStatusMeta(status);
+const handleTyping = async (e: React.ChangeEvent<HTMLInputElement>) => {
+const value = e.target.value; setMessageText(value);
+if (!appealTicket || !user || !db || finished) return;
+const ref = doc(db, "appeal_tickets", appealTicket.id);
+const nm = isAdmin ? AGENT_NAME : (user.displayName || user.email || "User");
+await updateDoc(ref, value.length ? { typing: true, typingUserId: user.uid, typingUserName: nm } : { typing: false, typingUserId: null, typingUserName: null });
+if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+typingTimeoutRef.current = setTimeout(async () => { await updateDoc(ref, { typing: false, typingUserId: null, typingUserName: null }); }, 2000);
+};
+const sendMessage = async () => {
+if (!db || !appealTicket || !messageText.trim() || !user || !encryptionReady || finished) return;
+try {
+const ticketRef = doc(db, "appeal_tickets", appealTicket.id);
+await updateDoc(ticketRef, { typing: false, typingUserId: null, typingUserName: null });
+const senderName = isAdmin ? AGENT_NAME : user.displayName || user.email || "User";
+const enc = await encryptMessage(messageText.trim());
+await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: user.uid, senderName, text: enc, timestamp: serverTimestamp(), read: false, isEncrypted: true, deliveryStatus: "sent", replyTo: replyTo ? { messageId: replyTo.id, senderName: replyTo.senderName, text: replyTo.text.length > 50 ? replyTo.text.substring(0, 50) + "..." : replyTo.text } : null });
+await updateDoc(ticketRef, { lastMessage: messageText.trim(), lastMessageTime: serverTimestamp(), lastMessageSender: senderName, ...(status === "waiting" ? { status: "active" } : {}), ...(isAdmin ? { agentId: user.uid, agentName: AGENT_NAME } : {}) });
+setMessageText(""); setReplyTo(null);
+if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+} catch (e) { console.error(e); alert("An error occurred."); }
+};
+const renderDeliveryStatus = (msg: AppealMessage, isMine: boolean) => {
+if (!isMine) return null;
+let label = "Sent"; let icon = <CheckIcon size={11} color="#ffffff" />;
+if (msg.read) { label = "Read"; icon = <DoubleCheckIcon size={11} color="#ffffff" />; }
+else if (msg.deliveryStatus === "delivered") { label = "Delivered"; icon = <DoubleCheckIcon size={11} color="#ffffff" />; }
+else if (msg.deliveryStatus === "sending") { label = "Sending"; icon = <ClockIcon size={11} color="#ffffff" />; }
+else if (msg.deliveryStatus === "failed") { label = "Failed"; icon = <ErrorIcon size={11} color="#ffffff" />; }
+return (<span style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontSize: "10px", color: "#ffffff", fontFamily: FONT_FAMILY, fontWeight: 500 }}>{label}{icon}</span>);
+};
+const formatTime = (t: any) => { if (!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); };
+return (
+<div style={{ display: "flex", flexDirection: "column", height: "100%", backgroundColor: WHITE, borderRadius: "12px", overflow: "hidden", border: `2px solid ${BLUE}` }}>
+<div style={{ padding: "16px 20px", backgroundColor: BLUE, display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 12 }}>
+<div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+<div style={{ width: 40, height: 40, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
+{isAdmin ? (appealTicket.userPhoto ? <img src={appealTicket.userPhoto} alt={appealTicket.userName} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <span style={{ fontSize: 16, fontWeight: 800, color: BLUE }}>{appealTicket.userName?.charAt(0).toUpperCase()}</span>) : <AgentIcon size={24} color={BLUE} />}
+</div>
+<div style={{ minWidth: 0 }}>
+<div style={{ fontWeight: 700, fontSize: 16, color: WHITE, fontFamily: FONT_FAMILY, display: "flex", alignItems: "center" }}>
+{isAdmin ? appealTicket.userName : AGENT_NAME}
+{!isAdmin && <VerifiedSeal size={14} variant="white-on-blue" />}
+</div>
+{isAdmin ? <AdminPresenceStatus /> : <UserPresenceStatus userId={user?.uid} />}
+</div>
+</div>
+{onClose && <button onClick={onClose} style={{ background: "transparent", border: `1.5px solid ${WHITE}`, color: WHITE, borderRadius: "8px", padding: "6px 14px", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY, flexShrink: 0 }}>Tutup</button>}
+</div>
+<div style={{ padding: "12px 20px", backgroundColor: "rgba(13,60,252,0.08)", borderBottom: `1px solid ${BLUE}30`, flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+<div style={{ fontSize: "12px", color: BLUE, fontFamily: FONT_FAMILY, fontWeight: 600 }}><strong>Alasan banned:</strong> {appealTicket.banReason || "Suspicious Activity"}</div>
+<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
+</div>
+<div ref={chatRef} className="chat-messages-container" style={{ flex: 1, overflowY: "auto", padding: "20px", display: "flex", flexDirection: "column", gap: "12px", minHeight: 0 }}>
+{messages.length === 0 ? <div style={{ textAlign: "center", color: "#999", fontSize: "14px", padding: "30px 0", fontFamily: FONT_FAMILY }}>Belum ada pesan pada ticket ini.</div> : messages.map((msg, idx) => {
+if (msg.senderId === "system") return (<div key={msg.id || idx} style={{ alignSelf: "center", maxWidth: "92%", textAlign: "center", backgroundColor: "#f4f4f5", border: `1px solid ${BLUE}30`, borderRadius: 10, padding: "8px 16px", fontSize: 12, fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY }}>{msg.text}</div>);
+const isMine = msg.senderId === user?.uid;
+return (
+<div key={msg.id || idx} style={{ alignSelf: isMine ? "flex-end" : "flex-start", maxWidth: "75%" }}>
+<div style={{ padding: "12px 16px", borderRadius: "12px", backgroundColor: isMine ? BLUE : "#f4f4f5", color: isMine ? WHITE : BLACK, fontSize: "14px", fontFamily: FONT_FAMILY, wordBreak: "break-word", border: isMine ? "none" : "1px solid rgba(0,0,0,0.05)" }}>
+{!isMine && <div style={{ fontSize: "12px", fontWeight: 700, color: BLUE, marginBottom: "4px", display: "flex", alignItems: "center" }}>{msg.senderName}{msg.senderName === AGENT_NAME && <VerifiedSeal size={12} variant="blue-on-white" />}</div>}
+{msg.replyTo && <div style={{ padding: "6px 10px", backgroundColor: isMine ? "rgba(255,255,255,0.2)" : "rgba(13,60,252,0.1)", borderLeft: `3px solid ${isMine ? WHITE : BLUE}`, borderRadius: "4px", marginBottom: "6px", fontSize: "11px", color: isMine ? WHITE : BLUE, fontStyle: "italic", fontFamily: FONT_FAMILY }}><strong>{msg.replyTo.senderName}:</strong> {msg.replyTo.text}</div>}
+<div>{msg.text}</div>
+<div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "6px", marginTop: "5px" }}>{renderDeliveryStatus(msg, isMine)}<span style={{ fontSize: "10px", color: isMine ? WHITE : "#999" }}>{formatTime(msg.timestamp)}</span></div>
+</div>
+{!finished && <button onClick={() => setReplyTo(msg)} style={{ background: "transparent", border: "none", color: BLUE, fontSize: "10px", cursor: "pointer", fontFamily: FONT_FAMILY, fontWeight: 700, marginTop: "2px", display: "flex", alignItems: "center", gap: "4px" }}><ReplyIcon size={10} color={BLUE} />Reply</button>}
+</div>
+);
+})}
+{typingName && <TypingBubble name={typingName} />}
+{finished && <AppealSystemNote status={status} />}
+<div ref={messagesEndRef} />
+</div>
+{replyTo && !finished && <div style={{ padding: "8px 20px", backgroundColor: "rgba(13,60,252,0.06)", borderTop: `1px solid ${BLUE}20`, display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}><ReplyIcon size={14} color={BLUE} /><div style={{ flex: 1, fontSize: "12px", color: BLUE, fontFamily: FONT_FAMILY, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><strong>{replyTo.senderName}:</strong> {replyTo.text}</div><button onClick={() => setReplyTo(null)} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", fontSize: "16px", fontFamily: FONT_FAMILY, padding: 0, lineHeight: 1 }}>×</button></div>}
+{isAdmin && !finished && (
+<div style={{ padding: "10px 20px", borderTop: `1px solid ${BLUE}20`, display: "flex", gap: 10, backgroundColor: WHITE, flexShrink: 0, justifyContent: "center", flexWrap: "wrap" }}>
+<button onClick={onAccept} style={{ padding: "8px 16px", backgroundColor: LIME, color: BLACK, border: `1.5px solid ${LIME}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><CheckCircleIcon size={12} color={BLACK} />Terima</button>
+<button onClick={onReject} style={{ padding: "8px 16px", backgroundColor: BLUE, color: WHITE, border: `1.5px solid ${BLUE}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><XCircleIcon size={12} color={WHITE} />Tolak</button>
+<button onClick={onResolve} style={{ padding: "8px 16px", backgroundColor: BLACK, color: WHITE, border: `1.5px solid ${BLACK}`, borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.5px", display: "inline-flex", alignItems: "center", gap: 6 }}><CheckIcon size={12} color={WHITE} />Selesai</button>
+</div>
+)}
+{!finished ? (
+<div style={{ padding: "14px 20px", borderTop: `1px solid ${BLUE}20`, display: "flex", gap: "10px", backgroundColor: WHITE, flexShrink: 0 }}>
+<input type="text" value={messageText} onChange={handleTyping} onKeyPress={(e) => { if (e.key === "Enter" && !e.shiftKey && messageText.trim()) { e.preventDefault(); sendMessage(); } }} placeholder="Tulis pesan banding..." style={{ flex: 1, padding: "12px 16px", border: `1px solid ${BLUE}40`, borderRadius: "10px", fontSize: "14px", outline: "none", fontFamily: FONT_FAMILY, backgroundColor: WHITE, color: BLUE }} />
+<button onClick={sendMessage} disabled={!messageText.trim()} style={{ padding: "12px 24px", backgroundColor: messageText.trim() ? BLUE : "#ccc", color: WHITE, border: "none", borderRadius: "10px", cursor: messageText.trim() ? "pointer" : "not-allowed", fontFamily: FONT_FAMILY, fontSize: "13px", fontWeight: 800, letterSpacing: "0.5px", textTransform: "uppercase" }}>Kirim</button>
+</div>
+) : (
+<div style={{ padding: "14px 20px", borderTop: `1px solid ${BLUE}20`, backgroundColor: status === "resolved" ? "rgba(0,0,0,0.04)" : "rgba(13,60,252,0.05)", textAlign: "center", fontFamily: FONT_FAMILY, fontSize: 13, color: status === "resolved" ? BLACK : BLUE, fontWeight: 800, flexShrink: 0 }}>
+Ticket chat ini telah {status === "resolved" ? "DITERIMA & SELESAI" : "DITOLAK"}.
+</div>
+)}
+</div>
+);
+};
+
+// ===== ACCOUNT STATUS PAGE =====
+const AccountStatusPage = ({ user, db, onBack, onOpenAppealChat }: { user: any; db: any; onBack: () => void; onOpenAppealChat: (reason: string, message: string) => void; }) => {
+const [banStatus, setBanStatus] = useState<AccountStatusInfo>({ isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true });
+const [loading, setLoading] = useState(true);
+const [appealTicket, setAppealTicket] = useState<AppealTicket | null>(null);
+const [appealMessage, setAppealMessage] = useState("");
+const [appealBusy, setAppealBusy] = useState(false);
+const [appealError, setAppealError] = useState("");
+const [appealSuccess, setAppealSuccess] = useState(false);
+const [clickError, setClickError] = useState("");
+const heroRef = useRef<HTMLDivElement>(null);
+const cardRef = useRef<HTMLDivElement>(null);
+useEffect(() => {
+if (!user || !db) { setLoading(false); return; }
+let active = true;
+setLoading(true);
+const unsubBot = onSnapshot(doc(db, "bot_blocks", user.uid), (snap) => {
+if (!active) return;
+if (snap.exists()) {
+const d = snap.data();
+if (d.isBlocked === true) {
+setBanStatus({ isBanned: true, reason: d.blockedReason || "Suspicious Activity", message: d.blockedMessage || "", canCreateTicket: d.canCreateTicket !== false, canSendMessage: d.canSendMessage !== false });
+setLoading(false);
+return;
+}
+}
+setBanStatus((prev) => ({ ...prev, isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true }));
+setLoading(false);
+}, (err) => { console.error(err); setLoading(false); });
+const unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+if (!active) return;
+if (snap.exists()) {
+const u = snap.data();
+if (u.botBlocked === true) setBanStatus({ isBanned: true, reason: u.botBlockedReason || "Blocked by system", message: u.botBlockedMessage || "", canCreateTicket: u.canCreateTicket !== false, canSendMessage: u.canSendMessage !== false });
+}
+}, (err) => console.error(err));
+return () => { active = false; unsubBot(); unsubUser(); };
+}, [user, db]);
+useEffect(() => {
+if (!user || !db) return;
+const q = query(collection(db, "appeal_tickets"), where("userId", "==", user.uid), orderBy("createdAt", "desc"), limit(1));
+const unsub = onSnapshot(q, (s: any) => {
+if (s.empty) { setAppealTicket(null); return; }
+const d = s.docs[0];
+setAppealTicket({ id: d.id, ...d.data() } as AppealTicket);
+}, (err) => console.error(err));
+return () => unsub();
+}, [user, db]);
+useEffect(() => { if (heroRef.current) gsap.fromTo(heroRef.current, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }); }, []);
+useEffect(() => { if (cardRef.current) gsap.fromTo(cardRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.2 }); }, []);
+const handleSendAppeal = async () => {
+if (!user || !db) { setAppealError("Sesi tidak ditemukan."); return; }
+if (!appealMessage.trim()) { setAppealError("Pesan tidak boleh kosong."); return; }
+if (appealTicket && appealTicket.status !== "closed" && appealTicket.status !== "resolved") {
+setAppealError("Anda masih memiliki ticket banding yang aktif.");
+return;
+}
+setAppealBusy(true); setAppealError(""); setAppealSuccess(false);
+try {
+await addDoc(collection(db, "appeal_tickets"), { userId: user.uid, userName: user.displayName || user.email || "User", userEmail: user.email, userPhoto: user.photoURL || "", status: "waiting", topic: "Banding Banned", banReason: banStatus.reason, banMessage: banStatus.message, createdAt: serverTimestamp(), unreadCount: 0, typing: false, typingUserId: null, typingUserName: null });
+setAppealSuccess(true); setAppealMessage("");
+} catch (e: any) {
+console.error(e);
+setAppealError("Gagal membuat ticket banding: " + (e?.message || "Unknown"));
+} finally { setAppealBusy(false); }
+};
+const handleOpenAppealChat = () => {
+setClickError("");
+try {
+if (!user) { setClickError("Sesi tidak ditemukan."); return; }
+onOpenAppealChat(banStatus.reason, banStatus.message);
+} catch (e: any) {
+console.error(e);
+setClickError("Gagal membuka chat: " + (e?.message || "Unknown"));
+}
+};
+const isBanned = banStatus.isBanned;
+const normalFeatures = [
+"Akses penuh ke Live Chat Agent",
+"Membuat tiket dukungan baru",
+"Mengirim & menerima pesan",
+"Bergabung di komunitas Notes",
+"Mengelola Passkey & Google Authenticator",
+"Mengubah pengaturan privasi & anonim",
+];
+const bannedFeatures = [
+"Membuat tiket dukungan baru",
+"Mengirim pesan di Live Chat",
+"Bergabung di komunitas Notes",
+"Mengakses fitur interaktif",
+"Hanya dapat melihat status akun",
+"Mengirim pesan banding ke admin (tersedia)",
+];
+return (
+<div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+<button onClick={onBack} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}><ChevronLeftIcon size={24} color={BLUE} /></button>
+<h2 style={{ fontSize: "26px", fontWeight: 800, margin: 0, color: BLUE }}>Detail Status Akun</h2>
+</div>
+{loading ? (
+<div style={{ padding: "40px", textAlign: "center", color: BLUE, fontWeight: 600 }}>Memeriksa status akun...</div>
+) : (
+<>
+<div ref={heroRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "18px", position: "relative", overflow: "hidden", boxSizing: "border-box" }}>
+<div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "20px", flexWrap: "wrap", position: "relative", zIndex: 1 }}>
+<div style={{ display: "flex", alignItems: "center", gap: "16px", minWidth: 0 }}>
+<div style={{ width: "64px", height: "64px", borderRadius: "18px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+{isBanned ? <ShieldBanIcon size={32} color={RED} /> : <ShieldCheckIcon size={32} color={GREEN} />}
+</div>
+<div style={{ minWidth: 0 }}>
+<div style={{ fontSize: "24px", fontWeight: 800, color: WHITE, letterSpacing: "-0.02em", lineHeight: 1.15 }}>Status Akun</div>
+<div style={{ fontSize: "13px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Menuru Account Status</div>
+</div>
+</div>
+<div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "8px 14px", backgroundColor: WHITE, borderRadius: "12px", flexShrink: 0 }}>
+<span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: isBanned ? RED : GREEN, animation: "statusPulse 1.4s ease-in-out infinite" }} />
+<span style={{ fontSize: "11px", fontWeight: 800, color: BLUE, letterSpacing: "0.06em", textTransform: "uppercase" }}>{isBanned ? "BANNED" : "AKTIF / NORMAL"}</span>
+</div>
+</div>
+<p style={{ fontSize: "14px", color: WHITE, opacity: 0.95, lineHeight: 1.6, margin: 0, position: "relative", zIndex: 1 }}>
+{isBanned
+? `Akun Anda saat ini dalam status BANNED. Alasan: ${banStatus.reason || "Suspicious Activity"}. Anda tidak dapat menggunakan fitur interaktif sampai banding disetujui admin.`
+: "Akun Anda dalam status aktif dan normal. Semua fitur Menuru tersedia untuk Anda gunakan tanpa batasan."}
+</p>
+{isBanned && banStatus.message && (
+<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.35)", borderRadius: "12px", padding: "12px 14px", position: "relative", zIndex: 1 }}>
+<div style={{ fontSize: "11px", fontWeight: 800, color: WHITE, opacity: 0.8, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "4px" }}>Pesan dari sistem</div>
+<div style={{ fontSize: "13px", color: WHITE, opacity: 0.95, lineHeight: 1.5, wordBreak: "break-word" }}>{banStatus.message}</div>
+</div>
+)}
+<div style={{ position: "absolute", bottom: "-30px", right: "-30px", width: "180px", height: "180px", borderRadius: "50%", backgroundColor: WHITE, opacity: 0.05, pointerEvents: "none" }} />
+</div>
+<div ref={cardRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+<div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+{isBanned ? <XCircleIcon size={22} color={RED} /> : <CheckCircleIcon size={22} color={GREEN} />}
+</div>
+<div style={{ minWidth: 0 }}>
+<div style={{ fontSize: "17px", fontWeight: 800, color: WHITE }}>{isBanned ? "Fitur yang Tidak Tersedia" : "Fitur yang Tersedia"}</div>
+<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>{isBanned ? "Akun dalam status banned" : "Akun dalam status normal"}</div>
+</div>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+{(isBanned ? bannedFeatures : normalFeatures).map((f, i) => (
+<div key={i} style={{ display: "flex", alignItems: "flex-start", gap: "12px", backgroundColor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "12px", padding: "12px 14px", boxSizing: "border-box" }}>
+<div style={{ width: "24px", height: "24px", borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: "1px" }}>
+{isBanned ? <XCircleIcon size={16} color={RED} /> : <CheckCircleIcon size={16} color={GREEN} />}
+</div>
+<span style={{ fontSize: "13px", color: WHITE, lineHeight: 1.5, fontWeight: 600 }}>{f}</span>
+</div>
+))}
+</div>
+</div>
+{isBanned && (
+<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+<div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+<ChatIcon size={22} color={BLUE} />
+</div>
+<div style={{ minWidth: 0 }}>
+<div style={{ fontSize: "17px", fontWeight: 800, color: WHITE }}>Chat Ajukan Banding</div>
+<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Kirim pesan langsung ke admin</div>
+</div>
+</div>
+{appealTicket ? (
+<>
+<div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+<span style={{ fontSize: "13px", color: WHITE, fontWeight: 700 }}>
+{appealTicket.status === "resolved" ? "Banding telah diterima & selesai" : appealTicket.status === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
+</span>
+{(() => { const m = appealStatusMeta(appealTicket.status); return <StabiloBadge label={m.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />; })()}
+</div>
+<InlineAppealChat user={user} db={db} appealTicket={appealTicket} />
+{(appealTicket.status === "resolved" || appealTicket.status === "closed") ? (
+<>
+<div style={{ marginTop: "12px", padding: "12px 14px", backgroundColor: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "12px" }}>
+<div style={{ fontSize: "12px", color: WHITE, fontWeight: 700, marginBottom: "8px" }}>Ajukan Banding Baru</div>
+<textarea
+value={appealMessage}
+onChange={(e) => setAppealMessage(e.target.value)}
+placeholder="Tulis alasan banding baru Anda di sini..."
+rows={3}
+style={{ width: "100%", padding: "10px 12px", borderRadius: "10px", border: "none", fontSize: "13px", fontFamily: FONT_FAMILY, outline: "none", color: BLUE, fontWeight: 600, resize: "vertical", boxSizing: "border-box", backgroundColor: WHITE }}
+/>
+</div>
+{appealError && (
+<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{appealError}</div>
+)}
+{appealSuccess && (
+<div style={{ backgroundColor: WHITE, borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: GREEN, display: "flex", alignItems: "center", gap: "8px" }}>
+<CheckCircleIcon size={16} color={GREEN} />
+Banding baru berhasil dikirim ke admin.
+</div>
+)}
+<div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+<button
+onClick={handleSendAppeal}
+disabled={appealBusy || !appealMessage.trim()}
+style={{ padding: "10px 18px", backgroundColor: appealBusy || !appealMessage.trim() ? "rgba(255,255,255,0.4)" : WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: appealBusy || !appealMessage.trim() ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
+>
+{appealBusy ? "Mengirim..." : "Ajukan Banding Baru"}
+{!appealBusy && appealMessage.trim() && <SendIcon size={14} color={BLUE} />}
+</button>
+<button
+onClick={handleOpenAppealChat}
+style={{ padding: "10px 18px", backgroundColor: "transparent", color: WHITE, border: `2px solid ${WHITE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
+>
+Lihat Riwayat Chat
+<ArrowRightIcon size={14} color={WHITE} />
+</button>
+</div>
+</>
+) : (
+<button onClick={handleOpenAppealChat} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}>
+Buka Ticket Chat
+<ArrowRightIcon size={14} color={BLUE} />
+</button>
+)}
+</>
+) : (
+<>
+<p style={{ fontSize: "13px", color: WHITE, opacity: 0.95, margin: 0, lineHeight: 1.6 }}>
+Jelaskan alasan Anda mengapa akun ini tidak seharusnya diblokir. Admin akan meninjau pesan Anda secara manual.
+</p>
+<textarea
+value={appealMessage}
+onChange={(e) => setAppealMessage(e.target.value)}
+placeholder="Tulis alasan banding Anda di sini..."
+rows={4}
+style={{ width: "100%", padding: "12px 14px", borderRadius: "12px", border: "none", fontSize: "14px", fontFamily: FONT_FAMILY, outline: "none", color: BLUE, fontWeight: 600, resize: "vertical", boxSizing: "border-box", backgroundColor: WHITE }}
+/>
+{appealError && (
+<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{appealError}</div>
+)}
+{clickError && (
+<div style={{ backgroundColor: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: WHITE }}>{clickError}</div>
+)}
+{appealSuccess && (
+<div style={{ backgroundColor: WHITE, borderRadius: "10px", padding: "10px 14px", fontSize: "12px", fontWeight: 700, color: GREEN, display: "flex", alignItems: "center", gap: "8px" }}>
+<CheckCircleIcon size={16} color={GREEN} />
+Banding berhasil dikirim ke admin.
+</div>
+)}
+<div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+<button
+onClick={handleSendAppeal}
+disabled={appealBusy || !appealMessage.trim()}
+style={{ padding: "12px 22px", backgroundColor: appealBusy || !appealMessage.trim() ? "rgba(255,255,255,0.4)" : WHITE, color: BLUE, border: "none", borderRadius: "10px", fontSize: "14px", fontWeight: 800, cursor: appealBusy || !appealMessage.trim() ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
+>
+{appealBusy ? "Mengirim..." : "Kirim Banding"}
+{!appealBusy && appealMessage.trim() && <SendIcon size={16} color={BLUE} />}
+</button>
+<button
+onClick={handleOpenAppealChat}
+style={{ padding: "12px 22px", backgroundColor: "transparent", color: WHITE, border: `2px solid ${WHITE}`, borderRadius: "10px", fontSize: "14px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
+>
+Buka Chat Banding
+<ArrowRightIcon size={16} color={WHITE} />
+</button>
+</div>
+</>
+)}
+<AppealTicketHistory user={user} db={db} />
+</div>
+)}
+<style jsx>{`
+@keyframes statusPulse {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.4; transform: scale(1.35); }
+}
+`}</style>
+</>
+)}
 </div>
 );
 };
@@ -3728,6 +4039,9 @@ const [showAdminAppealSection, setShowAdminAppealSection] = useState(false);
 const [bannedAppealTicket, setBannedAppealTicket] = useState<AppealTicket | null>(null);
 const [showBannedAppealSection, setShowBannedAppealSection] = useState(false);
 const [showDashboard, setShowDashboard] = useState(false);
+const [showNotifications, setShowNotifications] = useState(false);
+const [notifications, setNotifications] = useState<SiteNotification[]>([]);
+const [readNotifIds, setReadNotifIds] = useState<string[]>([]);
 const preloaderRef = useRef<HTMLDivElement>(null);
 const textRef = useRef<HTMLSpanElement>(null);
 const counterRef = useRef<HTMLSpanElement>(null);
@@ -3742,6 +4056,42 @@ if (cu) { setIsAdmin(cu.email === ADMIN_EMAIL); try { await updateDoc(doc(db, "u
 });
 return () => unsub();
 }, [isMounted]);
+
+// Seed notifications ke Firebase
+useEffect(() => {
+if (!isMounted || !db) return;
+seedNotifications();
+}, [isMounted]);
+
+// Load read IDs dari localStorage
+useEffect(() => {
+try {
+const stored = localStorage.getItem("menuru_read_notifications");
+if (stored) setReadNotifIds(JSON.parse(stored));
+} catch {}
+}, []);
+
+// Subscribe ke notifications
+useEffect(() => {
+if (!db) return;
+const q = query(collection(db, "site_notifications"), orderBy("createdAt", "desc"));
+const unsub = onSnapshot(q, (snap: any) => {
+const list: SiteNotification[] = [];
+snap.forEach((d: any) => list.push({ id: d.id, ...d.data() } as SiteNotification));
+setNotifications(list);
+});
+return () => unsub();
+}, []);
+
+// Hitung unread count
+const unreadNotifCount = React.useMemo(() => {
+return notifications.filter(n => {
+if (readNotifIds.includes(n.id)) return false;
+if (user && Array.isArray(n.readBy) && n.readBy.includes(user.uid)) return false;
+return true;
+}).length;
+}, [notifications, readNotifIds, user]);
+
 useEffect(() => {
 if (!isMounted || loading) return;
 let killed = false;
@@ -3822,12 +4172,26 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 }}
 />
 )}
+{/* ===== NOTIFICATION PANEL ===== */}
+{showNotifications && (
+<NotificationPanel 
+user={user} 
+onClose={() => setShowNotifications(false)} 
+/>
+)}
 <div ref={mainPageRef} style={{ position: "relative", width: "100%", minHeight: "100vh", backgroundColor: WHITE, margin: 0, padding: 0, fontFamily: FONT_FAMILY, overflow: "visible", display: "flex", flexDirection: "column", willChange: "transform" }}>
 <TopBanner />
 <div style={{ position: "fixed", top: "44px", left: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <div style={{ position: "fixed", top: "44px", right: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <LeftNavbar shifted={navbarShifted} />
-<RightNavbar user={user} auth={auth} db={db} onOpenDashboard={() => setShowDashboard(true)} />
+<RightNavbar 
+user={user} 
+auth={auth} 
+db={db} 
+onOpenDashboard={() => setShowDashboard(true)} 
+onOpenNotifications={() => setShowNotifications(true)}
+unreadNotifCount={unreadNotifCount}
+/>
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
