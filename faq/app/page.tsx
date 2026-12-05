@@ -297,15 +297,6 @@ const TOPIC_STYLES: any = {
 "Feedback & Suggestion": { bg: WHITE, text: BLUE, border: BLUE },
 "Other": { bg: WHITE, text: BLUE, border: BLUE },
 };
-
-// ===== NOTIFICATION ICON =====
-const NotificationIcon = ({ size = 20, color = "#ffffff" }: { size?: number; color?: string }) => (
-<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-<path d="M4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6C2 4.89543 2.89543 4 4 4Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-<path d="M22 6L12 13L2 6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-</svg>
-);
-
 // ===== ICONS =====
 const NorthEastArrow = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H8M17 7V16" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -414,8 +405,14 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
+// ===== MESSAGE ICON =====
+const MessageIcon = ({ size = 20, color = "#ffffff" }: { size?: number; color?: string }) => (
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+<path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+</svg>
+);
 
-// ===== VERIFIED SEAL =====
+// ===== VERIFIED SEAL - TANPA RING BULAT PUTIH & SHADOW =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
 const VERIFIED_CHECK_PATH = "M13.6 20.4L17.9 24.7L26.4 15.9";
 
@@ -589,537 +586,6 @@ interface AppealTicket { id: string; userId: string; userName: string; userEmail
 interface PasskeyRecord { id: string; credentialId: string; name: string; createdAt: number; transports?: string[]; }
 interface AccountStatusInfo { isBanned: boolean; reason: string; message: string; canCreateTicket: boolean; canSendMessage: boolean; }
 
-// ===== NOTIFICATION INTERFACE =====
-interface NotificationItem {
-  id: string;
-  number: string;
-  title: string;
-  description: string;
-  founderName: string;
-  founderRole: string;
-  createdAt: any;
-}
-
-// ===== TIME AGO HELPER =====
-const getTimeAgo = (timestamp: any): string => {
-  if (!timestamp) return "Just now";
-  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffSec = Math.floor(diffMs / 1000);
-  const diffMin = Math.floor(diffSec / 60);
-  const diffHour = Math.floor(diffMin / 60);
-  const diffDay = Math.floor(diffHour / 24);
-  
-  if (diffSec < 10) return "0 seconds ago";
-  if (diffSec < 60) return `${diffSec} seconds ago`;
-  if (diffMin === 1) return "1 minute ago";
-  if (diffMin < 60) return `${diffMin} minutes ago`;
-  if (diffHour === 1) return "1 hour ago";
-  if (diffHour < 24) return `${diffHour} hours ago`;
-  if (diffDay === 1) return "1 day ago";
-  return `${diffDay} days ago`;
-};
-
-// ===== DEFAULT NOTIFICATIONS DATA =====
-const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: "notif_christmas_2026",
-    number: "01",
-    title: "Christmas Greetings 2026",
-    description: "Merry Christmas to all Menuru users around the world. May this special day bring warmth, joy, and peace to you and your loved ones. We are grateful for your trust in Menuru throughout this year. As we celebrate the birth of hope and togetherness, we want to remind you that every product you use is crafted with love and care. Thank you for being part of our journey. From all of us at Menuru, we wish you a blessed Christmas filled with happiness and meaningful moments with family and friends.",
-    founderName: "Farid Ardiansyah",
-    founderRole: "Founder & Developer of Menuru",
-    createdAt: new Date("2026-12-25T00:00:00"),
-  },
-  {
-    id: "notif_newyear_2027",
-    number: "02",
-    title: "New Year 2027 Celebration",
-    description: "Happy New Year 2027! As we step into a brand new year, we want to express our deepest gratitude for your continued support of Menuru. This past year has been incredible, and we have achieved so much together. In 2027, we are committed to bringing you even better products, new features, and an enhanced experience across all platforms. Our team is working hard to make your vision a reality. May this new year bring you success, health, and endless possibilities. Let us make 2027 a year of growth, innovation, and shared achievements. Cheers to new beginnings!",
-    founderName: "Farid Ardiansyah",
-    founderRole: "Founder & Developer of Menuru",
-    createdAt: new Date("2027-01-01T00:00:00"),
-  },
-];
-
-const NOTIFICATION_READ_STORAGE_KEY = "menuru_notifications_read_v1";
-
-// ===== NOTIFICATION CENTER COMPONENT =====
-const NotificationCenter = ({ user, db, isOpen, onClose }: { user: any; db: any; isOpen: boolean; onClose: () => void; }) => {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const closeIconRef = useRef<HTMLDivElement>(null);
-  const [isClosing, setIsClosing] = useState(false);
-  const [selectedNotif, setSelectedNotif] = useState<NotificationItem | null>(null);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(DEFAULT_NOTIFICATIONS);
-  const [readStatus, setReadStatus] = useState<{ [key: string]: boolean }>({});
-  const [timeAgoMap, setTimeAgoMap] = useState<{ [key: string]: string }>({});
-  
-  // Load read status from Firebase (if logged in) or localStorage
-  useEffect(() => {
-    const loadReadStatus = async () => {
-      if (user && db) {
-        try {
-          const snap = await getDoc(doc(db, "users", user.uid));
-          if (snap.exists()) {
-            const data = snap.data();
-            if (data.notificationReads) {
-              setReadStatus(data.notificationReads);
-            }
-          }
-        } catch (e) {
-          console.error("Error loading notification reads:", e);
-        }
-      } else {
-        try {
-          const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
-          if (stored) {
-            setReadStatus(JSON.parse(stored));
-          }
-        } catch (e) {
-          console.error("Error loading from localStorage:", e);
-        }
-      }
-    };
-    loadReadStatus();
-  }, [user, db]);
-  
-  // Update time ago every second
-  useEffect(() => {
-    const updateTimeAgo = () => {
-      const map: { [key: string]: string } = {};
-      notifications.forEach(n => {
-        map[n.id] = getTimeAgo(n.createdAt);
-      });
-      setTimeAgoMap(map);
-    };
-    updateTimeAgo();
-    const interval = setInterval(updateTimeAgo, 1000);
-    return () => clearInterval(interval);
-  }, [notifications]);
-  
-  // Mark notification as read (permanent)
-  const markAsRead = async (notifId: string) => {
-    const newReadStatus = { ...readStatus, [notifId]: true };
-    setReadStatus(newReadStatus);
-    
-    if (user && db) {
-      try {
-        await updateDoc(doc(db, "users", user.uid), {
-          notificationReads: newReadStatus,
-        });
-      } catch (e) {
-        console.error("Error saving to Firebase:", e);
-      }
-    } else {
-      try {
-        localStorage.setItem(NOTIFICATION_READ_STORAGE_KEY, JSON.stringify(newReadStatus));
-      } catch (e) {
-        console.error("Error saving to localStorage:", e);
-      }
-    }
-  };
-  
-  // Handle click on notification title
-  const handleNotifClick = (notif: NotificationItem) => {
-    setSelectedNotif(notif);
-    markAsRead(notif.id);
-  };
-  
-  // Handle back to list
-  const handleBack = () => {
-    setSelectedNotif(null);
-  };
-  
-  // Animation open
-  useEffect(() => {
-    if (isOpen && panelRef.current) {
-      setIsClosing(false);
-      gsap.fromTo(panelRef.current, 
-        { x: "100%" }, 
-        { x: "0%", duration: 0.6, ease: "power4.out" }
-      );
-    }
-  }, [isOpen]);
-  
-  const handleIconEnter = () => { 
-    if (closeIconRef.current && !isClosing) {
-      gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); 
-    }
-  };
-  const handleIconLeave = () => { 
-    if (closeIconRef.current && !isClosing) {
-      gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); 
-    }
-  };
-  
-  const handleClose = () => {
-    if (isClosing || !panelRef.current) return;
-    setIsClosing(true);
-    if (closeIconRef.current) {
-      gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-    }
-    gsap.to(panelRef.current, { 
-      x: "100%", 
-      duration: 0.5, 
-      ease: "power3.in", 
-      delay: 0.15, 
-      onComplete: () => { 
-        setIsClosing(false); 
-        setSelectedNotif(null);
-        onClose(); 
-      } 
-    });
-  };
-  
-  // Count unread
-  const unreadCount = notifications.filter(n => !readStatus[n.id]).length;
-  
-  if (!isOpen) return null;
-  
-  return (
-    <div ref={panelRef} style={{ 
-      position: "fixed", 
-      top: 0, 
-      right: 0, 
-      bottom: 0, 
-      width: "100%", 
-      maxWidth: "480px", 
-      backgroundColor: WHITE, 
-      zIndex: 9999, 
-      display: "flex", 
-      flexDirection: "column", 
-      fontFamily: FONT_FAMILY, 
-      color: BLUE, 
-      boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", 
-      overflow: "hidden" 
-    }}>
-      {/* HEADER - BG BIRU, TEKS PUTIH */}
-      <div style={{ 
-        padding: "24px", 
-        backgroundColor: BLUE, 
-        display: "flex", 
-        alignItems: "center", 
-        justifyContent: "space-between", 
-        flexShrink: 0 
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          {selectedNotif && (
-            <button 
-              onClick={handleBack} 
-              style={{ 
-                background: "transparent", 
-                border: "none", 
-                color: WHITE, 
-                cursor: "pointer", 
-                display: "flex", 
-                alignItems: "center", 
-                padding: 0 
-              }}
-            >
-              <ChevronLeftIcon size={24} color={WHITE} />
-            </button>
-          )}
-          <h2 style={{ 
-            fontSize: "18px", 
-            fontWeight: 800, 
-            margin: 0, 
-            color: WHITE,
-            letterSpacing: "0.05em",
-            textTransform: "uppercase"
-          }}>
-            Menuru Notification Center
-          </h2>
-        </div>
-        <button 
-          onClick={handleClose} 
-          onMouseEnter={handleIconEnter} 
-          onMouseLeave={handleIconLeave} 
-          disabled={isClosing} 
-          style={{ 
-            background: WHITE, 
-            border: "none", 
-            color: BLUE, 
-            borderRadius: "50%", 
-            width: "40px", 
-            height: "40px", 
-            display: "flex", 
-            alignItems: "center", 
-            justifyContent: "center", 
-            cursor: isClosing ? "not-allowed" : "pointer" 
-          }}
-        >
-          <div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <PlusIcon size={24} color={BLUE} />
-          </div>
-        </button>
-      </div>
-      
-      {/* CONTENT */}
-      <div style={{ 
-        padding: "24px", 
-        flex: 1, 
-        overflowY: "auto", 
-        display: "flex", 
-        flexDirection: "column",
-        gap: "16px"
-      }}>
-        {!selectedNotif ? (
-          // LIST JUDUL PESAN - BG BIRU, TEKS PUTIH
-          <>
-            {notifications.map((notif) => {
-              const isRead = readStatus[notif.id];
-              return (
-                <div 
-                  key={notif.id}
-                  onClick={() => handleNotifClick(notif)}
-                  style={{ 
-                    backgroundColor: BLUE,
-                    borderRadius: "12px",
-                    padding: "18px 20px",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "16px",
-                    position: "relative",
-                  }}
-                >
-                  {/* NOMOR URUT */}
-                  <div style={{
-                    fontSize: "28px",
-                    fontWeight: 800,
-                    color: WHITE,
-                    fontFamily: FONT_FAMILY,
-                    letterSpacing: "-0.02em",
-                    lineHeight: 1,
-                    flexShrink: 0,
-                    minWidth: "40px",
-                  }}>
-                    {notif.number}
-                  </div>
-                  
-                  {/* TITLE & TIME */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      fontSize: "16px",
-                      fontWeight: 700,
-                      color: WHITE,
-                      fontFamily: FONT_FAMILY,
-                      marginBottom: "4px",
-                      letterSpacing: "-0.01em",
-                    }}>
-                      {notif.title}
-                    </div>
-                    <div style={{
-                      fontSize: "12px",
-                      fontWeight: 500,
-                      color: WHITE,
-                      opacity: 0.85,
-                      fontFamily: FONT_FAMILY,
-                    }}>
-                      {timeAgoMap[notif.id] || "Just now"}
-                    </div>
-                  </div>
-                  
-                  {/* BADGE ANGKA NOTIFIKASI (jika belum dibaca) */}
-                  {!isRead && (
-                    <div style={{
-                      backgroundColor: RED,
-                      color: WHITE,
-                      borderRadius: "50%",
-                      width: "24px",
-                      height: "24px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "11px",
-                      fontWeight: 800,
-                      fontFamily: FONT_FAMILY,
-                      flexShrink: 0,
-                    }}>
-                      1
-                    </div>
-                  )}
-                  
-                  {/* ARROW */}
-                  <div style={{ 
-                    color: WHITE, 
-                    flexShrink: 0,
-                    opacity: 0.7,
-                  }}>
-                    <ArrowRightIcon size={18} color={WHITE} />
-                  </div>
-                </div>
-              );
-            })}
-          </>
-        ) : (
-          // DETAIL PESAN
-          <>
-            {/* HEADER DETAIL - BG BIRU */}
-            <div style={{
-              backgroundColor: BLUE,
-              borderRadius: "12px",
-              padding: "20px 24px",
-            }}>
-              <div style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                marginBottom: "8px",
-              }}>
-                <span style={{
-                  fontSize: "14px",
-                  fontWeight: 800,
-                  color: WHITE,
-                  fontFamily: FONT_FAMILY,
-                  letterSpacing: "0.1em",
-                  opacity: 0.7,
-                }}>
-                  MESSAGE {selectedNotif.number}
-                </span>
-              </div>
-              <h3 style={{
-                fontSize: "24px",
-                fontWeight: 800,
-                color: WHITE,
-                fontFamily: FONT_FAMILY,
-                margin: 0,
-                letterSpacing: "-0.02em",
-                lineHeight: 1.2,
-              }}>
-                {selectedNotif.title}
-              </h3>
-              <div style={{
-                fontSize: "12px",
-                fontWeight: 600,
-                color: WHITE,
-                opacity: 0.85,
-                fontFamily: FONT_FAMILY,
-                marginTop: "8px",
-              }}>
-                {timeAgoMap[selectedNotif.id] || "Just now"}
-              </div>
-            </div>
-            
-            {/* DESKRIPSI - BG BIRU, TEKS PUTIH */}
-            <div style={{
-              backgroundColor: BLUE,
-              borderRadius: "12px",
-              padding: "24px",
-            }}>
-              <p style={{
-                fontSize: "15px",
-                fontWeight: 500,
-                color: WHITE,
-                fontFamily: FONT_FAMILY,
-                lineHeight: 1.7,
-                margin: 0,
-                letterSpacing: "-0.01em",
-              }}>
-                {selectedNotif.description}
-              </p>
-            </div>
-            
-            {/* FOUNDER INFO - BG BIRU */}
-            <div style={{
-              backgroundColor: BLUE,
-              borderRadius: "12px",
-              padding: "20px 24px",
-              display: "flex",
-              alignItems: "center",
-              gap: "16px",
-            }}>
-              <div style={{
-                width: "56px",
-                height: "56px",
-                borderRadius: "50%",
-                backgroundColor: WHITE,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexShrink: 0,
-                color: BLUE,
-                fontSize: "24px",
-                fontWeight: 800,
-                fontFamily: FONT_FAMILY,
-              }}>
-                {selectedNotif.founderName.charAt(0)}
-              </div>
-              <div style={{ flex: 1 }}>
-                <div style={{
-                  fontSize: "16px",
-                  fontWeight: 800,
-                  color: WHITE,
-                  fontFamily: FONT_FAMILY,
-                  marginBottom: "2px",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}>
-                  {selectedNotif.founderName}
-                  <VerifiedSeal size={14} variant="white-on-blue" />
-                </div>
-                <div style={{
-                  fontSize: "13px",
-                  fontWeight: 500,
-                  color: WHITE,
-                  opacity: 0.85,
-                  fontFamily: FONT_FAMILY,
-                }}>
-                  {selectedNotif.founderRole}
-                </div>
-              </div>
-            </div>
-            
-            {/* STATUS DIBACA - BG BIRU, TEKS PUTIH */}
-            <div style={{
-              backgroundColor: BLUE,
-              borderRadius: "12px",
-              padding: "14px 20px",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}>
-              <CheckCircleIcon size={18} color={WHITE} />
-              <span style={{
-                fontSize: "13px",
-                fontWeight: 700,
-                color: WHITE,
-                fontFamily: FONT_FAMILY,
-                letterSpacing: "0.02em",
-              }}>
-                Pesan ini telah ditandai sebagai dibaca
-              </span>
-            </div>
-          </>
-        )}
-      </div>
-      
-      {/* FOOTER */}
-      <div style={{
-        padding: "16px 24px",
-        borderTop: `1px solid ${BLUE}20`,
-        backgroundColor: WHITE,
-        flexShrink: 0,
-        textAlign: "center",
-      }}>
-        <span style={{
-          fontSize: "11px",
-          fontWeight: 600,
-          color: BLUE,
-          opacity: 0.6,
-          fontFamily: FONT_FAMILY,
-          letterSpacing: "0.05em",
-          textTransform: "uppercase",
-        }}>
-          Menuru Notification Center • 2026
-        </span>
-      </div>
-    </div>
-  );
-};
-
 const generateRandomTicketId = (createdAt: any): string => {
 if (!createdAt) return "#TICKET-000000-0000";
 const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
@@ -1132,7 +598,254 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== FARID VERIFIED PANEL =====
+// ===== MESSAGE SYSTEM DASHBOARD =====
+const MessageSystemDashboard = ({ onClose }: { onClose: () => void }) => {
+const [currentPage, setCurrentPage] = useState<1 | 2>(1);
+const [selectedArticle, setSelectedArticle] = useState<number | null>(null);
+const overlayRef = useRef<HTMLDivElement>(null);
+const closeIconRef = useRef<HTMLDivElement>(null);
+const [isClosing, setIsClosing] = useState(false);
+
+const articles = [
+{
+id: 1,
+title: "Christmas Celebration 2024",
+date: "December 25, 2024",
+author: "Menuru Team",
+category: "Holiday",
+description: "Join us in celebrating the magic of Christmas! This special season brings warmth, joy, and togetherness to our community. We've prepared exclusive offers, festive activities, and heartwarming messages to make your Christmas unforgettable. From decorated stores to special holiday menus, experience the spirit of giving and celebration with Menuru.",
+content: "Christmas is a time of joy, reflection, and celebration. At Menuru, we believe in spreading happiness through our products and services. This year, we've curated a special collection of holiday-themed items, exclusive discounts, and community events. Whether you're shopping for gifts or treating yourself, our Christmas celebration offers something for everyone. Join our festive workshops, enjoy special holiday menus, and experience the warmth of our community during this magical season."
+},
+{
+id: 2,
+title: "New Year 2025",
+date: "January 1, 2025",
+author: "Menuru Team",
+category: "Event",
+description: "Welcome the New Year with fresh beginnings and exciting opportunities! As we step into 2025, Menuru is launching innovative features, expanding our services, and creating new experiences for our valued users. Discover what's coming next and be part of our journey towards excellence and growth in the new year.",
+content: "The New Year marks a time of renewal and possibility. At Menuru, we're excited to announce our roadmap for 2025, featuring groundbreaking updates, enhanced user experiences, and expanded service offerings. Our team has been working tirelessly to bring you the best innovations in technology and design. From new product launches to improved customer support, we're committed to exceeding your expectations. Join us as we embark on this exciting journey together and make 2025 a year of achievement and success."
+}
+];
+
+useEffect(() => {
+if (!overlayRef.current) return;
+gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
+}, []);
+
+const handleIconEnter = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); };
+const handleIconLeave = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); };
+
+const handleClose = () => {
+if (isClosing || !overlayRef.current) return;
+setIsClosing(true);
+if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
+gsap.to(overlayRef.current, { x: "100%", duration: 0.5, ease: "power3.in", delay: 0.2, onComplete: () => onClose() });
+};
+
+return (
+<div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "700px", backgroundColor: WHITE, zIndex: 9998, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+<div style={{ padding: "24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, borderBottom: `2px solid ${BLUE}10` }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+{currentPage === 2 && (
+<button onClick={() => { setCurrentPage(1); setSelectedArticle(null); }} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}><ChevronLeftIcon size={24} color={BLUE} /></button>
+)}
+<h2 style={{ fontSize: "28px", fontWeight: 800, margin: 0, color: BLUE }}>
+{currentPage === 1 ? "System Messages" : "Article Details"}
+</h2>
+</div>
+<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: BLUE, border: "none", color: WHITE, borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer" }}>
+<div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={24} color={WHITE} /></div>
+</button>
+</div>
+<div style={{ padding: "0 24px 24px 24px", flex: 1, overflowY: "auto", display: "flex", flexDirection: "column" }}>
+{currentPage === 1 ? (
+<>
+<div style={{ backgroundColor: BLUE, borderRadius: "20px", padding: "24px", marginBottom: "20px", display: "flex", flexDirection: "column", gap: "12px" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+<MessageIcon size={32} color={WHITE} />
+<div>
+<h3 style={{ fontSize: "22px", fontWeight: 800, margin: 0, color: WHITE }}>Welcome to Messages</h3>
+<p style={{ fontSize: "14px", margin: 0, color: "rgba(255,255,255,0.85)" }}>Stay updated with our latest announcements</p>
+</div>
+</div>
+</div>
+<div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+{articles.map((article) => (
+<div 
+key={article.id}
+onClick={() => { setSelectedArticle(article.id); setCurrentPage(2); }}
+style={{ 
+backgroundColor: BLUE, 
+borderRadius: "16px", 
+padding: "20px", 
+cursor: "pointer",
+transition: "all 0.3s ease",
+border: `2px solid transparent`
+}}
+onMouseEnter={(e) => {
+e.currentTarget.style.transform = "translateY(-4px)";
+e.currentTarget.style.boxShadow = "0 12px 32px rgba(13,60,252,0.3)";
+e.currentTarget.style.borderColor = WHITE;
+}}
+onMouseLeave={(e) => {
+e.currentTarget.style.transform = "translateY(0)";
+e.currentTarget.style.boxShadow = "none";
+e.currentTarget.style.borderColor = "transparent";
+}}
+>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+<h4 style={{ fontSize: "20px", fontWeight: 800, margin: 0, color: WHITE, flex: 1 }}>{article.title}</h4>
+<ArrowRightIcon size={24} color={WHITE} />
+</div>
+<div style={{ display: "flex", gap: "12px", marginBottom: "12px" }}>
+<span style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)", fontWeight: 600 }}>{article.date}</span>
+<span style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)", fontWeight: 600 }}>•</span>
+<span style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)", fontWeight: 600 }}>{article.author}</span>
+</div>
+<div style={{ 
+display: "inline-block",
+padding: "4px 12px",
+backgroundColor: "rgba(255,255,255,0.2)",
+borderRadius: "20px",
+fontSize: "11px",
+fontWeight: 700,
+color: WHITE,
+textTransform: "uppercase",
+letterSpacing: "0.5px",
+marginBottom: "12px"
+}}>
+{article.category}
+</div>
+<p style={{ fontSize: "14px", color: "rgba(255,255,255,0.9)", margin: 0, lineHeight: 1.6 }}>
+{article.description}
+</p>
+</div>
+))}
+</div>
+</>
+) : selectedArticle !== null ? (
+<>
+{articles.filter(a => a.id === selectedArticle).map((article) => (
+<div key={article.id} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "32px",
+display: "flex",
+flexDirection: "column",
+gap: "16px"
+}}>
+<div style={{ 
+display: "inline-block",
+padding: "6px 16px",
+backgroundColor: "rgba(255,255,255,0.2)",
+borderRadius: "20px",
+fontSize: "12px",
+fontWeight: 700,
+color: WHITE,
+textTransform: "uppercase",
+letterSpacing: "0.5px",
+alignSelf: "flex-start"
+}}>
+{article.category}
+</div>
+<h2 style={{ fontSize: "36px", fontWeight: 800, margin: 0, color: WHITE, lineHeight: 1.2 }}>
+{article.title}
+</h2>
+<div style={{ 
+display: "flex", 
+gap: "16px", 
+alignItems: "center",
+paddingTop: "12px",
+borderTop: "1px solid rgba(255,255,255,0.2)"
+}}>
+<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+<div style={{ 
+width: "36px", 
+height: "36px", 
+borderRadius: "50%", 
+backgroundColor: WHITE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center"
+}}>
+<span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>
+{article.author.charAt(0)}
+</span>
+</div>
+<div>
+<div style={{ fontSize: "14px", fontWeight: 700, color: WHITE }}>{article.author}</div>
+<div style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)" }}>{article.date}</div>
+</div>
+</div>
+</div>
+</div>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "32px"
+}}>
+<h3 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 16px 0", color: WHITE }}>
+About This Article
+</h3>
+<p style={{ fontSize: "15px", color: "rgba(255,255,255,0.95)", margin: 0, lineHeight: 1.8 }}>
+{article.description}
+</p>
+</div>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "32px"
+}}>
+<h3 style={{ fontSize: "20px", fontWeight: 700, margin: "0 0 16px 0", color: WHITE }}>
+Full Content
+</h3>
+<p style={{ fontSize: "15px", color: "rgba(255,255,255,0.95)", margin: 0, lineHeight: 1.8 }}>
+{article.content}
+</p>
+</div>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "24px",
+display: "flex",
+justifyContent: "space-between",
+alignItems: "center"
+}}>
+<div>
+<div style={{ fontSize: "13px", color: "rgba(255,255,255,0.7)", marginBottom: "4px" }}>Published by</div>
+<div style={{ fontSize: "16px", fontWeight: 700, color: WHITE }}>{article.author}</div>
+</div>
+<button 
+onClick={() => { setCurrentPage(1); setSelectedArticle(null); }}
+style={{ 
+padding: "12px 24px", 
+backgroundColor: WHITE, 
+color: BLUE, 
+border: "none", 
+borderRadius: "10px", 
+fontSize: "14px", 
+fontWeight: 700, 
+cursor: "pointer",
+display: "flex",
+alignItems: "center",
+gap: "8px"
+}}
+>
+<ChevronLeftIcon size={16} color={BLUE} />
+Back to Messages
+</button>
+</div>
+</div>
+))}
+</>
+) : null}
+</div>
+</div>
+);
+};
+
+// ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SPACEBAR KANAN & ANIMASI CLOSE DARI BAWAH KE ATAS =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
 const panelRef = useRef<HTMLDivElement>(null);
@@ -1623,8 +1336,117 @@ isResources={true}
 );
 };
 
-// ===== RIGHT NAVBAR - DENGAN TOMBOL NOTIFIKASI =====
-const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenNotifications, unreadNotifCount }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenNotifications: () => void; unreadNotifCount: number; }) => {
+// ===== RIGHT NAVBAR - DIPERBAIKI: SIGN UP DENGAN ROTATING TEXT 70PX + MESSAGE ICON =====
+const RotatingSignUpButton = ({ onOpenMessages }: { onOpenMessages: () => void }) => {
+const [textIndex, setTextIndex] = useState(0);
+const [isAnimating, setIsAnimating] = useState(false);
+const textRef = useRef<HTMLSpanElement>(null);
+const texts = ["Sign up", "for free"];
+  
+useEffect(() => {
+const interval = setInterval(() => {
+setIsAnimating(true);
+if (textRef.current) {
+gsap.to(textRef.current, {
+y: -30,
+opacity: 0,
+duration: 0.3,
+ease: "power2.in",
+onComplete: () => {
+setTextIndex((prev) => (prev + 1) % texts.length);
+if (textRef.current) {
+gsap.fromTo(textRef.current, 
+{ y: 30, opacity: 0 },
+{ 
+y: 0, 
+opacity: 1, 
+duration: 0.3, 
+ease: "power2.out",
+onComplete: () => setIsAnimating(false)
+}
+);
+}
+}
+});
+}
+}, 2500);
+return () => clearInterval(interval);
+}, []);
+
+return (
+<div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+<button
+onClick={onOpenMessages}
+style={{
+display: "inline-flex",
+alignItems: "center",
+justifyContent: "center",
+width: "100px",
+height: "100px",
+backgroundColor: BLUE,
+color: WHITE,
+borderRadius: "14px",
+border: `2px solid ${BLUE}`,
+cursor: "pointer",
+position: "relative",
+transition: "all 0.3s ease",
+}}
+onMouseEnter={(e) => {
+e.currentTarget.style.backgroundColor = WHITE;
+e.currentTarget.style.borderColor = BLUE;
+const icon = e.currentTarget.querySelector("svg");
+if (icon) icon.style.color = BLUE;
+}}
+onMouseLeave={(e) => {
+e.currentTarget.style.backgroundColor = BLUE;
+e.currentTarget.style.borderColor = BLUE;
+const icon = e.currentTarget.querySelector("svg");
+if (icon) icon.style.color = WHITE;
+}}
+>
+<MessageIcon size={50} color={WHITE} />
+</button>
+<Link href="/signup" style={{ textDecoration: "none" }}>
+<button 
+style={{ 
+display: "inline-flex", 
+alignItems: "center", 
+gap: "12px", 
+padding: "16px 32px", 
+backgroundColor: BLUE, 
+color: WHITE, 
+borderRadius: "14px", 
+border: `2px solid ${BLUE}`,
+fontFamily: FONT_FAMILY, 
+cursor: "pointer",
+overflow: "hidden",
+position: "relative",
+height: "100px",
+}}
+>
+<span 
+ref={textRef}
+style={{ 
+fontSize: "70px",
+fontWeight: 800,
+color: WHITE,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.03em",
+lineHeight: 1,
+display: "inline-block",
+whiteSpace: "nowrap",
+}}
+>
+{texts[textIndex]}
+</span>
+<NorthEastArrow size={30} color={WHITE} />
+</button>
+</Link>
+</div>
+);
+};
+
+const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenMessages }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenMessages: () => void; }) => {
 const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
 const photoURL = user?.photoURL || "";
 const userIsAdmin = user?.email === ADMIN_EMAIL;
@@ -1642,114 +1464,13 @@ catch (e) { console.error(e); }
 if (!user) {
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
-<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-{/* TOMBOL NOTIFIKASI */}
-<button 
-onClick={onOpenNotifications}
-style={{ 
-display: "inline-flex", 
-alignItems: "center", 
-justifyContent: "center",
-gap: "8px", 
-padding: "10px 16px", 
-backgroundColor: BLUE, 
-color: WHITE, 
-borderRadius: "10px", 
-border: `1px solid ${BLUE}`,
-cursor: "pointer",
-position: "relative",
-}}
->
-<NotificationIcon size={20} color={WHITE} />
-{unreadNotifCount > 0 && (
-<span style={{
-position: "absolute",
-top: "-6px",
-right: "-6px",
-backgroundColor: RED,
-color: WHITE,
-borderRadius: "50%",
-minWidth: "20px",
-height: "20px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-fontSize: "11px",
-fontWeight: 800,
-fontFamily: FONT_FAMILY,
-padding: "0 5px",
-}}>
-{unreadNotifCount}
-</span>
-)}
-</button>
-<Link href="/signup" style={{ textDecoration: "none" }}>
-<button 
-style={{ 
-padding: "10px 24px", 
-backgroundColor: BLUE, 
-color: WHITE, 
-border: "none", 
-borderRadius: "10px", 
-fontSize: "14px", 
-fontWeight: 700, 
-cursor: "pointer", 
-fontFamily: FONT_FAMILY,
-display: "inline-flex",
-alignItems: "center",
-gap: "8px",
-}}>
-Sign Up
-<NorthEastArrow size={16} color={WHITE} />
-</button>
-</Link>
-</div>
+<RotatingSignUpButton onOpenMessages={onOpenMessages} />
 </div>
 );
 }
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-{/* TOMBOL NOTIFIKASI */}
-<button 
-onClick={onOpenNotifications}
-style={{ 
-display: "inline-flex", 
-alignItems: "center", 
-justifyContent: "center",
-gap: "8px", 
-padding: "10px 16px", 
-backgroundColor: BLUE, 
-color: WHITE, 
-borderRadius: "10px", 
-border: `1px solid ${BLUE}`,
-cursor: "pointer",
-position: "relative",
-}}
->
-<NotificationIcon size={20} color={WHITE} />
-{unreadNotifCount > 0 && (
-<span style={{
-position: "absolute",
-top: "-6px",
-right: "-6px",
-backgroundColor: RED,
-color: WHITE,
-borderRadius: "50%",
-minWidth: "20px",
-height: "20px",
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-fontSize: "11px",
-fontWeight: 800,
-fontFamily: FONT_FAMILY,
-padding: "0 5px",
-}}>
-{unreadNotifCount}
-</span>
-)}
-</button>
 <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}` }}>
 <div style={{ width: "36px", height: "36px", borderRadius: "8px", overflow: "hidden", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
 {photoURL && !isAnonymous ? <img src={photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} referrerPolicy="no-referrer" /> : <span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>{displayNameAnon.charAt(0).toUpperCase()}</span>}
@@ -2958,13 +2679,16 @@ const DashboardOverlay = ({ user, db, onClose, onOpenAppealChat }: { user: any; 
 const overlayRef = useRef<HTMLDivElement>(null);
 const closeIconRef = useRef<HTMLDivElement>(null);
 const [isClosing, setIsClosing] = useState(false);
-const [activeTab, setActiveTab] = useState<"main" | "settings" | "security" | "status">("main");
+const [activeTab, setActiveTab] = useState<"main" | "settings" | "security" | "status" | "manage-banding">("main");
 const [isAnonymous, setIsAnonymous] = useState(false);
 const [saving, setSaving] = useState(false);
 const [loading, setLoading] = useState(true);
 const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 const [passkeyCount, setPasskeyCount] = useState(0);
 const [quickBanStatus, setQuickBanStatus] = useState<AccountStatusInfo>({ isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true });
+const [appealTickets, setAppealTickets] = useState<AppealTicket[]>([]);
+const [selectedAppealTicket, setSelectedAppealTicket] = useState<AppealTicket | null>(null);
+
 useEffect(() => {
 if (!user || !db) return;
 let active = true;
@@ -2986,6 +2710,7 @@ setQuickBanStatus({ isBanned: true, reason: u.botBlockedReason || "Blocked by sy
 });
 return () => { active = false; unsubBot(); unsubUser(); };
 }, [user, db]);
+
 useEffect(() => {
 if (!user || !db) { setLoading(false); return; }
 getDoc(doc(db, "users", user.uid)).then((snap) => {
@@ -2998,6 +2723,18 @@ setPasskeyCount(Array.isArray(d.passkeys) ? d.passkeys.length : 0);
 setLoading(false);
 }).catch((err) => { console.error(err); setLoading(false); });
 }, [user, db, activeTab]);
+
+useEffect(() => {
+if (!user || !db || user.email !== ADMIN_EMAIL) return;
+const q = query(collection(db, "appeal_tickets"), orderBy("createdAt", "desc"));
+const unsub = onSnapshot(q, (s: any) => {
+const list: AppealTicket[] = [];
+s.forEach((d: any) => list.push({ id: d.id, ...d.data() } as AppealTicket));
+setAppealTickets(list);
+});
+return () => unsub();
+}, [user, db]);
+
 useEffect(() => {
 if (!overlayRef.current) return;
 gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
@@ -3018,14 +2755,81 @@ try { await updateDoc(doc(db, "users", user.uid), { isAnonymous: nv }); setIsAno
 catch { alert("Gagal menyimpan pengaturan."); }
 finally { setSaving(false); }
 };
+
+const handleAcceptAppeal = async (ticket: AppealTicket) => {
+if (!db) return;
+if (!confirm(`Terima banding dari ${ticket.userName}? User akan di-unban otomatis.`)) return;
+try {
+await unbanUser(ticket.userId);
+const ticketRef = doc(db, "appeal_tickets", ticket.id);
+await addDoc(collection(db, "appeal_tickets", ticket.id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITERIMA oleh ${AGENT_NAME}. Akun Anda telah diaktifkan kembali.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { 
+status: "resolved", 
+decision: "DITERIMA", 
+decidedAt: serverTimestamp(), 
+decidedBy: AGENT_NAME, 
+typing: false, 
+typingUserId: null, 
+typingUserName: null, 
+lastMessage: "Banding DITERIMA", 
+lastMessageTime: serverTimestamp(), 
+lastMessageSender: "Sistem" 
+});
+setSelectedAppealTicket(null);
+alert(`Banding ${ticket.userName} telah diterima. User telah di-unban.`);
+} catch (e) {
+console.error(e);
+alert("Gagal memproses penerimaan banding.");
+}
+};
+
+const handleResolveAppeal = async (id: string) => {
+if (!db) return;
+if (!confirm("Tandai ticket sebagai SELESAI?")) return;
+const ticketRef = doc(db, "appeal_tickets", id);
+await addDoc(collection(db, "appeal_tickets", id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah SELESAI diproses oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { status: "resolved", decision: "SELESAI", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME });
+};
+const handleRejectAppeal = async (id: string) => {
+if (!db) return;
+if (!confirm("TOLAK banding ini?")) return;
+const ticketRef = doc(db, "appeal_tickets", id);
+await addDoc(collection(db, "appeal_tickets", id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITOLAK oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { status: "closed", decision: "DITOLAK", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME });
+};
+
 const displayName = isAnonymous ? "Anonim" : user?.displayName || user?.email?.split("@")[0] || "User";
 const gmailEmail = user?.email || "Email tidak tersedia";
-const headerTitle = activeTab === "main" ? "Dashboard" : activeTab === "settings" ? "Pengaturan Privasi" : activeTab === "security" ? "Security Center" : "Detail Status Akun";
+const headerTitle = activeTab === "main" ? "Dashboard" : activeTab === "settings" ? "Pengaturan Privasi" : activeTab === "security" ? "Security Center" : activeTab === "manage-banding" ? "Manage Banding" : "Detail Status Akun";
 return (
 <div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "600px", backgroundColor: WHITE, zIndex: 9998, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, overflow: "hidden" }}>
 <div style={{ padding: "24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-{(activeTab === "settings" || activeTab === "security" || activeTab === "status") && (
+{(activeTab === "settings" || activeTab === "security" || activeTab === "status" || activeTab === "manage-banding") && (
 <button onClick={() => setActiveTab("main")} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}><ChevronLeftIcon size={24} color={BLUE} /></button>
 )}
 <h2 style={{ fontSize: "28px", fontWeight: 800, margin: 0, color: BLUE }}>{headerTitle}</h2>
@@ -3039,6 +2843,58 @@ return (
 <SecurityCenterPanel user={user} db={db} onBack={() => setActiveTab("main")} />
 ) : activeTab === "status" ? (
 <AccountStatusPage user={user} db={db} onBack={() => setActiveTab("main")} onOpenAppealChat={onOpenAppealChat} />
+) : activeTab === "manage-banding" ? (
+<div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+<h3 style={{ fontSize: "18px", fontWeight: 700, color: BLUE }}>Daftar Permintaan Banding</h3>
+{appealTickets.length === 0 ? (
+<div style={{ textAlign: "center", color: "#999", padding: "20px" }}>Tidak ada permintaan banding.</div>
+) : (
+<>
+<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+{appealTickets.map((t) => {
+const isSelected = selectedAppealTicket?.id === t.id;
+const meta = appealStatusMeta(t.status);
+return (
+<div key={t.id} 
+onClick={() => setSelectedAppealTicket(t)}
+style={{ backgroundColor: isSelected ? BLUE : "#F0F4FF", borderRadius: "12px", padding: "16px", border: `1.5px solid ${isSelected ? BLUE : "rgba(13,60,252,0.1)"}`, display: "flex", flexDirection: "column", gap: "10px", cursor: "pointer", transition: "all 0.2s" }}>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+<div style={{ width: "36px", height: "36px", borderRadius: "50%", backgroundColor: isSelected ? WHITE : BLUE, color: isSelected ? BLUE : WHITE, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: 700, overflow: "hidden", flexShrink: 0 }}>
+{t.userPhoto ? <img src={t.userPhoto} alt={t.userName} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : t.userName.charAt(0).toUpperCase()}
+</div>
+<div>
+<div style={{ fontWeight: 700, fontSize: "14px", color: isSelected ? WHITE : BLUE }}>{t.userName}</div>
+<div style={{ fontSize: "11px", color: isSelected ? "rgba(255,255,255,0.8)" : "#666" }}>{t.userEmail}</div>
+</div>
+</div>
+<StabiloBadge label={meta.label} bg={isSelected ? WHITE : meta.bg} text={isSelected ? BLUE : meta.text} border={isSelected ? WHITE : meta.border} size="sm" />
+</div>
+<div style={{ fontSize: "12px", color: isSelected ? "rgba(255,255,255,0.9)" : "#555", fontStyle: "italic" }}>Alasan: {t.banReason}</div>
+</div>
+);
+})}
+</div>
+{selectedAppealTicket && (
+<div style={{ marginTop: "16px" }}>
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+<h4 style={{ fontSize: "16px", fontWeight: 700, color: BLUE, margin: 0 }}>Chat dengan {selectedAppealTicket.userName}</h4>
+<button onClick={() => setSelectedAppealTicket(null)} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", fontSize: "18px" }}>×</button>
+</div>
+<DashboardAppealChat 
+user={user} 
+db={db} 
+appealTicket={selectedAppealTicket} 
+isAdmin={true}
+onAccept={() => handleAcceptAppeal(selectedAppealTicket)}
+onResolve={() => handleResolveAppeal(selectedAppealTicket.id)}
+onReject={() => handleRejectAppeal(selectedAppealTicket.id)}
+/>
+</div>
+)}
+</>
+)}
+</div>
 ) : activeTab === "main" ? (
 <>
 <div style={{ backgroundColor: BLUE, borderRadius: "24px", padding: "24px", marginBottom: "20px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
@@ -3077,6 +2933,31 @@ style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLU
 <ArrowRightIcon size={14} color={WHITE} />
 </div>
 </button>
+{user?.email === ADMIN_EMAIL && (
+<button
+onClick={() => setActiveTab("manage-banding")}
+style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLUE, borderRadius: "20px", padding: "20px", marginBottom: "20px", border: "none", cursor: "pointer", fontFamily: FONT_FAMILY, color: WHITE, flexDirection: "column", gap: "12px", boxSizing: "border-box" }}
+>
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", width: "100%" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+<div style={{ width: "44px", height: "44px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+<ChatIcon size={24} color={BLUE} />
+</div>
+<div style={{ textAlign: "left", minWidth: 0 }}>
+<div style={{ fontSize: "16px", fontWeight: 800, color: WHITE }}>Manage Banding</div>
+<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Kelola permintaan banding user</div>
+</div>
+</div>
+<div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 12px", backgroundColor: WHITE, borderRadius: "10px", flexShrink: 0 }}>
+<span style={{ fontSize: "11px", fontWeight: 800, color: BLUE, letterSpacing: "0.06em", textTransform: "uppercase" }}>{appealTickets.length} New</span>
+</div>
+</div>
+<div style={{ display: "flex", alignItems: "center", gap: "6px", color: WHITE, fontSize: "12px", fontWeight: 700, opacity: 0.9 }}>
+<span>Klik untuk kelola</span>
+<ArrowRightIcon size={14} color={WHITE} />
+</div>
+</button>
+)}
 <div style={{ backgroundColor: BLUE, borderRadius: "24px", padding: "24px", marginBottom: "20px", display: "flex", flexDirection: "column", gap: "12px", boxSizing: "border-box" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
 <div style={{ width: "40px", height: "40px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}><TrustIcon size={24} color={BLUE} /></div>
@@ -3146,7 +3027,7 @@ Passkey: {passkeyCount} terdaftar
 );
 };
 
-// ===== APPEAL CHAT ROOM =====
+// ===== APPEAL CHAT ROOM (BODY UTAMA) =====
 const AppealChatRoom = ({ user, isAdmin, db, appealTicket, onClose }: any) => {
 const [messages, setMessages] = useState<AppealMessage[]>([]);
 const [messageText, setMessageText] = useState("");
@@ -3206,34 +3087,95 @@ setMessageText(""); setReplyTo(null);
 if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 } catch (e) { console.error(e); alert("An error occurred."); }
 };
+
 const handleAccept = async () => {
 if (!db || !appealTicket || !isAdmin) return;
 if (!confirm(`TERIMA banding dari ${appealTicket.userName}? User akan di-unban otomatis.`)) return;
 try {
 await unbanUser(appealTicket.userId);
 const ticketRef = doc(db, "appeal_tickets", appealTicket.id);
-await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: "system", senderName: "Sistem", text: `Banding telah DITERIMA oleh ${AGENT_NAME}. Akun Anda telah diaktifkan kembali.`, timestamp: serverTimestamp(), read: false, isEncrypted: false, deliveryStatus: "sent" });
-await updateDoc(ticketRef, { status: "resolved", decision: "DITERIMA", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME, typing: false, typingUserId: null, typingUserName: null, lastMessage: "Banding DITERIMA", lastMessageTime: serverTimestamp(), lastMessageSender: "Sistem" });
+await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITERIMA oleh ${AGENT_NAME}. Akun Anda telah diaktifkan kembali.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { 
+status: "resolved", 
+decision: "DITERIMA", 
+decidedAt: serverTimestamp(), 
+decidedBy: AGENT_NAME, 
+typing: false, 
+typingUserId: null, 
+typingUserName: null, 
+lastMessage: "Banding DITERIMA", 
+lastMessageTime: serverTimestamp(), 
+lastMessageSender: "Sistem" 
+});
 } catch (e) { console.error(e); alert("Gagal memproses."); }
 };
+
 const handleReject = async () => {
 if (!db || !appealTicket || !isAdmin) return;
 if (!confirm("TOLAK banding ini?")) return;
 try {
 const ticketRef = doc(db, "appeal_tickets", appealTicket.id);
-await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: "system", senderName: "Sistem", text: `Banding telah DITOLAK oleh ${AGENT_NAME}.`, timestamp: serverTimestamp(), read: false, isEncrypted: false, deliveryStatus: "sent" });
-await updateDoc(ticketRef, { status: "closed", decision: "DITOLAK", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME, typing: false, typingUserId: null, typingUserName: null, lastMessage: "Banding DITOLAK", lastMessageTime: serverTimestamp(), lastMessageSender: "Sistem" });
+await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITOLAK oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { 
+status: "closed", 
+decision: "DITOLAK", 
+decidedAt: serverTimestamp(), 
+decidedBy: AGENT_NAME, 
+typing: false, 
+typingUserId: null, 
+typingUserName: null, 
+lastMessage: "Banding DITOLAK", 
+lastMessageTime: serverTimestamp(), 
+lastMessageSender: "Sistem" 
+});
 } catch (e) { console.error(e); alert("Gagal memproses."); }
 };
+
 const handleResolve = async () => {
 if (!db || !appealTicket || !isAdmin) return;
 if (!confirm("Tandai ticket sebagai SELESAI?")) return;
 try {
 const ticketRef = doc(db, "appeal_tickets", appealTicket.id);
-await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { senderId: "system", senderName: "Sistem", text: `Banding telah SELESAI diproses oleh ${AGENT_NAME}.`, timestamp: serverTimestamp(), read: false, isEncrypted: false, deliveryStatus: "sent" });
-await updateDoc(ticketRef, { status: "resolved", decision: "SELESAI", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME, typing: false, typingUserId: null, typingUserName: null, lastMessage: "Banding SELESAI", lastMessageTime: serverTimestamp(), lastMessageSender: "Sistem" });
+await addDoc(collection(db, "appeal_tickets", appealTicket.id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah SELESAI diproses oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { 
+status: "resolved", 
+decision: "SELESAI", 
+decidedAt: serverTimestamp(), 
+decidedBy: AGENT_NAME, 
+typing: false, 
+typingUserId: null, 
+typingUserName: null, 
+lastMessage: "Banding SELESAI", 
+lastMessageTime: serverTimestamp(), 
+lastMessageSender: "Sistem" 
+});
 } catch (e) { console.error(e); alert("Gagal memproses."); }
 };
+
 const renderDeliveryStatus = (msg: AppealMessage, isMine: boolean) => {
 if (!isMine) return null;
 let label = "Sent"; let icon = <CheckIcon size={11} color="#ffffff" />;
@@ -3395,7 +3337,8 @@ if (!effUser || !isMounted) { setCheckingBan(false); return; }
 setCheckingBan(true);
 try {
 const s = await checkBanStatus(effUser.uid);
-if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED\nReason: ${s.reason}`); }
+if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED
+Reason: ${s.reason}`); }
 else { setIsBanned(false); setBanReason(""); setCanCreateTicket(true); setCanSendMessage(true); setBanMessage(null); }
 } catch (e) { console.error(e); } finally { setCheckingBan(false); }
 })();
@@ -3487,20 +3430,9 @@ setSelectedTicket(act); hasAuto.current = true;
 
 const formatTime = useCallback((t: any) => { if (!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); }, []);
 const getTyping = (t: Ticket | null) => t?.typing ? `${t.typingUserName || "Someone"} is typing...` : null;
-const generateRandomTicketIdLocal = (createdAt: any): string => {
-if (!createdAt) return "#TICKET-000000-0000";
-const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
-const yy = String(d.getFullYear()).slice(-2);
-const mm = String(d.getMonth() + 1).padStart(2, "0");
-const dd = String(d.getDate()).padStart(2, "0");
-const hh = String(d.getHours()).padStart(2, "0");
-const min = String(d.getMinutes()).padStart(2, "0");
-const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
-return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
-};
 const filter = useCallback((list: Ticket[]) => {
 const q = searchQuery.trim().toLowerCase(); if (!q) return list;
-return list.filter((t) => t.userName?.toLowerCase().includes(q) || t.userEmail?.toLowerCase().includes(q) || t.topic?.toLowerCase().includes(q) || generateRandomTicketIdLocal(t.createdAt).toLowerCase().includes(q) || (ticketPreviews[t.id] || []).some((p) => p.text?.toLowerCase().includes(q)));
+return list.filter((t) => t.userName?.toLowerCase().includes(q) || t.userEmail?.toLowerCase().includes(q) || t.topic?.toLowerCase().includes(q) || generateRandomTicketId(t.createdAt).toLowerCase().includes(q) || (ticketPreviews[t.id] || []).some((p) => p.text?.toLowerCase().includes(q)));
 }, [searchQuery, ticketPreviews]);
 
 const handleTyping = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -3517,7 +3449,8 @@ typingTimeoutRef.current = setTimeout(async () => { await updateDoc(ref, { typin
 const checkBanBefore = async (): Promise<boolean> => {
 const effUser = getEffectiveUser();
 if (!effUser) return true;
-try { const s = await checkBanStatus(effUser.uid); if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED\nReason: ${s.reason}`); return true; } return false; } catch { return false; }
+try { const s = await checkBanStatus(effUser.uid); if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED
+Reason: ${s.reason}`); return true; } return false; } catch { return false; }
 };
 
 const startChatAsGuest = async () => {
@@ -3574,7 +3507,8 @@ if (!isAdmin) {
 if (await checkBanBefore()) { setMessageText(""); return; }
 if (!canSendMessage) { setBanMessage("NO PERMISSION"); setMessageText(""); return; }
 const r = containsBannedContent(messageText);
-if (r.isBanned) { await banUserPermanent(effUser.uid, effUser.email || "", effUser.displayName || "User", r.reason, messageText); setIsBanned(true); setBanReason(r.reason); setCanCreateTicket(false); setCanSendMessage(false); setBanMessage(`BANNED\nReason: ${r.reason}`); setMessageText(""); return; }
+if (r.isBanned) { await banUserPermanent(effUser.uid, effUser.email || "", effUser.displayName || "User", r.reason, messageText); setIsBanned(true); setBanReason(r.reason); setCanCreateTicket(false); setCanSendMessage(false); setBanMessage(`BANNED
+Reason: ${r.reason}`); setMessageText(""); return; }
 }
 if (!encryptionReady) { alert("Encryption init..."); return; }
 if (selectedTicket.status === "resolved" || selectedTicket.status === "closed") { alert("This chat is finished."); return; }
@@ -3604,7 +3538,8 @@ try {
 const exist = appealTickets.find((t) => t.userId === effUser.uid && t.status !== "closed" && t.status !== "resolved");
 if (exist) { onOpenBannedAppealChat(exist); return; }
 const ref = await addDoc(collection(db, "appeal_tickets"), { userId: effUser.uid, userName: effUser.displayName || effUser.email || "User", userEmail: effUser.email, userPhoto: effUser.photoURL || "", status: "waiting", topic: "Banding Banned", banReason, banMessage: banMessage || "", createdAt: serverTimestamp(), unreadCount: 0, typing: false, typingUserId: null, typingUserName: null });
-const init = `Saya mengajukan banding.\nAlasan: ${banReason}`;
+const init = `Saya mengajukan banding.
+Alasan: ${banReason}`;
 await addDoc(collection(db, "appeal_tickets", ref.id, "messages"), { senderId: effUser.uid, senderName: effUser.displayName || effUser.email || "User", text: await encryptMessage(init), timestamp: serverTimestamp(), read: false, isEncrypted: true, deliveryStatus: "sent" });
 await updateDoc(ref, { lastMessage: init, lastMessageTime: serverTimestamp(), lastMessageSender: effUser.displayName || effUser.email || "User" });
 onOpenBannedAppealChat({ id: ref.id, userId: effUser.uid, userName: effUser.displayName || effUser.email || "User", userEmail: effUser.email, status: "waiting", topic: "Banding Banned", banReason, banMessage: banMessage || "", createdAt: new Date(), unreadCount: 0, typing: false });
@@ -3788,7 +3723,7 @@ return (
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px", flexWrap: "wrap" }}>
 <StabiloBadge label={t.topic} bg={WHITE} text={BLUE} border={BLUE} size="sm" />
-<span style={{ fontSize: "9px", color: "rgba(0,0,0,0.5)", fontWeight: 700 }}>{generateRandomTicketIdLocal(t.createdAt)}</span>
+<span style={{ fontSize: "9px", color: "rgba(0,0,0,0.5)", fontWeight: 700 }}>{generateRandomTicketId(t.createdAt)}</span>
 </div>
 {renderTicketPreview(t.id)}
 </div>
@@ -3806,7 +3741,7 @@ return (
 <div style={{ fontWeight: 700, fontSize: "13px", color: BLUE, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{t.topic}</div>
 <StabiloBadge label={ss.label} bg={ss.bg} text={ss.text} border={ss.border} size="sm" />
 </div>
-<div style={{ fontSize: "10px", color: "rgba(0,0,0,0.5)", fontWeight: 700, marginBottom: "4px" }}>{generateRandomTicketIdLocal(t.createdAt)}</div>
+<div style={{ fontSize: "10px", color: "rgba(0,0,0,0.5)", fontWeight: 700, marginBottom: "4px" }}>{generateRandomTicketId(t.createdAt)}</div>
 {renderTicketPreview(t.id)}
 </div>
 );
@@ -3959,7 +3894,7 @@ return (
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}><StabiloBadge label={ticket.topic} bg={ts.bg} text={ts.text} border={ts.border} size="sm" /><span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{ticketMsgCounts[ticket.id] || 0} msgs</span></div>
 {renderTicketPreview(ticket.id)}
-<div style={{ marginTop: "6px" }}><span style={{ fontSize: "9px", color: "rgba(255,255,255,0.65)", fontWeight: 700 }}>{generateRandomTicketIdLocal(ticket.createdAt)}</span></div>
+<div style={{ marginTop: "6px" }}><span style={{ fontSize: "9px", color: "rgba(255,255,255,0.65)", fontWeight: 700 }}>{generateRandomTicketId(ticket.createdAt)}</span></div>
 </div>
 );
 };
@@ -4017,7 +3952,7 @@ Chatbot Mode
 <StabiloBadge label={selectedTicket.topic} bg={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).bg} text={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).text} border={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).border} size="sm" />
 <UserPresenceStatus userId={selectedTicket.userId} />
 {livechatTypingName && <span style={{ fontSize: "11px", color: WHITE, fontStyle: "italic", fontWeight: 700 }}>{livechatTypingName} sedang mengetik...</span>}
-<span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{generateRandomTicketIdLocal(selectedTicket.createdAt)}</span>
+<span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{generateRandomTicketId(selectedTicket.createdAt)}</span>
 </div>
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
@@ -4077,50 +4012,12 @@ const [showAdminAppealSection, setShowAdminAppealSection] = useState(false);
 const [bannedAppealTicket, setBannedAppealTicket] = useState<AppealTicket | null>(null);
 const [showBannedAppealSection, setShowBannedAppealSection] = useState(false);
 const [showDashboard, setShowDashboard] = useState(false);
-const [showNotifications, setShowNotifications] = useState(false);
-const [unreadNotifCount, setUnreadNotifCount] = useState(0);
-const [notifReadStatus, setNotifReadStatus] = useState<{ [key: string]: boolean }>({});
+const [showMessageSystem, setShowMessageSystem] = useState(false);
 const preloaderRef = useRef<HTMLDivElement>(null);
 const textRef = useRef<HTMLSpanElement>(null);
 const counterRef = useRef<HTMLSpanElement>(null);
 const mainPageRef = useRef<HTMLDivElement>(null);
 const wrapperRef = useRef<HTMLDivElement>(null);
-
-// Load notification read status
-useEffect(() => {
-const loadNotifStatus = async () => {
-if (user && db) {
-try {
-const snap = await getDoc(doc(db, "users", user.uid));
-if (snap.exists()) {
-const data = snap.data();
-if (data.notificationReads) {
-setNotifReadStatus(data.notificationReads);
-}
-}
-} catch (e) {
-console.error("Error loading notification reads:", e);
-}
-} else {
-try {
-const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
-if (stored) {
-setNotifReadStatus(JSON.parse(stored));
-}
-} catch (e) {
-console.error("Error loading from localStorage:", e);
-}
-}
-};
-loadNotifStatus();
-}, [user, db]);
-
-// Calculate unread count
-useEffect(() => {
-const unread = DEFAULT_NOTIFICATIONS.filter(n => !notifReadStatus[n.id]).length;
-setUnreadNotifCount(unread);
-}, [notifReadStatus]);
-
 useEffect(() => setIsMounted(true), []);
 useEffect(() => {
 if (!auth || !isMounted) return;
@@ -4210,46 +4107,15 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 }}
 />
 )}
-{/* NOTIFICATION CENTER */}
-<NotificationCenter 
-user={user} 
-db={db} 
-isOpen={showNotifications} 
-onClose={() => {
-setShowNotifications(false);
-// Reload read status after close
-if (user && db) {
-getDoc(doc(db, "users", user.uid)).then((snap) => {
-if (snap.exists()) {
-const data = snap.data();
-if (data.notificationReads) {
-setNotifReadStatus(data.notificationReads);
-}
-}
-}).catch(() => {});
-} else {
-try {
-const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
-if (stored) {
-setNotifReadStatus(JSON.parse(stored));
-}
-} catch (e) {}
-}
-}} 
-/>
+{showMessageSystem && (
+<MessageSystemDashboard onClose={() => setShowMessageSystem(false)} />
+)}
 <div ref={mainPageRef} style={{ position: "relative", width: "100%", minHeight: "100vh", backgroundColor: WHITE, margin: 0, padding: 0, fontFamily: FONT_FAMILY, overflow: "visible", display: "flex", flexDirection: "column", willChange: "transform" }}>
 <TopBanner />
 <div style={{ position: "fixed", top: "44px", left: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <div style={{ position: "fixed", top: "44px", right: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <LeftNavbar shifted={navbarShifted} />
-<RightNavbar 
-user={user} 
-auth={auth} 
-db={db} 
-onOpenDashboard={() => setShowDashboard(true)} 
-onOpenNotifications={() => setShowNotifications(true)}
-unreadNotifCount={unreadNotifCount}
-/>
+<RightNavbar user={user} auth={auth} db={db} onOpenDashboard={() => setShowDashboard(true)} onOpenMessages={() => setShowMessageSystem(true)} />
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
