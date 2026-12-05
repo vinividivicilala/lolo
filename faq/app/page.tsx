@@ -297,6 +297,15 @@ const TOPIC_STYLES: any = {
 "Feedback & Suggestion": { bg: WHITE, text: BLUE, border: BLUE },
 "Other": { bg: WHITE, text: BLUE, border: BLUE },
 };
+
+// ===== NOTIFICATION ICON =====
+const NotificationIcon = ({ size = 20, color = "#ffffff" }: { size?: number; color?: string }) => (
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+<path d="M4 4H20C21.1046 4 22 4.89543 22 6V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6C2 4.89543 2.89543 4 4 4Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+<path d="M22 6L12 13L2 6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+</svg>
+);
+
 // ===== ICONS =====
 const NorthEastArrow = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M7 17L17 7M17 7H8M17 7V16" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -405,15 +414,8 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
-// ===== ICON PESAN (ENVELOPE) UNTUK NOTIFICATION =====
-const EnvelopeIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
-<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-<rect x="3" y="5" width="18" height="14" rx="2" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-<path d="M3 7L12 13L21 7" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-</svg>
-);
 
-// ===== VERIFIED SEAL - TANPA RING BULAT PUTIH & SHADOW =====
+// ===== VERIFIED SEAL =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
 const VERIFIED_CHECK_PATH = "M13.6 20.4L17.9 24.7L26.4 15.9";
 
@@ -589,553 +591,533 @@ interface AccountStatusInfo { isBanned: boolean; reason: string; message: string
 
 // ===== NOTIFICATION INTERFACE =====
 interface NotificationItem {
-id: string;
-title: string;
-content: string;
-founderName: string;
-founderDescription: string;
-createdAt: any;
-readBy: { [userId: string]: boolean };
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+  founderName: string;
+  founderRole: string;
+  createdAt: any;
 }
 
-// ===== HELPER: RELATIVE TIME =====
-const getRelativeTime = (timestamp: any): string => {
-if (!timestamp) return "Baru saja";
-const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-const now = new Date();
-const diffMs = now.getTime() - date.getTime();
-const diffSec = Math.floor(diffMs / 1000);
-const diffMin = Math.floor(diffSec / 60);
-const diffHour = Math.floor(diffMin / 60);
-const diffDay = Math.floor(diffHour / 24);
-if (diffSec < 10) return "0 detik yang lalu";
-if (diffSec < 60) return `${diffSec} detik yang lalu`;
-if (diffMin === 1) return "1 menit yang lalu";
-if (diffMin < 60) return `${diffMin} menit yang lalu`;
-if (diffHour === 1) return "1 jam yang lalu";
-if (diffHour < 24) return `${diffHour} jam yang lalu`;
-if (diffDay === 1) return "1 hari yang lalu";
-if (diffDay < 30) return `${diffDay} hari yang lalu`;
-return date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+// ===== TIME AGO HELPER =====
+const getTimeAgo = (timestamp: any): string => {
+  if (!timestamp) return "Just now";
+  const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHour / 24);
+  
+  if (diffSec < 10) return "0 seconds ago";
+  if (diffSec < 60) return `${diffSec} seconds ago`;
+  if (diffMin === 1) return "1 minute ago";
+  if (diffMin < 60) return `${diffMin} minutes ago`;
+  if (diffHour === 1) return "1 hour ago";
+  if (diffHour < 24) return `${diffHour} hours ago`;
+  if (diffDay === 1) return "1 day ago";
+  return `${diffDay} days ago`;
 };
 
-// ===== HOOK: USE NOTIFICATIONS (FIREBASE) =====
-const useNotifications = (userId: string | null) => {
-const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-const [loading, setLoading] = useState(true);
+// ===== DEFAULT NOTIFICATIONS DATA =====
+const DEFAULT_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: "notif_christmas_2026",
+    number: "01",
+    title: "Christmas Greetings 2026",
+    description: "Merry Christmas to all Menuru users around the world. May this special day bring warmth, joy, and peace to you and your loved ones. We are grateful for your trust in Menuru throughout this year. As we celebrate the birth of hope and togetherness, we want to remind you that every product you use is crafted with love and care. Thank you for being part of our journey. From all of us at Menuru, we wish you a blessed Christmas filled with happiness and meaningful moments with family and friends.",
+    founderName: "Farid Ardiansyah",
+    founderRole: "Founder & Developer of Menuru",
+    createdAt: new Date("2026-12-25T00:00:00"),
+  },
+  {
+    id: "notif_newyear_2027",
+    number: "02",
+    title: "New Year 2027 Celebration",
+    description: "Happy New Year 2027! As we step into a brand new year, we want to express our deepest gratitude for your continued support of Menuru. This past year has been incredible, and we have achieved so much together. In 2027, we are committed to bringing you even better products, new features, and an enhanced experience across all platforms. Our team is working hard to make your vision a reality. May this new year bring you success, health, and endless possibilities. Let us make 2027 a year of growth, innovation, and shared achievements. Cheers to new beginnings!",
+    founderName: "Farid Ardiansyah",
+    founderRole: "Founder & Developer of Menuru",
+    createdAt: new Date("2027-01-01T00:00:00"),
+  },
+];
 
-useEffect(() => {
-if (!db) return;
-// Ambil semua notifikasi dari collection 'notifications'
-const q = query(collection(db, "notifications"), orderBy("createdAt", "desc"));
-const unsub = onSnapshot(q, (snap: any) => {
-const list: NotificationItem[] = [];
-snap.forEach((d: any) => {
-list.push({ id: d.id, ...d.data() } as NotificationItem);
-});
-setNotifications(list);
-setLoading(false);
-}, (err) => {
-console.error("Error fetching notifications:", err);
-setLoading(false);
-});
-return () => unsub();
-}, []);
+const NOTIFICATION_READ_STORAGE_KEY = "menuru_notifications_read_v1";
 
-const markAsRead = useCallback(async (notifId: string) => {
-if (!db) return;
-const key = userId || "guest";
-try {
-await updateDoc(doc(db, "notifications", notifId), {
-[`readBy.${key}`]: true
-});
-} catch (e) {
-console.error("Error marking notification as read:", e);
-}
-}, [userId]);
-
-const unreadCount = notifications.filter(n => {
-const key = userId || "guest";
-return !n.readBy || !n.readBy[key];
-}).length;
-
-return { notifications, loading, markAsRead, unreadCount };
-};
-
-// ===== NOTIFICATION CENTER PANEL =====
-const NotificationCenterPanel = ({ 
-user, 
-onClose 
-}: { 
-user: any; 
-onClose: () => void; 
-}) => {
-const overlayRef = useRef<HTMLDivElement>(null);
-const closeIconRef = useRef<HTMLDivElement>(null);
-const [isClosing, setIsClosing] = useState(false);
-const [selectedNotifId, setSelectedNotifId] = useState<string | null>(null);
-const userId = user?.uid || null;
-const { notifications, loading, markAsRead, unreadCount } = useNotifications(userId);
-const [tick, setTick] = useState(0);
-
-// Update relative time setiap detik
-useEffect(() => {
-const interval = setInterval(() => setTick(t => t + 1), 1000);
-return () => clearInterval(interval);
-}, []);
-
-useEffect(() => {
-if (!overlayRef.current) return;
-gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
-}, []);
-
-const handleIconEnter = () => { 
-if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); 
-};
-const handleIconLeave = () => { 
-if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); 
-};
-
-const handleClose = () => {
-if (isClosing || !overlayRef.current) return;
-setIsClosing(true);
-if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-gsap.to(overlayRef.current, { x: "100%", duration: 0.5, ease: "power3.in", delay: 0.2, onComplete: () => onClose() });
-};
-
-const handleSelectNotif = async (notif: NotificationItem) => {
-setSelectedNotifId(notif.id);
-// Tandai sebagai dibaca saat diklik
-const key = userId || "guest";
-if (!notif.readBy || !notif.readBy[key]) {
-await markAsRead(notif.id);
-}
-};
-
-const selectedNotif = notifications.find(n => n.id === selectedNotifId);
-
-return (
-<div 
-ref={overlayRef} 
-style={{ 
-position: "fixed", 
-top: 0, 
-right: 0, 
-bottom: 0, 
-width: "100%", 
-maxWidth: "600px", 
-backgroundColor: WHITE, 
-zIndex: 9998, 
-display: "flex", 
-flexDirection: "column", 
-fontFamily: FONT_FAMILY, 
-color: BLUE, 
-boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", 
-overflow: "hidden" 
-}}
->
-{/* HEADER - BG BIRU, TEKS PUTIH */}
-<div style={{ 
-padding: "24px", 
-display: "flex", 
-alignItems: "center", 
-justifyContent: "space-between", 
-flexShrink: 0,
-backgroundColor: BLUE,
-}}>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-<h2 style={{ fontSize: "22px", fontWeight: 800, margin: 0, color: WHITE, letterSpacing: "-0.02em" }}>
-MENURU NOTIFICATION CENTER
-</h2>
-{unreadCount > 0 && (
-<span style={{
-padding: "4px 10px",
-backgroundColor: WHITE,
-color: BLUE,
-borderRadius: "6px",
-fontSize: "12px",
-fontWeight: 800,
-}}>
-{unreadCount}
-</span>
-)}
-</div>
-<button 
-onClick={handleClose} 
-onMouseEnter={handleIconEnter} 
-onMouseLeave={handleIconLeave} 
-disabled={isClosing} 
-style={{ 
-background: WHITE, 
-border: "none", 
-color: BLUE, 
-borderRadius: "50%", 
-width: "40px", 
-height: "40px", 
-display: "flex", 
-alignItems: "center", 
-justifyContent: "center", 
-cursor: isClosing ? "not-allowed" : "pointer" 
-}}
->
-<div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-<PlusIcon size={24} color={BLUE} />
-</div>
-</button>
-</div>
-
-{/* CONTENT */}
-<div style={{ 
-padding: "0", 
-flex: 1, 
-overflowY: "auto", 
-display: "flex", 
-flexDirection: "column",
-backgroundColor: "#F5F7FF",
-}}>
-{loading ? (
-<div style={{ padding: "40px", textAlign: "center", color: BLUE, fontWeight: 600 }}>
-Memuat notifikasi...
-</div>
-) : notifications.length === 0 ? (
-<div style={{ padding: "40px", textAlign: "center", color: "#999" }}>
-Belum ada notifikasi.
-</div>
-) : !selectedNotif ? (
-/* LIST JUDUL - BG BIRU, TEKS PUTIH */
-<div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-{notifications.map((notif, idx) => {
-const key = userId || "guest";
-const isRead = notif.readBy && notif.readBy[key];
-return (
-<div 
-key={notif.id}
-onClick={() => handleSelectNotif(notif)}
-style={{ 
-padding: "20px 28px", 
-backgroundColor: BLUE, 
-cursor: "pointer",
-display: "flex",
-alignItems: "flex-start",
-gap: "16px",
-borderBottom: "1px solid rgba(255,255,255,0.1)",
-}}
->
-{/* NOMOR URUT */}
-<div style={{
-fontSize: "32px",
-fontWeight: 800,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.02em",
-lineHeight: 1,
-flexShrink: 0,
-opacity: 0.9,
-minWidth: "48px",
-}}>
-{String(idx + 1).padStart(2, "0")}
-</div>
-
-<div style={{ flex: 1, minWidth: 0 }}>
-{/* JUDUL */}
-<div style={{
-fontSize: "18px",
-fontWeight: 700,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-marginBottom: "6px",
-lineHeight: 1.3,
-}}>
-{notif.title}
-{!isRead && (
-<span style={{
-display: "inline-block",
-marginLeft: "8px",
-width: "8px",
-height: "8px",
-borderRadius: "50%",
-backgroundColor: LIME,
-verticalAlign: "middle",
-}} />
-)}
-</div>
-
-{/* TIMESTAMP */}
-<div style={{
-fontSize: "12px",
-color: "rgba(255,255,255,0.75)",
-fontFamily: FONT_FAMILY,
-fontWeight: 500,
-}}>
-{getRelativeTime(notif.createdAt)}
-</div>
-
-{/* PREVIEW CONTENT */}
-<div style={{
-fontSize: "13px",
-color: "rgba(255,255,255,0.85)",
-fontFamily: FONT_FAMILY,
-marginTop: "8px",
-lineHeight: 1.5,
-overflow: "hidden",
-textOverflow: "ellipsis",
-display: "-webkit-box",
-WebkitLineClamp: 2,
-WebkitBoxOrient: "vertical",
-}}>
-{notif.content}
-</div>
-</div>
-
-<ArrowRightIcon size={20} color={WHITE} />
-</div>
-);
-})}
-</div>
-) : (
-/* ISI PESAN - DETAIL VIEW */
-<div style={{ display: "flex", flexDirection: "column", gap: "0" }}>
-{/* BACK BUTTON */}
-<div 
-onClick={() => setSelectedNotifId(null)}
-style={{
-padding: "16px 28px",
-backgroundColor: BLUE,
-cursor: "pointer",
-display: "flex",
-alignItems: "center",
-gap: "10px",
-color: WHITE,
-fontSize: "14px",
-fontWeight: 700,
-fontFamily: FONT_FAMILY,
-}}
->
-<ChevronLeftIcon size={18} color={WHITE} />
-Kembali ke Daftar Notifikasi
-</div>
-
-{/* JUDUL PESAN - BG BIRU */}
-<div style={{
-padding: "28px",
-backgroundColor: BLUE,
-borderBottom: "3px solid " + LIME,
-}}>
-<div style={{
-fontSize: "12px",
-fontWeight: 800,
-color: LIME,
-letterSpacing: "0.1em",
-textTransform: "uppercase",
-marginBottom: "8px",
-fontFamily: FONT_FAMILY,
-}}>
-Notification
-</div>
-<div style={{
-fontSize: "28px",
-fontWeight: 800,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.02em",
-lineHeight: 1.2,
-marginBottom: "10px",
-}}>
-{selectedNotif.title}
-</div>
-<div style={{
-fontSize: "13px",
-color: "rgba(255,255,255,0.8)",
-fontFamily: FONT_FAMILY,
-fontWeight: 500,
-}}>
-{getRelativeTime(selectedNotif.createdAt)}
-</div>
-</div>
-
-{/* ISI PESAN - BG BIRU, TEKS PUTIH */}
-<div style={{
-padding: "28px",
-backgroundColor: BLUE,
-}}>
-<div style={{
-fontSize: "15px",
-color: WHITE,
-fontFamily: FONT_FAMILY,
-lineHeight: 1.7,
-marginBottom: "24px",
-whiteSpace: "pre-wrap",
-}}>
-{selectedNotif.content}
-</div>
-
-{/* FOUNDER INFO - DALAM BOX BG BIRU LEBIH TUA */}
-<div style={{
-padding: "20px",
-backgroundColor: "rgba(255,255,255,0.08)",
-borderRadius: "12px",
-border: "1px solid rgba(255,255,255,0.15)",
-marginBottom: "20px",
-}}>
-<div style={{
-display: "flex",
-alignItems: "center",
-gap: "12px",
-marginBottom: "8px",
-}}>
-<div style={{
-width: "44px",
-height: "44px",
-borderRadius: "50%",
-backgroundColor: WHITE,
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-flexShrink: 0,
-}}>
-<span style={{
-fontSize: "18px",
-fontWeight: 800,
-color: BLUE,
-}}>
-{selectedNotif.founderName.charAt(0).toUpperCase()}
-</span>
-</div>
-<div>
-<div style={{
-fontSize: "15px",
-fontWeight: 700,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-display: "flex",
-alignItems: "center",
-gap: "6px",
-}}>
-{selectedNotif.founderName}
-<VerifiedSeal size={14} variant="white-on-blue" />
-</div>
-<div style={{
-fontSize: "12px",
-color: "rgba(255,255,255,0.75)",
-fontFamily: FONT_FAMILY,
-fontWeight: 500,
-}}>
-{selectedNotif.founderDescription}
-</div>
-</div>
-</div>
-</div>
-
-{/* STATUS DIBACA - BG BIRU, TEKS PUTIH */}
-<div style={{
-padding: "14px 18px",
-backgroundColor: BLUE,
-border: "1.5px solid " + LIME,
-borderRadius: "10px",
-display: "flex",
-alignItems: "center",
-gap: "10px",
-}}>
-<CheckCircleIcon size={18} color={LIME} />
-<span style={{
-fontSize: "13px",
-fontWeight: 700,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-}}>
-Pesan ini telah ditandai sebagai dibaca
-</span>
-</div>
-</div>
-</div>
-)}
-</div>
-
-{/* FOOTER */}
-<div style={{
-padding: "20px 28px",
-backgroundColor: BLUE,
-borderTop: "1px solid rgba(255,255,255,0.1)",
-textAlign: "center",
-flexShrink: 0,
-}}>
-<span style={{
-fontSize: "11px",
-color: "rgba(255,255,255,0.6)",
-fontFamily: FONT_FAMILY,
-fontWeight: 500,
-letterSpacing: "0.05em",
-}}>
-MENURU NOTIFICATION CENTER • 2026
-</span>
-</div>
-</div>
-);
-};
-
-// ===== NOTIFICATION BUTTON (di samping Sign Up) =====
-const NotificationButton = ({ 
-user, 
-onOpen 
-}: { 
-user: any; 
-onOpen: () => void; 
-}) => {
-const userId = user?.uid || null;
-const { unreadCount } = useNotifications(userId);
-const btnRef = useRef<HTMLButtonElement>(null);
-
-const handleEnter = () => {
-if (btnRef.current) gsap.to(btnRef.current, { scale: 1.05, duration: 0.2, ease: "power2.out" });
-};
-const handleLeave = () => {
-if (btnRef.current) gsap.to(btnRef.current, { scale: 1, duration: 0.2, ease: "power2.out" });
-};
-
-return (
-<button
-ref={btnRef}
-onClick={onOpen}
-onMouseEnter={handleEnter}
-onMouseLeave={handleLeave}
-style={{
-display: "inline-flex",
-alignItems: "center",
-justifyContent: "center",
-gap: "8px",
-padding: "10px 16px",
-backgroundColor: BLUE,
-color: WHITE,
-borderRadius: "10px",
-border: `1px solid ${BLUE}`,
-fontFamily: FONT_FAMILY,
-fontSize: "14px",
-fontWeight: 700,
-cursor: "pointer",
-position: "relative",
-}}
->
-<EnvelopeIcon size={18} color={WHITE} />
-{unreadCount > 0 && (
-<span style={{
-display: "inline-flex",
-alignItems: "center",
-justifyContent: "center",
-minWidth: "22px",
-height: "22px",
-padding: "0 6px",
-backgroundColor: RED,
-color: WHITE,
-borderRadius: "11px",
-fontSize: "11px",
-fontWeight: 800,
-fontFamily: FONT_FAMILY,
-}}>
-{unreadCount}
-</span>
-)}
-</button>
-);
+// ===== NOTIFICATION CENTER COMPONENT =====
+const NotificationCenter = ({ user, db, isOpen, onClose }: { user: any; db: any; isOpen: boolean; onClose: () => void; }) => {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeIconRef = useRef<HTMLDivElement>(null);
+  const [isClosing, setIsClosing] = useState(false);
+  const [selectedNotif, setSelectedNotif] = useState<NotificationItem | null>(null);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(DEFAULT_NOTIFICATIONS);
+  const [readStatus, setReadStatus] = useState<{ [key: string]: boolean }>({});
+  const [timeAgoMap, setTimeAgoMap] = useState<{ [key: string]: string }>({});
+  
+  // Load read status from Firebase (if logged in) or localStorage
+  useEffect(() => {
+    const loadReadStatus = async () => {
+      if (user && db) {
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.notificationReads) {
+              setReadStatus(data.notificationReads);
+            }
+          }
+        } catch (e) {
+          console.error("Error loading notification reads:", e);
+        }
+      } else {
+        try {
+          const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
+          if (stored) {
+            setReadStatus(JSON.parse(stored));
+          }
+        } catch (e) {
+          console.error("Error loading from localStorage:", e);
+        }
+      }
+    };
+    loadReadStatus();
+  }, [user, db]);
+  
+  // Update time ago every second
+  useEffect(() => {
+    const updateTimeAgo = () => {
+      const map: { [key: string]: string } = {};
+      notifications.forEach(n => {
+        map[n.id] = getTimeAgo(n.createdAt);
+      });
+      setTimeAgoMap(map);
+    };
+    updateTimeAgo();
+    const interval = setInterval(updateTimeAgo, 1000);
+    return () => clearInterval(interval);
+  }, [notifications]);
+  
+  // Mark notification as read (permanent)
+  const markAsRead = async (notifId: string) => {
+    const newReadStatus = { ...readStatus, [notifId]: true };
+    setReadStatus(newReadStatus);
+    
+    if (user && db) {
+      try {
+        await updateDoc(doc(db, "users", user.uid), {
+          notificationReads: newReadStatus,
+        });
+      } catch (e) {
+        console.error("Error saving to Firebase:", e);
+      }
+    } else {
+      try {
+        localStorage.setItem(NOTIFICATION_READ_STORAGE_KEY, JSON.stringify(newReadStatus));
+      } catch (e) {
+        console.error("Error saving to localStorage:", e);
+      }
+    }
+  };
+  
+  // Handle click on notification title
+  const handleNotifClick = (notif: NotificationItem) => {
+    setSelectedNotif(notif);
+    markAsRead(notif.id);
+  };
+  
+  // Handle back to list
+  const handleBack = () => {
+    setSelectedNotif(null);
+  };
+  
+  // Animation open
+  useEffect(() => {
+    if (isOpen && panelRef.current) {
+      setIsClosing(false);
+      gsap.fromTo(panelRef.current, 
+        { x: "100%" }, 
+        { x: "0%", duration: 0.6, ease: "power4.out" }
+      );
+    }
+  }, [isOpen]);
+  
+  const handleIconEnter = () => { 
+    if (closeIconRef.current && !isClosing) {
+      gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); 
+    }
+  };
+  const handleIconLeave = () => { 
+    if (closeIconRef.current && !isClosing) {
+      gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); 
+    }
+  };
+  
+  const handleClose = () => {
+    if (isClosing || !panelRef.current) return;
+    setIsClosing(true);
+    if (closeIconRef.current) {
+      gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
+    }
+    gsap.to(panelRef.current, { 
+      x: "100%", 
+      duration: 0.5, 
+      ease: "power3.in", 
+      delay: 0.15, 
+      onComplete: () => { 
+        setIsClosing(false); 
+        setSelectedNotif(null);
+        onClose(); 
+      } 
+    });
+  };
+  
+  // Count unread
+  const unreadCount = notifications.filter(n => !readStatus[n.id]).length;
+  
+  if (!isOpen) return null;
+  
+  return (
+    <div ref={panelRef} style={{ 
+      position: "fixed", 
+      top: 0, 
+      right: 0, 
+      bottom: 0, 
+      width: "100%", 
+      maxWidth: "480px", 
+      backgroundColor: WHITE, 
+      zIndex: 9999, 
+      display: "flex", 
+      flexDirection: "column", 
+      fontFamily: FONT_FAMILY, 
+      color: BLUE, 
+      boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", 
+      overflow: "hidden" 
+    }}>
+      {/* HEADER - BG BIRU, TEKS PUTIH */}
+      <div style={{ 
+        padding: "24px", 
+        backgroundColor: BLUE, 
+        display: "flex", 
+        alignItems: "center", 
+        justifyContent: "space-between", 
+        flexShrink: 0 
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          {selectedNotif && (
+            <button 
+              onClick={handleBack} 
+              style={{ 
+                background: "transparent", 
+                border: "none", 
+                color: WHITE, 
+                cursor: "pointer", 
+                display: "flex", 
+                alignItems: "center", 
+                padding: 0 
+              }}
+            >
+              <ChevronLeftIcon size={24} color={WHITE} />
+            </button>
+          )}
+          <h2 style={{ 
+            fontSize: "18px", 
+            fontWeight: 800, 
+            margin: 0, 
+            color: WHITE,
+            letterSpacing: "0.05em",
+            textTransform: "uppercase"
+          }}>
+            Menuru Notification Center
+          </h2>
+        </div>
+        <button 
+          onClick={handleClose} 
+          onMouseEnter={handleIconEnter} 
+          onMouseLeave={handleIconLeave} 
+          disabled={isClosing} 
+          style={{ 
+            background: WHITE, 
+            border: "none", 
+            color: BLUE, 
+            borderRadius: "50%", 
+            width: "40px", 
+            height: "40px", 
+            display: "flex", 
+            alignItems: "center", 
+            justifyContent: "center", 
+            cursor: isClosing ? "not-allowed" : "pointer" 
+          }}
+        >
+          <div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <PlusIcon size={24} color={BLUE} />
+          </div>
+        </button>
+      </div>
+      
+      {/* CONTENT */}
+      <div style={{ 
+        padding: "24px", 
+        flex: 1, 
+        overflowY: "auto", 
+        display: "flex", 
+        flexDirection: "column",
+        gap: "16px"
+      }}>
+        {!selectedNotif ? (
+          // LIST JUDUL PESAN - BG BIRU, TEKS PUTIH
+          <>
+            {notifications.map((notif) => {
+              const isRead = readStatus[notif.id];
+              return (
+                <div 
+                  key={notif.id}
+                  onClick={() => handleNotifClick(notif)}
+                  style={{ 
+                    backgroundColor: BLUE,
+                    borderRadius: "12px",
+                    padding: "18px 20px",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "16px",
+                    position: "relative",
+                  }}
+                >
+                  {/* NOMOR URUT */}
+                  <div style={{
+                    fontSize: "28px",
+                    fontWeight: 800,
+                    color: WHITE,
+                    fontFamily: FONT_FAMILY,
+                    letterSpacing: "-0.02em",
+                    lineHeight: 1,
+                    flexShrink: 0,
+                    minWidth: "40px",
+                  }}>
+                    {notif.number}
+                  </div>
+                  
+                  {/* TITLE & TIME */}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{
+                      fontSize: "16px",
+                      fontWeight: 700,
+                      color: WHITE,
+                      fontFamily: FONT_FAMILY,
+                      marginBottom: "4px",
+                      letterSpacing: "-0.01em",
+                    }}>
+                      {notif.title}
+                    </div>
+                    <div style={{
+                      fontSize: "12px",
+                      fontWeight: 500,
+                      color: WHITE,
+                      opacity: 0.85,
+                      fontFamily: FONT_FAMILY,
+                    }}>
+                      {timeAgoMap[notif.id] || "Just now"}
+                    </div>
+                  </div>
+                  
+                  {/* BADGE ANGKA NOTIFIKASI (jika belum dibaca) */}
+                  {!isRead && (
+                    <div style={{
+                      backgroundColor: RED,
+                      color: WHITE,
+                      borderRadius: "50%",
+                      width: "24px",
+                      height: "24px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "11px",
+                      fontWeight: 800,
+                      fontFamily: FONT_FAMILY,
+                      flexShrink: 0,
+                    }}>
+                      1
+                    </div>
+                  )}
+                  
+                  {/* ARROW */}
+                  <div style={{ 
+                    color: WHITE, 
+                    flexShrink: 0,
+                    opacity: 0.7,
+                  }}>
+                    <ArrowRightIcon size={18} color={WHITE} />
+                  </div>
+                </div>
+              );
+            })}
+          </>
+        ) : (
+          // DETAIL PESAN
+          <>
+            {/* HEADER DETAIL - BG BIRU */}
+            <div style={{
+              backgroundColor: BLUE,
+              borderRadius: "12px",
+              padding: "20px 24px",
+            }}>
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                marginBottom: "8px",
+              }}>
+                <span style={{
+                  fontSize: "14px",
+                  fontWeight: 800,
+                  color: WHITE,
+                  fontFamily: FONT_FAMILY,
+                  letterSpacing: "0.1em",
+                  opacity: 0.7,
+                }}>
+                  MESSAGE {selectedNotif.number}
+                </span>
+              </div>
+              <h3 style={{
+                fontSize: "24px",
+                fontWeight: 800,
+                color: WHITE,
+                fontFamily: FONT_FAMILY,
+                margin: 0,
+                letterSpacing: "-0.02em",
+                lineHeight: 1.2,
+              }}>
+                {selectedNotif.title}
+              </h3>
+              <div style={{
+                fontSize: "12px",
+                fontWeight: 600,
+                color: WHITE,
+                opacity: 0.85,
+                fontFamily: FONT_FAMILY,
+                marginTop: "8px",
+              }}>
+                {timeAgoMap[selectedNotif.id] || "Just now"}
+              </div>
+            </div>
+            
+            {/* DESKRIPSI - BG BIRU, TEKS PUTIH */}
+            <div style={{
+              backgroundColor: BLUE,
+              borderRadius: "12px",
+              padding: "24px",
+            }}>
+              <p style={{
+                fontSize: "15px",
+                fontWeight: 500,
+                color: WHITE,
+                fontFamily: FONT_FAMILY,
+                lineHeight: 1.7,
+                margin: 0,
+                letterSpacing: "-0.01em",
+              }}>
+                {selectedNotif.description}
+              </p>
+            </div>
+            
+            {/* FOUNDER INFO - BG BIRU */}
+            <div style={{
+              backgroundColor: BLUE,
+              borderRadius: "12px",
+              padding: "20px 24px",
+              display: "flex",
+              alignItems: "center",
+              gap: "16px",
+            }}>
+              <div style={{
+                width: "56px",
+                height: "56px",
+                borderRadius: "50%",
+                backgroundColor: WHITE,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+                color: BLUE,
+                fontSize: "24px",
+                fontWeight: 800,
+                fontFamily: FONT_FAMILY,
+              }}>
+                {selectedNotif.founderName.charAt(0)}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{
+                  fontSize: "16px",
+                  fontWeight: 800,
+                  color: WHITE,
+                  fontFamily: FONT_FAMILY,
+                  marginBottom: "2px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}>
+                  {selectedNotif.founderName}
+                  <VerifiedSeal size={14} variant="white-on-blue" />
+                </div>
+                <div style={{
+                  fontSize: "13px",
+                  fontWeight: 500,
+                  color: WHITE,
+                  opacity: 0.85,
+                  fontFamily: FONT_FAMILY,
+                }}>
+                  {selectedNotif.founderRole}
+                </div>
+              </div>
+            </div>
+            
+            {/* STATUS DIBACA - BG BIRU, TEKS PUTIH */}
+            <div style={{
+              backgroundColor: BLUE,
+              borderRadius: "12px",
+              padding: "14px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}>
+              <CheckCircleIcon size={18} color={WHITE} />
+              <span style={{
+                fontSize: "13px",
+                fontWeight: 700,
+                color: WHITE,
+                fontFamily: FONT_FAMILY,
+                letterSpacing: "0.02em",
+              }}>
+                Pesan ini telah ditandai sebagai dibaca
+              </span>
+            </div>
+          </>
+        )}
+      </div>
+      
+      {/* FOOTER */}
+      <div style={{
+        padding: "16px 24px",
+        borderTop: `1px solid ${BLUE}20`,
+        backgroundColor: WHITE,
+        flexShrink: 0,
+        textAlign: "center",
+      }}>
+        <span style={{
+          fontSize: "11px",
+          fontWeight: 600,
+          color: BLUE,
+          opacity: 0.6,
+          fontFamily: FONT_FAMILY,
+          letterSpacing: "0.05em",
+          textTransform: "uppercase",
+        }}>
+          Menuru Notification Center • 2026
+        </span>
+      </div>
+    </div>
+  );
 };
 
 const generateRandomTicketId = (createdAt: any): string => {
@@ -1150,7 +1132,7 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SPACEBAR KANAN & ANIMASI CLOSE DARI BAWAH KE ATAS =====
+// ===== FARID VERIFIED PANEL =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
 const panelRef = useRef<HTMLDivElement>(null);
@@ -1641,76 +1623,8 @@ isResources={true}
 );
 };
 
-// ===== RIGHT NAVBAR - DENGAN ROTATING SIGN UP + NOTIFICATION BUTTON =====
-const RotatingSignUpButton = () => {
-const [textIndex, setTextIndex] = useState(0);
-const textRef = useRef<HTMLSpanElement>(null);
-const texts = ["Sign up", "for free"];
-  
-useEffect(() => {
-const interval = setInterval(() => {
-if (textRef.current) {
-gsap.to(textRef.current, {
-y: -30,
-opacity: 0,
-duration: 0.3,
-ease: "power2.in",
-onComplete: () => {
-setTextIndex((prev) => (prev + 1) % texts.length);
-if (textRef.current) {
-gsap.fromTo(textRef.current, 
-{ y: 30, opacity: 0 },
-{ y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }
-);
-}
-}
-});
-}
-}, 2500);
-return () => clearInterval(interval);
-}, []);
-
-return (
-<Link href="/signup" style={{ textDecoration: "none" }}>
-<button 
-style={{ 
-display: "inline-flex", 
-alignItems: "center", 
-gap: "12px", 
-padding: "16px 32px", 
-backgroundColor: BLUE, 
-color: WHITE, 
-borderRadius: "14px", 
-border: `2px solid ${BLUE}`,
-fontFamily: FONT_FAMILY, 
-cursor: "pointer",
-overflow: "hidden",
-position: "relative",
-height: "100px",
-}}
->
-<span 
-ref={textRef}
-style={{ 
-fontSize: "70px",
-fontWeight: 800,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-display: "inline-block",
-whiteSpace: "nowrap",
-}}
->
-{texts[textIndex]}
-</span>
-<NorthEastArrow size={30} color={WHITE} />
-</button>
-</Link>
-);
-};
-
-const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenNotification }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenNotification: () => void; }) => {
+// ===== RIGHT NAVBAR - DENGAN TOMBOL NOTIFIKASI =====
+const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenNotifications, unreadNotifCount }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenNotifications: () => void; unreadNotifCount: number; }) => {
 const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
 const photoURL = user?.photoURL || "";
 const userIsAdmin = user?.email === ADMIN_EMAIL;
@@ -1729,8 +1643,66 @@ if (!user) {
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-<NotificationButton user={null} onOpen={onOpenNotification} />
-<RotatingSignUpButton />
+{/* TOMBOL NOTIFIKASI */}
+<button 
+onClick={onOpenNotifications}
+style={{ 
+display: "inline-flex", 
+alignItems: "center", 
+justifyContent: "center",
+gap: "8px", 
+padding: "10px 16px", 
+backgroundColor: BLUE, 
+color: WHITE, 
+borderRadius: "10px", 
+border: `1px solid ${BLUE}`,
+cursor: "pointer",
+position: "relative",
+}}
+>
+<NotificationIcon size={20} color={WHITE} />
+{unreadNotifCount > 0 && (
+<span style={{
+position: "absolute",
+top: "-6px",
+right: "-6px",
+backgroundColor: RED,
+color: WHITE,
+borderRadius: "50%",
+minWidth: "20px",
+height: "20px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+fontSize: "11px",
+fontWeight: 800,
+fontFamily: FONT_FAMILY,
+padding: "0 5px",
+}}>
+{unreadNotifCount}
+</span>
+)}
+</button>
+<Link href="/signup" style={{ textDecoration: "none" }}>
+<button 
+style={{ 
+padding: "10px 24px", 
+backgroundColor: BLUE, 
+color: WHITE, 
+border: "none", 
+borderRadius: "10px", 
+fontSize: "14px", 
+fontWeight: 700, 
+cursor: "pointer", 
+fontFamily: FONT_FAMILY,
+display: "inline-flex",
+alignItems: "center",
+gap: "8px",
+}}>
+Sign Up
+<NorthEastArrow size={16} color={WHITE} />
+</button>
+</Link>
 </div>
 </div>
 );
@@ -1738,7 +1710,46 @@ return (
 return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-<NotificationButton user={user} onOpen={onOpenNotification} />
+{/* TOMBOL NOTIFIKASI */}
+<button 
+onClick={onOpenNotifications}
+style={{ 
+display: "inline-flex", 
+alignItems: "center", 
+justifyContent: "center",
+gap: "8px", 
+padding: "10px 16px", 
+backgroundColor: BLUE, 
+color: WHITE, 
+borderRadius: "10px", 
+border: `1px solid ${BLUE}`,
+cursor: "pointer",
+position: "relative",
+}}
+>
+<NotificationIcon size={20} color={WHITE} />
+{unreadNotifCount > 0 && (
+<span style={{
+position: "absolute",
+top: "-6px",
+right: "-6px",
+backgroundColor: RED,
+color: WHITE,
+borderRadius: "50%",
+minWidth: "20px",
+height: "20px",
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+fontSize: "11px",
+fontWeight: 800,
+fontFamily: FONT_FAMILY,
+padding: "0 5px",
+}}>
+{unreadNotifCount}
+</span>
+)}
+</button>
 <div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}` }}>
 <div style={{ width: "36px", height: "36px", borderRadius: "8px", overflow: "hidden", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
 {photoURL && !isAnonymous ? <img src={photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} referrerPolicy="no-referrer" /> : <span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>{displayNameAnon.charAt(0).toUpperCase()}</span>}
@@ -2465,7 +2476,7 @@ Ticket chat ini telah {status === "resolved" ? "DITERIMA & SELESAI" : "DITOLAK"}
 );
 };
 
-// ===== APPEAL TICKET HISTORY =====
+// ===== RIWAYAT PESAN BANDING =====
 const AppealTicketHistory = ({ user, db }: { user: any; db: any }) => {
 const [tickets, setTickets] = useState<AppealTicket[]>([]);
 const [openId, setOpenId] = useState<string | null>(null);
@@ -3135,7 +3146,7 @@ Passkey: {passkeyCount} terdaftar
 );
 };
 
-// ===== APPEAL CHAT ROOM (BODY UTAMA) =====
+// ===== APPEAL CHAT ROOM =====
 const AppealChatRoom = ({ user, isAdmin, db, appealTicket, onClose }: any) => {
 const [messages, setMessages] = useState<AppealMessage[]>([]);
 const [messageText, setMessageText] = useState("");
@@ -3476,9 +3487,20 @@ setSelectedTicket(act); hasAuto.current = true;
 
 const formatTime = useCallback((t: any) => { if (!t) return ""; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); }, []);
 const getTyping = (t: Ticket | null) => t?.typing ? `${t.typingUserName || "Someone"} is typing...` : null;
+const generateRandomTicketIdLocal = (createdAt: any): string => {
+if (!createdAt) return "#TICKET-000000-0000";
+const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
+const yy = String(d.getFullYear()).slice(-2);
+const mm = String(d.getMonth() + 1).padStart(2, "0");
+const dd = String(d.getDate()).padStart(2, "0");
+const hh = String(d.getHours()).padStart(2, "0");
+const min = String(d.getMinutes()).padStart(2, "0");
+const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
+};
 const filter = useCallback((list: Ticket[]) => {
 const q = searchQuery.trim().toLowerCase(); if (!q) return list;
-return list.filter((t) => t.userName?.toLowerCase().includes(q) || t.userEmail?.toLowerCase().includes(q) || t.topic?.toLowerCase().includes(q) || generateRandomTicketId(t.createdAt).toLowerCase().includes(q) || (ticketPreviews[t.id] || []).some((p) => p.text?.toLowerCase().includes(q)));
+return list.filter((t) => t.userName?.toLowerCase().includes(q) || t.userEmail?.toLowerCase().includes(q) || t.topic?.toLowerCase().includes(q) || generateRandomTicketIdLocal(t.createdAt).toLowerCase().includes(q) || (ticketPreviews[t.id] || []).some((p) => p.text?.toLowerCase().includes(q)));
 }, [searchQuery, ticketPreviews]);
 
 const handleTyping = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -3766,7 +3788,7 @@ return (
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px", flexWrap: "wrap" }}>
 <StabiloBadge label={t.topic} bg={WHITE} text={BLUE} border={BLUE} size="sm" />
-<span style={{ fontSize: "9px", color: "rgba(0,0,0,0.5)", fontWeight: 700 }}>{generateRandomTicketId(t.createdAt)}</span>
+<span style={{ fontSize: "9px", color: "rgba(0,0,0,0.5)", fontWeight: 700 }}>{generateRandomTicketIdLocal(t.createdAt)}</span>
 </div>
 {renderTicketPreview(t.id)}
 </div>
@@ -3784,7 +3806,7 @@ return (
 <div style={{ fontWeight: 700, fontSize: "13px", color: BLUE, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>{t.topic}</div>
 <StabiloBadge label={ss.label} bg={ss.bg} text={ss.text} border={ss.border} size="sm" />
 </div>
-<div style={{ fontSize: "10px", color: "rgba(0,0,0,0.5)", fontWeight: 700, marginBottom: "4px" }}>{generateRandomTicketId(t.createdAt)}</div>
+<div style={{ fontSize: "10px", color: "rgba(0,0,0,0.5)", fontWeight: 700, marginBottom: "4px" }}>{generateRandomTicketIdLocal(t.createdAt)}</div>
 {renderTicketPreview(t.id)}
 </div>
 );
@@ -3937,7 +3959,7 @@ return (
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}><StabiloBadge label={ticket.topic} bg={ts.bg} text={ts.text} border={ts.border} size="sm" /><span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{ticketMsgCounts[ticket.id] || 0} msgs</span></div>
 {renderTicketPreview(ticket.id)}
-<div style={{ marginTop: "6px" }}><span style={{ fontSize: "9px", color: "rgba(255,255,255,0.65)", fontWeight: 700 }}>{generateRandomTicketId(ticket.createdAt)}</span></div>
+<div style={{ marginTop: "6px" }}><span style={{ fontSize: "9px", color: "rgba(255,255,255,0.65)", fontWeight: 700 }}>{generateRandomTicketIdLocal(ticket.createdAt)}</span></div>
 </div>
 );
 };
@@ -3995,7 +4017,7 @@ Chatbot Mode
 <StabiloBadge label={selectedTicket.topic} bg={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).bg} text={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).text} border={(TOPIC_STYLES[selectedTicket.topic] || TOPIC_STYLES["Other"]).border} size="sm" />
 <UserPresenceStatus userId={selectedTicket.userId} />
 {livechatTypingName && <span style={{ fontSize: "11px", color: WHITE, fontStyle: "italic", fontWeight: 700 }}>{livechatTypingName} sedang mengetik...</span>}
-<span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{generateRandomTicketId(selectedTicket.createdAt)}</span>
+<span style={{ fontSize: "10px", color: "rgba(255,255,255,0.75)", fontWeight: 700 }}>{generateRandomTicketIdLocal(selectedTicket.createdAt)}</span>
 </div>
 </div>
 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 }}>
@@ -4055,12 +4077,50 @@ const [showAdminAppealSection, setShowAdminAppealSection] = useState(false);
 const [bannedAppealTicket, setBannedAppealTicket] = useState<AppealTicket | null>(null);
 const [showBannedAppealSection, setShowBannedAppealSection] = useState(false);
 const [showDashboard, setShowDashboard] = useState(false);
-const [showNotificationCenter, setShowNotificationCenter] = useState(false);
+const [showNotifications, setShowNotifications] = useState(false);
+const [unreadNotifCount, setUnreadNotifCount] = useState(0);
+const [notifReadStatus, setNotifReadStatus] = useState<{ [key: string]: boolean }>({});
 const preloaderRef = useRef<HTMLDivElement>(null);
 const textRef = useRef<HTMLSpanElement>(null);
 const counterRef = useRef<HTMLSpanElement>(null);
 const mainPageRef = useRef<HTMLDivElement>(null);
 const wrapperRef = useRef<HTMLDivElement>(null);
+
+// Load notification read status
+useEffect(() => {
+const loadNotifStatus = async () => {
+if (user && db) {
+try {
+const snap = await getDoc(doc(db, "users", user.uid));
+if (snap.exists()) {
+const data = snap.data();
+if (data.notificationReads) {
+setNotifReadStatus(data.notificationReads);
+}
+}
+} catch (e) {
+console.error("Error loading notification reads:", e);
+}
+} else {
+try {
+const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
+if (stored) {
+setNotifReadStatus(JSON.parse(stored));
+}
+} catch (e) {
+console.error("Error loading from localStorage:", e);
+}
+}
+};
+loadNotifStatus();
+}, [user, db]);
+
+// Calculate unread count
+useEffect(() => {
+const unread = DEFAULT_NOTIFICATIONS.filter(n => !notifReadStatus[n.id]).length;
+setUnreadNotifCount(unread);
+}, [notifReadStatus]);
+
 useEffect(() => setIsMounted(true), []);
 useEffect(() => {
 if (!auth || !isMounted) return;
@@ -4087,38 +4147,6 @@ tl.to(co, { value: 100, duration: 6.5, ease: "power2.inOut", onUpdate: () => { i
 tl.to(tx, { scale: 0.3, opacity: 0, duration: 0.8, ease: "power2.in" }).to(ct, { scale: 0.6, opacity: 0, duration: 0.8, ease: "power2.in" }, "-=0.8").to(pre, { xPercent: -100, duration: 1.2, ease: "power3.inOut", onComplete: () => { if (pre) pre.style.display = "none"; } }, "-=0.2").to(mn, { xPercent: 0, duration: 1.2, ease: "power3.inOut", onComplete: () => { if (killed) return; gsap.set(mn, { clearProps: "transform,willChange" }); setTimeout(() => ScrollTrigger.refresh(), 300); } }, "<");
 return () => { killed = true; tl.kill(); };
 }, [isMounted, loading]);
-
-// ===== INISIALISASI NOTIFIKASI DEFAULT (NATAL & TAHUN BARU 2027) =====
-useEffect(() => {
-if (!db) return;
-(async () => {
-try {
-const snap = await getDoc(doc(db, "notifications", "notif_christmas_2026"));
-if (!snap.exists()) {
-// Buat 2 notifikasi default tentang Natal & Tahun Baru 2027
-await setDoc(doc(db, "notifications", "notif_christmas_2026"), {
-title: "Selamat Hari Natal 2026",
-content: "Kami dari tim Menuru mengucapkan Selamat Hari Natal 2026 untuk Anda dan keluarga. Semoga damai, kebahagiaan, dan kehangatan menyertai setiap langkah Anda di hari yang penuh berkah ini. Terima kasih telah menjadi bagian dari perjalanan Menuru. Mari rayakan momen istimewa ini dengan penuh syukur dan cinta kasih.",
-founderName: "Farid Ardiansyah",
-founderDescription: "Founder & Developer Menuru",
-createdAt: serverTimestamp(),
-readBy: {},
-});
-await setDoc(doc(db, "notifications", "notif_newyear_2027"), {
-title: "Menyambut Tahun Baru 2027",
-content: "Tahun baru adalah lembaran baru yang penuh harapan. Kami mengucapkan Selamat Tahun Baru 2027, semoga tahun ini membawa kesuksesan, kesehatan, dan pencapaian luar biasa bagi Anda. Menuru akan terus berinovasi dan hadir dengan fitur-fitur baru yang lebih baik untuk mendukung aktivitas Anda sepanjang tahun 2027. Mari kita mulai tahun ini dengan semangat baru!",
-founderName: "Farid Ardiansyah",
-founderDescription: "Founder & Developer Menuru",
-createdAt: serverTimestamp(),
-readBy: {},
-});
-}
-} catch (e) {
-console.error("Error initializing notifications:", e);
-}
-})();
-}, []);
-
 if (!isMounted || loading) {
 return (
 <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999, fontFamily: FONT_FAMILY }}>
@@ -4182,18 +4210,46 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 }}
 />
 )}
-{showNotificationCenter && (
-<NotificationCenterPanel
-user={user}
-onClose={() => setShowNotificationCenter(false)}
+{/* NOTIFICATION CENTER */}
+<NotificationCenter 
+user={user} 
+db={db} 
+isOpen={showNotifications} 
+onClose={() => {
+setShowNotifications(false);
+// Reload read status after close
+if (user && db) {
+getDoc(doc(db, "users", user.uid)).then((snap) => {
+if (snap.exists()) {
+const data = snap.data();
+if (data.notificationReads) {
+setNotifReadStatus(data.notificationReads);
+}
+}
+}).catch(() => {});
+} else {
+try {
+const stored = localStorage.getItem(NOTIFICATION_READ_STORAGE_KEY);
+if (stored) {
+setNotifReadStatus(JSON.parse(stored));
+}
+} catch (e) {}
+}
+}} 
 />
-)}
 <div ref={mainPageRef} style={{ position: "relative", width: "100%", minHeight: "100vh", backgroundColor: WHITE, margin: 0, padding: 0, fontFamily: FONT_FAMILY, overflow: "visible", display: "flex", flexDirection: "column", willChange: "transform" }}>
 <TopBanner />
 <div style={{ position: "fixed", top: "44px", left: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <div style={{ position: "fixed", top: "44px", right: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <LeftNavbar shifted={navbarShifted} />
-<RightNavbar user={user} auth={auth} db={db} onOpenDashboard={() => setShowDashboard(true)} onOpenNotification={() => setShowNotificationCenter(true)} />
+<RightNavbar 
+user={user} 
+auth={auth} 
+db={db} 
+onOpenDashboard={() => setShowDashboard(true)} 
+onOpenNotifications={() => setShowNotifications(true)}
+unreadNotifCount={unreadNotifCount}
+/>
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
