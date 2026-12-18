@@ -405,14 +405,14 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
-// ===== ICON PESAN SVG BARU =====
-const MessageIcon = ({ size = 20, color = "#ffffff" }: { size?: number; color?: string }) => (
+// ===== ICON PESAN SVG (BARU) =====
+const MessageIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
 <path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 </svg>
 );
 
-// ===== VERIFIED SEAL - TANPA RING BULAT PUTIH & SHADOW =====
+// ===== VERIFIED SEAL =====
 const VERIFIED_SEAL_PATH = "M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Z";
 const VERIFIED_CHECK_PATH = "M13.6 20.4L17.9 24.7L26.4 15.9";
 
@@ -420,6 +420,7 @@ const VerifiedSeal = ({ size = 16, variant = "white-on-blue", animated = false, 
 const wrapRef = useRef<HTMLSpanElement>(null);
 const sealRef = useRef<SVGPathElement>(null);
 const checkRef = useRef<SVGPathElement>(null);
+const ringRef = useRef<SVGCircleElement>(null);
 const sealFill = variant === "white-on-blue" ? WHITE : BLUE;
 const checkColor = variant === "white-on-blue" ? BLUE : WHITE;
 useEffect(() => {
@@ -427,8 +428,10 @@ if (!animated || !wrapRef.current) return;
 const ctx = gsap.context(() => {
 gsap.set(wrapRef.current, { scale: 0, opacity: 0, rotate: -40 });
 gsap.set(checkRef.current, { strokeDasharray: 40, strokeDashoffset: 40, opacity: 0 });
+gsap.set(ringRef.current, { scale: 0.4, opacity: 0.55, transformOrigin: "50% 50%" });
 const tl = gsap.timeline();
-tl.to(wrapRef.current, { scale: 1, opacity: 1, rotate: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.05)
+tl.to(ringRef.current, { scale: 2, opacity: 0, duration: 0.9, ease: "power2.out" }, 0)
+.to(wrapRef.current, { scale: 1, opacity: 1, rotate: 0, duration: 0.55, ease: "back.out(2.2)" }, 0.05)
 .to(sealRef.current, { rotate: 8, duration: 0.18, yoyo: true, repeat: 1, transformOrigin: "50% 50%", ease: "sine.inOut" }, 0.35)
 .to(checkRef.current, { opacity: 1, duration: 0.05 }, 0.4)
 .to(checkRef.current, { strokeDashoffset: 0, duration: 0.45, ease: "power3.out" }, 0.42);
@@ -438,6 +441,7 @@ return () => ctx.revert();
 return (
 <span ref={wrapRef} style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginLeft: 4, verticalAlign: "middle", lineHeight: 0 }}>
 <svg width={size} height={size} viewBox="0 0 40 40" style={{ display: "block", overflow: "visible" }}>
+<circle ref={ringRef} cx="20" cy="20" r="18" fill="none" stroke={sealFill} strokeWidth="2" opacity={animated ? 0.5 : 0} />
 <path ref={sealRef} fill={sealFill} d={VERIFIED_SEAL_PATH} />
 <path ref={checkRef} d={VERIFIED_CHECK_PATH} fill="none" stroke={checkColor} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
 </svg>
@@ -586,42 +590,6 @@ interface AppealTicket { id: string; userId: string; userName: string; userEmail
 interface PasskeyRecord { id: string; credentialId: string; name: string; createdAt: number; transports?: string[]; }
 interface AccountStatusInfo { isBanned: boolean; reason: string; message: string; canCreateTicket: boolean; canSendMessage: boolean; }
 
-// ===== SYSTEM MESSAGE INTERFACE =====
-interface SystemMessage {
-id: string;
-title: string;
-description: string;
-author: string;
-team: string;
-note: string;
-date: string;
-read: boolean;
-}
-
-// ===== DATA PESAN SISTEM (NATAL 2026 & TAHUN BARU 2027) =====
-const SYSTEM_MESSAGES_DATA: SystemMessage[] = [
-{
-id: "msg-001",
-title: "Christmas 2026",
-description: "Merry Christmas! May the warmth of the season fill your home with joy and your heart with love. Celebrate this magical time with family, friends, and cherished moments that create memories to last a lifetime.",
-author: "Farid Ardiansyah",
-team: "Menuru Creative Team",
-note: "A message of love, gratitude, and celebration",
-date: "December 14, 2026",
-read: false,
-},
-{
-id: "msg-002",
-title: "New Year 2027",
-description: "Happy New Year 2027! As we welcome a brand new chapter, may this year bring you endless possibilities, success in every endeavor, and happiness that grows with each passing day. Here's to new beginnings!",
-author: "Farid Ardiansyah",
-team: "Menuru Creative Team",
-note: "A fresh start for new adventures and achievements",
-date: "December 14, 2026",
-read: false,
-},
-];
-
 const generateRandomTicketId = (createdAt: any): string => {
 if (!createdAt) return "#TICKET-000000-0000";
 const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
@@ -634,549 +602,461 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== MESSAGE SYSTEM DASHBOARD =====
-const MessageSystemDashboard = ({ open, onClose }: { open: boolean; onClose: () => void; }) => {
+// ===== SYSTEM MESSAGES MODAL (BARU - HALAMAN PESAN SISTEM) =====
+const SystemMessagesModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
 const [currentPage, setCurrentPage] = useState<1 | 2>(1);
-const [selectedMessage, setSelectedMessage] = useState<SystemMessage | null>(null);
-const [messages, setMessages] = useState<SystemMessage[]>(SYSTEM_MESSAGES_DATA);
-const [counter, setCounter] = useState(2);
-const overlayRef = useRef<HTMLDivElement>(null);
-const closeIconRef = useRef<HTMLDivElement>(null);
-const [isClosing, setIsClosing] = useState(false);
-const [newMessageFlash, setNewMessageFlash] = useState<string | null>(null);
+const modalRef = useRef<HTMLDivElement>(null);
+const contentRef = useRef<HTMLDivElement>(null);
+
+// Tgl sekarang
+const today = new Date();
+const dateStr = today.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
 
 useEffect(() => {
-if (!open) return;
-const unsub = onSnapshot(query(collection(db, "system_messages"), orderBy("createdAt", "desc")), (snap: any) => {
-const list: SystemMessage[] = [];
-snap.forEach((d: any) => {
-const data = d.data();
-list.push({
-id: d.id,
-title: data.title || "",
-description: data.description || "",
-author: data.author || "System",
-team: data.team || "Menuru Team",
-note: data.note || "",
-date: data.date || new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-read: data.read || false,
-});
-});
-if (list.length > 0) {
-setMessages(list);
-const unreadCount = list.filter((m) => !m.read).length;
-setCounter(unreadCount);
+if (open && modalRef.current) {
+gsap.fromTo(modalRef.current, { opacity: 0, scale: 0.9, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "back.out(1.4)" });
 }
-});
-return () => unsub();
-}, [open]);
-
-// Simulasi pesan masuk otomatis setiap 15 detik
-useEffect(() => {
-if (!open) return;
-const interval = setInterval(async () => {
-const randomMsg = {
-title: "System Update",
-description: "New features and improvements have been deployed to enhance your experience.",
-author: "System Admin",
-team: "Menuru Tech Team",
-note: "Automated system notification",
-date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-read: false,
-createdAt: serverTimestamp(),
-};
-try {
-await addDoc(collection(db, "system_messages"), randomMsg);
-setNewMessageFlash("New message received!");
-setTimeout(() => setNewMessageFlash(null), 2500);
-} catch (e) {
-console.error("Error adding system message:", e);
-}
-}, 15000);
-return () => clearInterval(interval);
 }, [open]);
 
 useEffect(() => {
-if (open && overlayRef.current) {
-gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
+if (contentRef.current) {
+gsap.fromTo(contentRef.current, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" });
 }
-}, [open]);
-
-const handleIconEnter = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 45, scale: 1.2, duration: 0.3, ease: "power2.out" }); };
-const handleIconLeave = () => { if (closeIconRef.current && !isClosing) gsap.to(closeIconRef.current, { rotation: 0, scale: 1, duration: 0.3, ease: "power2.out" }); };
-
-const handleClose = () => {
-if (isClosing || !overlayRef.current) return;
-setIsClosing(true);
-if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-gsap.to(overlayRef.current, { x: "100%", duration: 0.5, ease: "power3.in", delay: 0.2, onComplete: () => { setIsClosing(false); onClose(); setCurrentPage(1); setSelectedMessage(null); } });
-};
-
-const handleOpenMessage = async (msg: SystemMessage) => {
-setSelectedMessage(msg);
-setCurrentPage(2);
-if (!msg.read) {
-try {
-await updateDoc(doc(db, "system_messages", msg.id), { read: true });
-setMessages((prev) => prev.map((m) => m.id === msg.id ? { ...m, read: true } : m));
-setCounter((prev) => Math.max(0, prev - 1));
-} catch (e) {
-console.error(e);
-}
-}
-};
+}, [currentPage]);
 
 if (!open) return null;
 
+// Data 2 judul
+const articles = [
+{
+id: 1,
+title: "Hari Natal 2026",
+subtitle: "Merayakan Kebersamaan di Akhir Tahun",
+description: "Natal 2026 menjadi momen spesial bagi seluruh tim Menuru. Kami merayakan kebersamaan, pencapaian sepanjang tahun, dan menyambut hangatnya suasana liburan bersama keluarga besar Menuru. Terima kasih atas dedikasi dan kerja keras setiap anggota tim yang telah menjadikan tahun ini luar biasa.",
+author: "Farid Ardiansyah",
+team: "Menuru Core Team",
+category: "Perayaan & Budaya",
+},
+{
+id: 2,
+title: "Tahun Baru 2027",
+subtitle: "Melangkah ke Era Baru Inovasi",
+description: "Tahun Baru 2027 menjadi awal perjalanan baru bagi Menuru. Kami membawa semangat pembaruan, visi yang lebih besar, dan komitmen untuk terus berinovasi. Mari bersama-sama menyambut tahun yang penuh peluang dan tantangan baru dengan energi positif.",
+author: "Farid Ardiansyah",
+team: "Menuru Core Team",
+category: "Pengumuman Resmi",
+},
+];
+
 return (
-<div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "900px", backgroundColor: WHITE, zIndex: 9997, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", overflow: "hidden" }}>
-{/* HEADER */}
-<div style={{ padding: "24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, borderBottom: "1px solid rgba(13,60,252,0.1)" }}>
-<div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-{currentPage === 2 && (
-<button onClick={() => { setCurrentPage(1); setSelectedMessage(null); }} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}>
-<ChevronLeftIcon size={24} color={BLUE} />
-</button>
-)}
-<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-<div style={{ width: "40px", height: "40px", borderRadius: "10px", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "center" }}>
-<MessageIcon size={22} color={WHITE} />
+<div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(8px)" }} onClick={onClose}>
+<div 
+ref={modalRef}
+onClick={(e) => e.stopPropagation()}
+style={{ 
+width: "90%", 
+maxWidth: "1100px", 
+maxHeight: "90vh", 
+backgroundColor: WHITE, 
+borderRadius: "24px", 
+overflow: "hidden", 
+display: "flex", 
+flexDirection: "column",
+boxShadow: "0 30px 80px rgba(13,60,252,0.4)"
+}}>
+{/* HEADER MODAL */}
+<div style={{ 
+padding: "20px 28px", 
+backgroundColor: BLUE, 
+display: "flex", 
+justifyContent: "space-between", 
+alignItems: "center",
+flexShrink: 0
+}}>
+<div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+<div style={{ 
+width: 44, height: 44, borderRadius: "12px", backgroundColor: WHITE, 
+display: "flex", alignItems: "center", justifyContent: "center" 
+}}>
+<MessageIcon size={24} color={BLUE} />
 </div>
 <div>
-<h2 style={{ fontSize: "22px", fontWeight: 800, margin: 0, color: BLUE }}>System Messages</h2>
-<div style={{ fontSize: "11px", color: BLUE, opacity: 0.7, fontWeight: 600 }}>{counter} unread message{counter !== 1 ? "s" : ""}</div>
+<div style={{ fontSize: 20, fontWeight: 800, color: WHITE, fontFamily: FONT_FAMILY }}>Pesan Sistem</div>
+<div style={{ fontSize: 12, color: "rgba(255,255,255,0.85)", fontFamily: FONT_FAMILY, fontWeight: 600 }}>Pengumuman & Informasi Resmi Menuru</div>
 </div>
 </div>
-</div>
-<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: BLUE, border: "none", color: WHITE, borderRadius: "50%", width: "40px", height: "40px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer" }}>
-<div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={24} color={WHITE} /></div>
+<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+{/* NAVIGASI HALAMAN */}
+<div style={{ display: "flex", gap: 6, backgroundColor: "rgba(255,255,255,0.15)", padding: "4px", borderRadius: "10px" }}>
+<button 
+onClick={() => setCurrentPage(1)}
+style={{ 
+padding: "6px 14px", 
+backgroundColor: currentPage === 1 ? WHITE : "transparent",
+color: currentPage === 1 ? BLUE : WHITE,
+border: "none", 
+borderRadius: "8px", 
+fontSize: 12, 
+fontWeight: 800, 
+cursor: "pointer", 
+fontFamily: FONT_FAMILY,
+transition: "all 0.2s"
+}}
+>
+Halaman 1
+</button>
+<button 
+onClick={() => setCurrentPage(2)}
+style={{ 
+padding: "6px 14px", 
+backgroundColor: currentPage === 2 ? WHITE : "transparent",
+color: currentPage === 2 ? BLUE : WHITE,
+border: "none", 
+borderRadius: "8px", 
+fontSize: 12, 
+fontWeight: 800, 
+cursor: "pointer", 
+fontFamily: FONT_FAMILY,
+transition: "all 0.2s"
+}}
+>
+Halaman 2
 </button>
 </div>
-
-{/* FLASH NOTIFIKASI PESAN BARU */}
-{newMessageFlash && (
-<div style={{
-padding: "10px 24px",
-backgroundColor: LIME,
-color: BLACK,
-fontSize: "13px",
-fontWeight: 700,
-fontFamily: FONT_FAMILY,
-display: "flex",
-alignItems: "center",
-gap: "8px",
-borderBottom: "1px solid rgba(0,0,0,0.05)",
-}}>
-<span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: GREEN, animation: "blinking-dot 1s infinite" }} />
-{newMessageFlash}
-</div>
-)}
-
-{/* CONTENT */}
-<div style={{ padding: "24px", flex: 1, overflowY: "auto" }}>
-{currentPage === 1 ? (
-/* ===== HALAMAN 1: LIST JUDUL ===== */
-<div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-<div style={{ fontSize: "13px", fontWeight: 700, color: BLUE, opacity: 0.6, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "4px" }}>
-Announcements
-</div>
-{messages.map((msg) => (
-<div
-key={msg.id}
-onClick={() => handleOpenMessage(msg)}
-style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "32px",
-cursor: "pointer",
-transition: "all 0.3s ease",
-position: "relative",
-overflow: "hidden",
+<button 
+onClick={onClose}
+style={{ 
+background: WHITE, 
+border: "none", 
+color: BLUE, 
+borderRadius: "50%", 
+width: "36px", height: "36px", 
+display: "flex", alignItems: "center", justifyContent: "center", 
+cursor: "pointer" 
 }}
-onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 20px 40px rgba(13,60,252,0.3)"; }}
-onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
 >
-{!msg.read && (
-<div style={{
-position: "absolute",
-top: "16px",
-right: "16px",
-width: "12px",
-height: "12px",
-borderRadius: "50%",
-backgroundColor: LIME,
-border: "2px solid WHITE",
-animation: "blinking-dot 1.5s infinite",
-}} />
-)}
-<div style={{
+<CloseIcon size={18} color={BLUE} />
+</button>
+</div>
+</div>
+
+{/* KONTEN */}
+<div ref={contentRef} style={{ flex: 1, overflowY: "auto", padding: "32px" }}>
+{currentPage === 1 ? (
+/* ===== HALAMAN 1: 2 JUDUL ===== */
+<div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+<div style={{ fontSize: 14, fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
+Daftar Pengumuman
+</div>
+{articles.map((article) => (
+<div key={article.id} style={{ 
+backgroundColor: BLUE, 
+borderRadius: "20px", 
+padding: "32px",
+boxShadow: "0 12px 32px rgba(13,60,252,0.25)"
+}}>
+{/* DOUBLE BG: bg biru (outer) sudah ada, sekarang bg putih (inner) + teks putih di judul */}
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "14px", 
+padding: "24px",
+marginBottom: "16px"
+}}>
+{/* JUDUL: bg biru, teks putih, font 50px */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "20px 24px",
+marginBottom: "16px"
+}}>
+<div style={{ 
+fontSize: 50, 
+fontWeight: 800, 
+color: WHITE, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1.1,
+letterSpacing: "-0.03em"
+}}>
+{article.title}
+</div>
+<div style={{ 
+fontSize: 16, 
+fontWeight: 600, 
+color: "rgba(255,255,255,0.9)", 
+fontFamily: FONT_FAMILY, 
+marginTop: 8,
+fontStyle: "italic"
+}}>
+{article.subtitle}
+</div>
+</div>
+</div>
+{/* META INFO: double bg juga */}
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "14px", 
+padding: "16px 24px",
 display: "flex",
-alignItems: "flex-start",
-justifyContent: "space-between",
-gap: "20px",
+gap: 24,
+flexWrap: "wrap"
 }}>
-<div style={{ flex: 1 }}>
-<div style={{
-fontSize: "50px",
-fontWeight: 800,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1.05,
-margin: 0,
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "10px", 
+padding: "10px 16px"
 }}>
-{msg.title}
-</div>
-<div style={{
-marginTop: "16px",
-fontSize: "12px",
-fontWeight: 700,
-color: WHITE,
-opacity: 0.7,
-fontFamily: FONT_FAMILY,
-letterSpacing: "0.1em",
-textTransform: "uppercase",
-}}>
-{msg.date}
-</div>
-</div>
-<div style={{
-flexShrink: 0,
-width: "50px",
-height: "50px",
-borderRadius: "50%",
-backgroundColor: WHITE,
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-}}>
-<ArrowRightIcon size={24} color={BLUE} />
+<div style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", fontWeight: 700, fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.08em" }}>Kategori</div>
+<div style={{ fontSize: 50, color: WHITE, fontWeight: 800, fontFamily: FONT_FAMILY, lineHeight: 1 }}>{article.category}</div>
 </div>
 </div>
 </div>
 ))}
-{messages.length === 0 && (
-<div style={{
-padding: "60px 20px",
-textAlign: "center",
-color: BLUE,
-opacity: 0.5,
-fontSize: "15px",
-fontFamily: FONT_FAMILY,
+<div style={{ 
+textAlign: "center", 
+marginTop: 16,
+padding: "16px",
+backgroundColor: "#F0F4FF",
+borderRadius: "12px"
 }}>
-No messages yet
+<div style={{ fontSize: 13, color: BLUE, fontFamily: FONT_FAMILY, fontWeight: 600 }}>
+Klik <strong>Halaman 2</strong> untuk melihat detail lengkap setiap pengumuman
+</div>
+</div>
+</div>
+) : (
+/* ===== HALAMAN 2: ISI LENGKAP 2 JUDUL ===== */
+<div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+<div style={{ fontSize: 14, fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 4 }}>
+Detail Pengumuman
+</div>
+{articles.map((article) => (
+<div key={article.id} style={{ 
+backgroundColor: BLUE, 
+borderRadius: "24px", 
+padding: "36px",
+boxShadow: "0 12px 32px rgba(13,60,252,0.25)"
+}}>
+{/* JUDUL: double bg (bg biru outer, bg putih inner, judul bg biru lagi dengan teks putih) */}
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "16px", 
+padding: "24px",
+marginBottom: "20px"
+}}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "24px 28px",
+marginBottom: "20px"
+}}>
+<div style={{ 
+fontSize: 50, 
+fontWeight: 800, 
+color: WHITE, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1.1,
+letterSpacing: "-0.03em"
+}}>
+{article.title}
+</div>
+</div>
+
+{/* DESKRIPSI: double bg */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "24px 28px",
+marginBottom: "16px"
+}}>
+<div style={{ 
+fontSize: 50, 
+fontWeight: 600, 
+color: WHITE, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1.3,
+letterSpacing: "-0.02em"
+}}>
+{article.description}
+</div>
+</div>
+
+{/* META INFO: tgl, author, team, category - semua double bg */}
+<div style={{ 
+display: "grid", 
+gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", 
+gap: 12 
+}}>
+{/* DATE POSTED */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "16px 20px"
+}}>
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "10px", 
+padding: "12px 16px"
+}}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "8px", 
+padding: "10px 14px",
+marginBottom: "8px"
+}}>
+<div style={{ fontSize: 11, color: WHITE, fontWeight: 800, fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.1em" }}>Date Posted</div>
+</div>
+<div style={{ 
+fontSize: 50, 
+color: WHITE, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1,
+letterSpacing: "-0.02em"
+}}>
+{dateStr}
+</div>
+</div>
+</div>
+
+{/* AUTHOR */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "16px 20px"
+}}>
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "10px", 
+padding: "12px 16px"
+}}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "8px", 
+padding: "10px 14px",
+marginBottom: "8px"
+}}>
+<div style={{ fontSize: 11, color: WHITE, fontWeight: 800, fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.1em" }}>Author</div>
+</div>
+<div style={{ 
+fontSize: 50, 
+color: WHITE, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1,
+letterSpacing: "-0.02em"
+}}>
+{article.author}
+</div>
+</div>
+</div>
+
+{/* TEAM */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "16px 20px"
+}}>
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "10px", 
+padding: "12px 16px"
+}}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "8px", 
+padding: "10px 14px",
+marginBottom: "8px"
+}}>
+<div style={{ fontSize: 11, color: WHITE, fontWeight: 800, fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.1em" }}>Teams</div>
+</div>
+<div style={{ 
+fontSize: 50, 
+color: WHITE, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1,
+letterSpacing: "-0.02em"
+}}>
+{article.team}
+</div>
+</div>
+</div>
+
+{/* CATEGORY / KETERANGAN */}
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "12px", 
+padding: "16px 20px"
+}}>
+<div style={{ 
+backgroundColor: WHITE, 
+borderRadius: "10px", 
+padding: "12px 16px"
+}}>
+<div style={{ 
+backgroundColor: BLUE, 
+borderRadius: "8px", 
+padding: "10px 14px",
+marginBottom: "8px"
+}}>
+<div style={{ fontSize: 11, color: WHITE, fontWeight: 800, fontFamily: FONT_FAMILY, textTransform: "uppercase", letterSpacing: "0.1em" }}>Keterangan</div>
+</div>
+<div style={{ 
+fontSize: 50, 
+color: WHITE, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1,
+letterSpacing: "-0.02em"
+}}>
+{article.category}
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+))}
 </div>
 )}
 </div>
-) : selectedMessage ? (
-/* ===== HALAMAN 2: DETAIL PESAN ===== */
-<div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-{/* JUDUL - DOUBLE BG (BIRU + PUTIH) */}
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "32px",
-border: `2px solid ${BLUE}`,
-}}>
-<div style={{
-fontSize: "50px",
-fontWeight: 800,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1.05,
-margin: 0,
-}}>
-{selectedMessage.title}
-</div>
-</div>
-</div>
 
-{/* DESKRIPSI - DOUBLE BG (BIRU + PUTIH) */}
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "32px",
-border: `2px solid ${BLUE}`,
-}}>
-<div style={{
-fontSize: "50px",
-fontWeight: 500,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.02em",
-lineHeight: 1.15,
-margin: 0,
-}}>
-{selectedMessage.description}
-</div>
-</div>
-</div>
-
-{/* DATE POSTED - DOUBLE BG (BIRU + PUTIH) */}
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "20px 32px",
-border: `2px solid ${BLUE}`,
+{/* FOOTER MODAL */}
+<div style={{ 
+padding: "16px 28px", 
+backgroundColor: "#F0F4FF", 
+borderTop: `1px solid ${BLUE}20`,
 display: "flex",
-alignItems: "center",
 justifyContent: "space-between",
+alignItems: "center",
+flexShrink: 0
 }}>
-<div>
-<div style={{
-fontSize: "11px",
-fontWeight: 800,
-color: BLUE,
-opacity: 0.6,
-letterSpacing: "0.15em",
-textTransform: "uppercase",
-marginBottom: "6px",
-fontFamily: FONT_FAMILY,
-}}>
-Date Posted
+<div style={{ fontSize: 12, color: BLUE, fontFamily: FONT_FAMILY, fontWeight: 600 }}>
+{articles.length} pesan sistem tersedia
 </div>
-<div style={{
-fontSize: "50px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-margin: 0,
-}}>
-{selectedMessage.date}
-</div>
-</div>
-</div>
-</div>
-
-{/* AUTHOR / TEAMS - DOUBLE BG (BIRU + PUTIH) */}
-<div style={{
-display: "grid",
-gridTemplateColumns: "1fr 1fr",
-gap: "8px",
-}}>
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "24px",
-border: `2px solid ${BLUE}`,
-height: "100%",
-boxSizing: "border-box",
-}}>
-<div style={{
-fontSize: "11px",
-fontWeight: 800,
-color: BLUE,
-opacity: 0.6,
-letterSpacing: "0.15em",
-textTransform: "uppercase",
-marginBottom: "8px",
-fontFamily: FONT_FAMILY,
-}}>
-Author
-</div>
-<div style={{
-fontSize: "50px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-margin: 0,
-wordBreak: "break-word",
-}}>
-{selectedMessage.author}
-</div>
-</div>
-</div>
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "24px",
-border: `2px solid ${BLUE}`,
-height: "100%",
-boxSizing: "border-box",
-}}>
-<div style={{
-fontSize: "11px",
-fontWeight: 800,
-color: BLUE,
-opacity: 0.6,
-letterSpacing: "0.15em",
-textTransform: "uppercase",
-marginBottom: "8px",
-fontFamily: FONT_FAMILY,
-}}>
-Teams
-</div>
-<div style={{
-fontSize: "50px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-margin: 0,
-wordBreak: "break-word",
-}}>
-{selectedMessage.team}
-</div>
-</div>
-</div>
-</div>
-
-{/* NOTE / KETERANGAN - DOUBLE BG (BIRU + PUTIH) */}
-<div style={{
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "24px 32px",
-border: `2px solid ${BLUE}`,
-}}>
-<div style={{
-fontSize: "11px",
-fontWeight: 800,
-color: BLUE,
-opacity: 0.6,
-letterSpacing: "0.15em",
-textTransform: "uppercase",
-marginBottom: "8px",
-fontFamily: FONT_FAMILY,
-}}>
-Note
-</div>
-<div style={{
-fontSize: "50px",
-fontWeight: 500,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.02em",
-lineHeight: 1.15,
-margin: 0,
-fontStyle: "italic",
-}}>
-{selectedMessage.note}
-</div>
-</div>
-</div>
-</div>
-) : null}
-</div>
-
-<style jsx>{`
-@keyframes blinking-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.75); } }
-`}</style>
-</div>
-);
-};
-
-// ===== MESSAGE SYSTEM BUTTON DENGAN COUNTER =====
-const MessageSystemButton = ({ onClick, counter }: { onClick: () => void; counter: number }) => {
-const btnRef = useRef<HTMLButtonElement>(null);
-const counterRef = useRef<HTMLSpanElement>(null);
-const prevCounterRef = useRef<number>(counter);
-
-useEffect(() => {
-if (counter !== prevCounterRef.current && counterRef.current && btnRef.current) {
-gsap.fromTo(btnRef.current, 
-{ scale: 1 }, 
-{ scale: 1.1, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" }
-);
-gsap.fromTo(counterRef.current,
-{ scale: 0.5, opacity: 0 },
-{ scale: 1, opacity: 1, duration: 0.4, ease: "back.out(2)" }
-);
-prevCounterRef.current = counter;
-}
-}, [counter]);
-
-const handleEnter = () => { if (btnRef.current) gsap.to(btnRef.current, { scale: 1.05, duration: 0.25, ease: "power2.out" }); };
-const handleLeave = () => { if (btnRef.current) gsap.to(btnRef.current, { scale: 1, duration: 0.25, ease: "power2.out" }); };
-
-return (
 <button 
-onClick={onClick}
-ref={btnRef}
-onMouseEnter={handleEnter}
-onMouseLeave={handleLeave}
+onClick={onClose}
 style={{ 
-display: "inline-flex", 
-alignItems: "center", 
-justifyContent: "center",
-gap: "8px",
-padding: "10px 16px", 
+padding: "10px 20px", 
 backgroundColor: BLUE, 
 color: WHITE, 
+border: "none", 
 borderRadius: "10px", 
-border: `1px solid ${BLUE}`,
-fontFamily: FONT_FAMILY, 
-fontSize: "14px", 
-fontWeight: 700, 
-cursor: "pointer",
-position: "relative",
+fontSize: 13, 
+fontWeight: 800, 
+cursor: "pointer", 
+fontFamily: FONT_FAMILY 
 }}
 >
-<MessageIcon size={18} color={WHITE} />
-{counter > 0 && (
-<span 
-ref={counterRef}
-style={{
-position: "absolute",
-top: "-6px",
-right: "-6px",
-minWidth: "22px",
-height: "22px",
-borderRadius: "11px",
-backgroundColor: RED,
-color: WHITE,
-fontSize: "11px",
-fontWeight: 800,
-display: "flex",
-alignItems: "center",
-justifyContent: "center",
-padding: "0 6px",
-border: `2px solid ${WHITE}`,
-fontFamily: FONT_FAMILY,
-}}>
-{counter > 99 ? "99+" : counter}
-</span>
-)}
+Tutup
 </button>
+</div>
+</div>
+</div>
 );
 };
 
-// ===== FARID VERIFIED PANEL - DIPERBAIKI: TANPA SPACEBAR KANAN & ANIMASI CLOSE DARI BAWAH KE ATAS =====
+// ===== FARID VERIFIED PANEL =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
 const panelRef = useRef<HTMLDivElement>(null);
@@ -1203,26 +1083,14 @@ const handleClose = () => {
 if (isClosing || !fullPageRef.current) return;
 setIsClosing(true);
 if (closeIconRef.current) gsap.to(closeIconRef.current, { rotation: 90, scale: 0, duration: 0.4, ease: "back.in(1.7)" });
-const tl = gsap.timeline({
-onComplete: () => {
-setIsClosing(false);
-gsap.set(fullPageRef.current, { clearProps: "all" });
-onClose();
-}
-});
-tl.to(fullPageRef.current, { 
-opacity: 0, 
-y: "100%", 
-duration: 0.6, 
-ease: "power3.in" 
-});
+gsap.to(fullPageRef.current, { opacity: 0, y: 40, duration: 0.4, ease: "power3.in", onComplete: () => { setIsClosing(false); onClose(); } });
 };
 if (!open) return null;
 return (
 <>
 {(phase === "loading" || phase === "expand") && <div onClick={handleClose} style={{ position: "fixed", inset: 0, zIndex: 9700, background: "rgba(0,0,0,0.25)", pointerEvents: "auto" }} />}
 {(phase === "loading" || phase === "expand") && anchorRect && (
-<div ref={panelRef} style={{ position: "fixed", top: anchorRect.top, left: anchorRect.left, width: anchorRect.width, height: anchorRect.height, backgroundColor: BLUE, border: `2px solid ${WHITE}`, borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9800, pointerEvents: "auto", overflow: "hidden" }}>
+<div ref={panelRef} style={{ position: "fixed", top: anchorRect.top, left: anchorRect.left, width: anchorRect.width, height: anchorRect.height, backgroundColor: BLUE, border: `2px solid ${WHITE}`, borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 24px rgba(13,60,252,0.55)", zIndex: 9800, pointerEvents: "auto", overflow: "hidden" }}>
 {phase === "loading" && (
 <div style={{ width: 26, height: 26, display: "flex", alignItems: "center", justifyContent: "center" }}>
 <VerifiedSeal size={26} variant="white-on-blue" animated={true} />
@@ -1237,18 +1105,18 @@ return (
 </div>
 )}
 {(phase === "expand" || phase === "fullpage") && (
-<div ref={fullPageRef} style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", backgroundColor: BLUE, zIndex: 9799, display: phase === "fullpage" ? "flex" : "none", flexDirection: "column", fontFamily: FONT_FAMILY, color: WHITE, overflowX: "hidden", overflowY: "auto", opacity: 0 }}>
-<div style={{ padding: "24px 40px 24px 40px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, boxSizing: "border-box", width: "100%" }}>
+<div ref={fullPageRef} style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", backgroundColor: BLUE, zIndex: 9799, display: phase === "fullpage" ? "flex" : "none", flexDirection: "column", fontFamily: FONT_FAMILY, color: WHITE, overflow: "hidden", opacity: 0 }}>
+<div style={{ padding: "24px 40px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
 <VerifiedSeal size={32} variant="white-on-blue" animated={true} />
 <span style={{ fontSize: "28px", fontWeight: 800, color: WHITE, letterSpacing: "-0.02em" }}>Verified</span>
 </div>
-<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: WHITE, border: "none", color: BLUE, borderRadius: "50%", width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer", flexShrink: 0 }}>
+<button onClick={handleClose} onMouseEnter={handleIconEnter} onMouseLeave={handleIconLeave} disabled={isClosing} style={{ background: WHITE, border: "none", color: BLUE, borderRadius: "50%", width: "44px", height: "44px", display: "flex", alignItems: "center", justifyContent: "center", cursor: isClosing ? "not-allowed" : "pointer" }}>
 <div ref={closeIconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><PlusIcon size={26} color={BLUE} /></div>
 </button>
 </div>
-<div style={{ flex: 1, padding: "20px 40px 20px 40px", display: "flex", flexDirection: "column", gap: "24px", boxSizing: "border-box", width: "100%", maxWidth: "100%", marginRight: 0, paddingRight: 0 }}>
-<div style={{ backgroundColor: WHITE, borderRadius: "24px", padding: "32px", display: "flex", flexDirection: "column", gap: "16px", maxWidth: "900px", width: "100%", boxSizing: "border-box" }}>
+<div style={{ flex: 1, padding: "20px 40px", display: "flex", flexDirection: "column", overflowY: "auto", gap: "24px" }}>
+<div style={{ backgroundColor: WHITE, borderRadius: "24px", padding: "32px", display: "flex", flexDirection: "column", gap: "16px", maxWidth: "900px", boxShadow: "0 10px 30px rgba(0,0,0,0.15)" }}>
 <h2 style={{ fontSize: "48px", fontWeight: 800, margin: 0, color: BLUE, letterSpacing: "-0.03em", lineHeight: 1.1 }}>Farid Ardiansyah</h2>
 <p style={{ fontSize: "16px", fontWeight: 500, margin: 0, color: BLUE, lineHeight: 1.6, maxWidth: "700px", opacity: 0.9 }}>Website ini dibangun dan dikembangkan oleh Farid Ardiansyah. Verified developer & owner of Menuru. Semua fitur, sistem, dan infrastruktur di platform ini dikelola secara langsung.</p>
 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -1256,18 +1124,18 @@ return (
 <a href={`mailto:${OWNER_EMAIL}`} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "12px 22px", backgroundColor: "transparent", border: `2px solid ${BLUE}`, color: BLUE, borderRadius: "10px", textDecoration: "none", fontSize: "14px", fontWeight: 800, letterSpacing: "0.02em" }}>Hubungi Email</a>
 </div>
 </div>
-<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", maxWidth: "900px", width: "100%" }}>
+<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "16px", maxWidth: "900px" }}>
 {[{ label: "Nama", value: OWNER_NAME },{ label: "Email", value: OWNER_EMAIL },{ label: "Peran", value: "Founder & Developer" },{ label: "Status", value: "Verified" }].map((item, i) => (
-<div key={i} style={{ backgroundColor: WHITE, borderRadius: "16px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "6px" }}>
+<div key={i} style={{ backgroundColor: WHITE, borderRadius: "16px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "6px", boxShadow: "0 6px 20px rgba(0,0,0,0.12)" }}>
 <span style={{ fontSize: "11px", fontWeight: 800, letterSpacing: "0.8px", textTransform: "uppercase", color: BLUE, opacity: 0.6 }}>{item.label}</span>
 <span style={{ fontSize: "16px", fontWeight: 700, color: BLUE, wordBreak: "break-word" }}>{item.value}</span>
 </div>
 ))}
 </div>
-<div style={{ marginTop: "auto", paddingTop: "20px", width: "100%", overflow: "visible", textAlign: "left", lineHeight: 0.85 }}>
+<div style={{ marginTop: "auto", paddingTop: "20px", width: "100%", overflow: "hidden", textAlign: "left", lineHeight: 0.85 }}>
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "450px", fontWeight: 400, color: WHITE, letterSpacing: "-0.05em", lineHeight: 0.85, display: "block", userSelect: "none", whiteSpace: "nowrap" }}>Menuru</span>
 </div>
-<div style={{ width: "100%", overflow: "visible", textAlign: "left", lineHeight: 0.85, marginBottom: "20px" }}>
+<div style={{ width: "100%", overflow: "hidden", textAlign: "left", lineHeight: 0.85, marginBottom: "20px" }}>
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "450px", fontWeight: 400, color: WHITE, letterSpacing: "-0.05em", lineHeight: 0.85, display: "block", userSelect: "none", whiteSpace: "nowrap" }}>2026</span>
 </div>
 </div>
@@ -1311,7 +1179,7 @@ Farid Ardiansyah
 </div>
 {burst && (
 <div style={{ position: "fixed", inset: 0, zIndex: 9650, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-<div ref={burstRef} style={{ width: 120, height: 120, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}>
+<div ref={burstRef} style={{ width: 120, height: 120, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 20px 60px rgba(13,60,252,0.35)" }}>
 <VerifiedSeal size={72} variant="blue-on-white" animated={true} strokeWidth={2} />
 </div>
 </div>
@@ -1398,42 +1266,18 @@ return (
 </div>
 </div>
 ))}
-<div style={{ flex: "0 0 auto", minWidth: "200px", display: "flex", flexDirection: "column", gap: "16px" }}>
-<a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "10px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: RED, borderRadius: "12px", pointerEvents: "auto" }}>
+<div style={{ flex: "0 0 auto", minWidth: "200px" }}>
+<a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "10px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: RED, borderRadius: "12px", boxShadow: "0 6px 24px rgba(220,38,38,0.35)", pointerEvents: "auto" }}>
 <WindowsIcon size={24} color={WHITE} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "18px", fontWeight: 700, color: WHITE, letterSpacing: "-0.01em", lineHeight: 1.2, whiteSpace: "nowrap" }}>Download for Windows</span>
 </a>
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "16px",
-padding: "24px 28px",
-display: "flex",
-alignItems: "center",
-justifyContent: "flex-end",
-gap: "20px",
-width: "100%",
-boxSizing: "border-box",
-}}>
-<span style={{
-fontSize: "50px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-textAlign: "right",
-}}>
-Achievements in<br />2024 — 2026
-</span>
-<ArrowRightIcon size={50} color={BLUE} />
-</div>
 </div>
 </div>
 <div style={{ maxWidth: "1400px", margin: "40px auto 0 auto", paddingTop: "20px", borderTop: "1px solid rgba(255,255,255,0.2)", position: "relative", zIndex: 1 }}>
 <p style={{ fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 400, color: WHITE, margin: 0, textAlign: "center", letterSpacing: "0.01em", opacity: 0.8 }}>Terms and conditions apply. By using this website, you agree to our Terms of Use and Privacy Policy.</p>
 </div>
 <div style={{ marginTop: "40px", marginBottom: "24px", position: "relative", zIndex: 1 }}>
-<a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "12px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: WHITE, borderRadius: "14px", pointerEvents: "auto" }}>
+<a href={STORE_LINK} target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: "12px", textDecoration: "none", cursor: "pointer", padding: "14px 22px", backgroundColor: WHITE, borderRadius: "14px", boxShadow: "0 6px 24px rgba(0,0,0,0.12)", pointerEvents: "auto" }}>
 <MicrosoftStoreIcon size={36} />
 <span style={{ fontFamily: FONT_FAMILY, fontSize: "24px", fontWeight: 700, color: BLUE, letterSpacing: "-0.02em", lineHeight: 1.2 }}>Unduh Menuru</span>
 </a>
@@ -1489,6 +1333,7 @@ borderRadius: "12px",
 padding: "14px 16px", 
 cursor: "pointer",
 transition: "all 0.2s ease",
+boxShadow: "0 2px 8px rgba(13,60,252,0.08)"
 }}
 onMouseEnter={(e) => {
 e.currentTarget.style.backgroundColor = BLUE;
@@ -1564,7 +1409,7 @@ transition: "color 0.2s ease"
 
 return (
 <div style={{ position: "relative" }} onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
-<div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 14px", backgroundColor: open ? buttonHoverColor : buttonColor, backdropFilter: "blur(20px)", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.18)", transition: "background-color 0.25s ease", cursor: "pointer", position: "relative", zIndex: 2 }}>
+<div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 14px", backgroundColor: open ? buttonHoverColor : buttonColor, backdropFilter: "blur(20px)", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.18)", boxShadow: open ? "0 8px 24px rgba(0,0,0,0.35)" : `0 8px 24px ${buttonColor}55`, transition: "background-color 0.25s ease", cursor: "pointer", position: "relative", zIndex: 2 }}>
 <span style={{ color: open ? labelTextHoverColor : labelTextColor, fontSize: "13px", fontWeight: 600, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap" }}>{label}</span>
 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "20px", height: "20px", backgroundColor: open ? iconButtonHoverColor : iconButtonColor, borderRadius: "6px" }}>
 {iconComponent ? <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><StriperIcon size={13} color={strokeColor} /></div> : (
@@ -1576,7 +1421,7 @@ return (
 </div>
 </div>
 {open && (
-<div ref={panelRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave} style={{ position: "absolute", top: "calc(100% + 10px)", left: "0px", width: `${bigPanelWidth}px`, minHeight: `${bigPanelHeight}px`, backgroundColor: panelColor, backdropFilter: "blur(24px)", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.2)", zIndex: 1, fontFamily: FONT_FAMILY, color: titleTextColor, padding: "22px 26px", display: "flex", gap: "20px", alignItems: "flex-start" }}>
+<div ref={panelRef} onMouseEnter={handleEnter} onMouseLeave={handleLeave} style={{ position: "absolute", top: "calc(100% + 10px)", left: "0px", width: `${bigPanelWidth}px`, minHeight: `${bigPanelHeight}px`, backgroundColor: panelColor, backdropFilter: "blur(24px)", borderRadius: "10px", border: "1px solid rgba(255,255,255,0.2)", boxShadow: `0 8px 32px ${panelColor}55`, zIndex: 1, fontFamily: FONT_FAMILY, color: titleTextColor, padding: "22px 26px", display: "flex", gap: "20px", alignItems: "flex-start" }}>
 <div style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
 {isResources ? (
 <>
@@ -1663,260 +1508,6 @@ titleTextColor="#ffffff"
 descriptionTextColor="rgba(255,255,255,0.92)" 
 isResources={true} 
 />
-</div>
-);
-};
-
-// ===== RIGHT NAVBAR - DIPERBAIKI: SIGN UP DENGAN ROTATING TEXT 70PX + TOMBOL MESSAGE SYSTEM =====
-const RotatingSignUpButton = () => {
-const [textIndex, setTextIndex] = useState(0);
-const textRef = useRef<HTMLSpanElement>(null);
-const texts = ["Sign up", "for free"];
-  
-useEffect(() => {
-const interval = setInterval(() => {
-if (textRef.current) {
-gsap.to(textRef.current, {
-y: -30,
-opacity: 0,
-duration: 0.3,
-ease: "power2.in",
-onComplete: () => {
-setTextIndex((prev) => (prev + 1) % texts.length);
-if (textRef.current) {
-gsap.fromTo(textRef.current, 
-{ y: 30, opacity: 0 },
-{ y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }
-);
-}
-}
-});
-}
-}, 2500);
-return () => clearInterval(interval);
-}, []);
-
-return (
-<Link href="/signup" style={{ textDecoration: "none" }}>
-<button 
-style={{ 
-display: "inline-flex", 
-alignItems: "center", 
-gap: "12px", 
-padding: "16px 32px", 
-backgroundColor: BLUE, 
-color: WHITE, 
-borderRadius: "14px", 
-border: `2px solid ${BLUE}`,
-fontFamily: FONT_FAMILY, 
-cursor: "pointer",
-overflow: "hidden",
-position: "relative",
-height: "100px",
-}}
->
-<span 
-ref={textRef}
-style={{ 
-fontSize: "70px",
-fontWeight: 800,
-color: WHITE,
-fontFamily: FONT_FAMILY,
-letterSpacing: "-0.03em",
-lineHeight: 1,
-display: "inline-block",
-whiteSpace: "nowrap",
-}}
->
-{texts[textIndex]}
-</span>
-<NorthEastArrow size={30} color={WHITE} />
-</button>
-</Link>
-);
-};
-
-const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenMessages, messageCounter }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenMessages: () => void; messageCounter: number; }) => {
-const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
-const photoURL = user?.photoURL || "";
-const userIsAdmin = user?.email === ADMIN_EMAIL;
-const [isAnonymous, setIsAnonymous] = useState(false);
-useEffect(() => {
-if (!user || !db) return;
-getDoc(doc(db, "users", user.uid)).then((snap) => { if (snap.exists()) setIsAnonymous(snap.data().isAnonymous === true); }).catch(() => {});
-}, [user, db]);
-const displayNameAnon = isAnonymous ? "Anonim" : displayName;
-const handleLogout = async () => {
-if (!auth) return;
-try { if (db && user) await updateDoc(doc(db, "users", user.uid), { online: false, lastSeen: serverTimestamp() }); await signOut(auth); }
-catch (e) { console.error(e); }
-};
-if (!user) {
-return (
-<div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
-<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-<MessageSystemButton onClick={onOpenMessages} counter={messageCounter} />
-<RotatingSignUpButton />
-</div>
-</div>
-);
-}
-return (
-<div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
-<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-<MessageSystemButton onClick={onOpenMessages} counter={messageCounter} />
-<div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}` }}>
-<div style={{ width: "36px", height: "36px", borderRadius: "8px", overflow: "hidden", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-{photoURL && !isAnonymous ? <img src={photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} referrerPolicy="no-referrer" /> : <span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>{displayNameAnon.charAt(0).toUpperCase()}</span>}
-</div>
-<span style={{ color: WHITE, fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: "6px" }}>{displayNameAnon}{userIsAdmin && <VerifiedBadgeWhite size={18} />}</span>
-</div>
-<button onClick={onOpenDashboard} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", backgroundColor: BLUE, color: WHITE, borderRadius: "10px", border: `1px solid ${BLUE}`, fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>Dashboard<NorthEastArrow size={16} color={WHITE} /></button>
-<button onClick={handleLogout} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", backgroundColor: BLUE, color: WHITE, borderRadius: "10px", border: `1px solid ${BLUE}`, fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>Logout<LogoutIcon size={16} color={WHITE} /></button>
-</div>
-</div>
-);
-};
-
-// ===== ONBOARDING TOUR =====
-const OnboardingTour = ({ steps, onComplete, isActive, currentStep, setCurrentStep }: any) => {
-const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
-const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 });
-const step = steps[currentStep];
-useEffect(() => {
-if (!isActive || !step) return;
-const updateRect = () => {
-const el = document.querySelector(`[data-tour="${step.target}"]`);
-if (el) {
-const rect = el.getBoundingClientRect();
-setTargetRect(rect);
-const tw = 340, th = 200, gap = 14;
-let top = 0, left = 0;
-let pos = step.position || "bottom";
-const sb = window.innerHeight - rect.bottom, sa = rect.top, sr = window.innerWidth - rect.right, sl = rect.left;
-if (pos === "bottom" && sb < th + gap) pos = sa > sb ? "top" : "bottom";
-if (pos === "top" && sa < th + gap) pos = sb > sa ? "bottom" : "top";
-if (pos === "right" && sr < tw + gap) pos = sl > sr ? "left" : "right";
-if (pos === "left" && sl < tw + gap) pos = sr > sl ? "right" : "left";
-if (pos === "bottom") { top = rect.bottom + gap; left = rect.left + rect.width / 2 - tw / 2; }
-else if (pos === "top") { top = rect.top - th - gap; left = rect.left + rect.width / 2 - tw / 2; }
-else if (pos === "left") { top = rect.top + rect.height / 2 - th / 2; left = rect.left - tw - gap; }
-else if (pos === "right") { top = rect.top + rect.height / 2 - th / 2; left = rect.right + gap; }
-const pad = 12;
-if (left < pad) left = pad;
-if (left + tw > window.innerWidth - pad) left = window.innerWidth - tw - pad;
-if (top < pad) top = pad;
-if (top + th > window.innerHeight - pad) top = window.innerHeight - th - pad;
-setTooltipPos({ top, left });
-} else setTargetRect(null);
-};
-updateRect();
-const el = document.querySelector(`[data-tour="${step.target}"]`);
-if (el) (el as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
-const t = setTimeout(updateRect, 400);
-window.addEventListener("resize", updateRect);
-window.addEventListener("scroll", updateRect, true);
-return () => { window.removeEventListener("resize", updateRect); window.removeEventListener("scroll", updateRect, true); clearTimeout(t); };
-}, [isActive, currentStep, step]);
-if (!isActive || !step) return null;
-const next = () => currentStep < steps.length - 1 ? setCurrentStep(currentStep + 1) : onComplete();
-const prev = () => currentStep > 0 && setCurrentStep(currentStep - 1);
-const skip = () => onComplete();
-return (
-<>
-<div onClick={skip} style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.6)", zIndex: 9998, pointerEvents: "auto" }} />
-{targetRect && <div style={{ position: "fixed", top: targetRect.top - 6, left: targetRect.left - 6, width: targetRect.width + 12, height: targetRect.height + 12, borderRadius: "12px", boxShadow: `0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px ${BLUE}`, zIndex: 9999, pointerEvents: "none", transition: "all 0.3s ease" }} />}
-<div style={{ position: "fixed", top: tooltipPos.top, left: tooltipPos.left, width: "340px", backgroundColor: BLUE, borderRadius: "14px", padding: "22px 24px", zIndex: 10000, fontFamily: FONT_FAMILY, transition: "all 0.3s ease" }}>
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-<span style={{ fontSize: "11px", fontWeight: 700, color: WHITE, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.9 }}>Step {currentStep + 1} of {steps.length}</span>
-<button onClick={skip} style={{ background: "transparent", border: "none", color: WHITE, cursor: "pointer", fontSize: "18px", fontFamily: FONT_FAMILY, padding: 0, lineHeight: 1, opacity: 0.9 }}>×</button>
-</div>
-<h4 style={{ fontSize: "18px", fontWeight: 700, color: WHITE, margin: 0, marginBottom: "8px" }}>{step.title}</h4>
-<p style={{ fontSize: "13px", fontWeight: 400, color: WHITE, margin: 0, marginBottom: "18px", lineHeight: 1.5, opacity: 0.95 }}>{step.content}</p>
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-<button onClick={prev} disabled={currentStep === 0} style={{ padding: "7px 14px", backgroundColor: "transparent", color: currentStep === 0 ? "rgba(255,255,255,0.4)" : WHITE, border: currentStep === 0 ? "1px solid rgba(255,255,255,0.2)" : `1px solid ${WHITE}`, borderRadius: "8px", fontSize: "12px", fontWeight: 600, cursor: currentStep === 0 ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY }}>Back</button>
-<button onClick={skip} style={{ padding: "7px 14px", backgroundColor: "transparent", color: WHITE, border: "none", borderRadius: "8px", fontSize: "12px", fontWeight: 500, cursor: "pointer", fontFamily: FONT_FAMILY, opacity: 0.8 }}>Skip Tour</button>
-<button onClick={next} style={{ padding: "7px 18px", backgroundColor: WHITE, color: BLUE, border: "none", borderRadius: "8px", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY, display: "flex", alignItems: "center", gap: "6px" }}>{currentStep === steps.length - 1 ? "Finish" : "Next"}<NorthEastArrow size={14} color={BLUE} /></button>
-</div>
-<div style={{ display: "flex", justifyContent: "center", gap: "5px", marginTop: "14px" }}>
-{steps.map((_: any, i: number) => (<div key={i} style={{ width: i === currentStep ? "18px" : "6px", height: "6px", borderRadius: "3px", backgroundColor: i === currentStep ? WHITE : "rgba(255,255,255,0.35)", transition: "all 0.3s ease" }} />))}
-</div>
-</div>
-</>
-);
-};
-
-// ===== ROLLING NEW MESSAGE =====
-const RollingNewMessage = ({ senderName, message }: { senderName: string; message: string; isFromAgent: boolean }) => {
-const containerRef = useRef<HTMLDivElement>(null);
-const textRef = useRef<HTMLDivElement>(null);
-const prevMessageRef = useRef<string>("");
-useEffect(() => {
-if (!containerRef.current || !textRef.current) return;
-if (message === prevMessageRef.current) return;
-prevMessageRef.current = message;
-gsap.killTweensOf([containerRef.current, textRef.current]);
-gsap.set(containerRef.current, { height: 0, opacity: 0 });
-gsap.set(textRef.current, { yPercent: 120, opacity: 0, rotateX: -90, transformOrigin: "50% 100%" });
-const tl = gsap.timeline();
-tl.to(containerRef.current, { height: 24, opacity: 1, duration: 0.4, ease: "power2.out" }).to(textRef.current, { yPercent: 0, opacity: 1, rotateX: 0, duration: 0.6, ease: "back.out(1.7)" }, "-=0.2");
-return () => tl.kill();
-}, [message]);
-const safeMessage = typeof message === "string" ? message : "";
-return (
-<div ref={containerRef} style={{ overflow: "hidden", height: 0, opacity: 0, display: "flex", alignItems: "center", gap: "6px", fontFamily: FONT_FAMILY, fontSize: "13px", whiteSpace: "nowrap", paddingLeft: "4px" }}>
-<div ref={textRef} style={{ display: "flex", alignItems: "center", gap: "6px", overflow: "hidden", width: "100%" }}>
-<span style={{ fontWeight: 700, color: BLUE, flexShrink: 0 }}>{senderName}</span>
-<span style={{ color: "#666", flexShrink: 0 }}>from</span>
-<span style={{ color: BLUE, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontStyle: "italic", fontWeight: 500 }}>{safeMessage.length > 60 ? safeMessage.substring(0, 60) + "..." : safeMessage}</span>
-</div>
-</div>
-);
-};
-
-// ===== CLOSE ROOM BUTTON =====
-const CloseRoomButton = ({ onConfirm, disabled }: { onConfirm: () => void; disabled?: boolean }) => {
-const btnRef = useRef<HTMLButtonElement>(null);
-const iconRef = useRef<HTMLDivElement>(null);
-useEffect(() => { if (iconRef.current) gsap.fromTo(iconRef.current, { rotate: 0, scale: 0.7, opacity: 0 }, { rotate: 360, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }); }, []);
-const handleEnter = () => { if (disabled) return; if (btnRef.current) gsap.to(btnRef.current, { scale: 1.08, duration: 0.25, ease: "power2.out" }); if (iconRef.current) gsap.to(iconRef.current, { rotate: "+=90", duration: 0.35, ease: "power2.out" }); };
-const handleLeave = () => { if (disabled) return; if (btnRef.current) gsap.to(btnRef.current, { scale: 1, duration: 0.25, ease: "power2.out" }); };
-const handleClick = () => { if (disabled) return; if (btnRef.current) gsap.timeline().to(btnRef.current, { scale: 0.92, duration: 0.12, ease: "power2.in" }).to(btnRef.current, { scale: 1, duration: 0.2, ease: "back.out(2)" }); onConfirm(); };
-return (
-<button ref={btnRef} onClick={handleClick} onMouseEnter={handleEnter} onMouseLeave={handleLeave} disabled={disabled} style={{ width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: WHITE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", cursor: disabled ? "not-allowed" : "pointer", padding: 0, opacity: disabled ? 0.4 : 1 }}>
-<div ref={iconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><CloseIcon size={16} color={BLUE} /></div>
-</button>
-);
-};
-
-// ===== BANNED BANNER =====
-const BannedInfoBanner = ({ banReason, banMessage, onAppeal, hasAppeal, appealStatus }: { banReason: string; banMessage: string; onAppeal: () => void; hasAppeal: boolean; appealStatus?: string }) => {
-const ref = useRef<HTMLDivElement>(null);
-useEffect(() => { if (ref.current) gsap.fromTo(ref.current, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }); }, []);
-const finished = appealStatus === "resolved" || appealStatus === "closed";
-const meta = appealStatusMeta(appealStatus);
-const getButtonText = () => {
-if (!hasAppeal) return "Ajukan Banding";
-if (finished) return "Ticket Chat";
-return "Banding Sedang Diproses — Buka Ticket";
-};
-return (
-<div ref={ref} style={{ backgroundColor: BLUE, padding: "20px 24px", display: "flex", flexDirection: "column", gap: "12px", borderBottom: `2px solid ${WHITE}`, flexShrink: 0 }}>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}><ShieldBanIcon size={28} color={WHITE} /><span style={{ fontSize: "18px", fontWeight: 800, color: WHITE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase" }}>Account Permanently Banned</span></div>
-<div style={{ fontSize: "14px", color: WHITE, fontFamily: FONT_FAMILY, lineHeight: 1.5, opacity: 0.95 }}><strong>Reason:</strong> {banReason || "Suspicious Activity"}</div>
-{banMessage && <div style={{ fontSize: "13px", color: WHITE, fontFamily: FONT_FAMILY, lineHeight: 1.5, opacity: 0.9, padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.3)" }}>{banMessage}</div>}
-{hasAppeal && (
-<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-<span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
-{appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
-</span>
-<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
-</div>
-)}
-<button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
-{getButtonText()}
-<ArrowRightIcon size={14} color={BLUE} />
-</button>
 </div>
 );
 };
@@ -2514,7 +2105,7 @@ return () => unsub();
 }, [db, openId]);
 const fmtDate = (t: any) => { if (!t) return "-"; const d = t.toDate ? t.toDate() : new Date(t); return d.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
 return (
-<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: 14, boxSizing: "border-box" }}>
+<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: 14, boxSizing: "border-box", boxShadow: "0 12px 32px rgba(13,60,252,0.3)" }}>
 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
 <div style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><DocsIcon size={22} color={BLUE} /></div>
 <div>
@@ -2661,7 +2252,7 @@ return (
 <div style={{ padding: "40px", textAlign: "center", color: BLUE, fontWeight: 600 }}>Memeriksa status akun...</div>
 ) : (
 <>
-<div ref={heroRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "18px", position: "relative", overflow: "hidden", boxSizing: "border-box" }}>
+<div ref={heroRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "18px", boxShadow: "0 12px 32px rgba(13,60,252,0.3)", position: "relative", overflow: "hidden", boxSizing: "border-box" }}>
 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "20px", flexWrap: "wrap", position: "relative", zIndex: 1 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "16px", minWidth: 0 }}>
 <div style={{ width: "64px", height: "64px", borderRadius: "18px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
@@ -2690,7 +2281,7 @@ return (
 )}
 <div style={{ position: "absolute", bottom: "-30px", right: "-30px", width: "180px", height: "180px", borderRadius: "50%", backgroundColor: WHITE, opacity: 0.05, pointerEvents: "none" }} />
 </div>
-<div ref={cardRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
+<div ref={cardRef} style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxShadow: "0 12px 32px rgba(13,60,252,0.3)", boxSizing: "border-box" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
 <div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
 {isBanned ? <XCircleIcon size={22} color={RED} /> : <CheckCircleIcon size={22} color={GREEN} />}
@@ -2712,7 +2303,7 @@ return (
 </div>
 </div>
 {isBanned && (
-<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
+<div style={{ width: "100%", backgroundColor: BLUE, borderRadius: "24px", padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px", boxShadow: "0 12px 32px rgba(13,60,252,0.3)", boxSizing: "border-box" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
 <div style={{ width: "42px", height: "42px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
 <ChatIcon size={22} color={BLUE} />
@@ -2841,11 +2432,11 @@ const [messages, setMessages] = useState<AppealMessage[]>([]);
 const [messageText, setMessageText] = useState("");
 const [replyTo, setReplyTo] = useState<AppealMessage | null>(null);
 const [encryptionReady, setEncryptionReady] = useState(false);
-const [typingName, setTypingName] = useState<string | null>(null);
 const [status, setStatus] = useState<string>(appealTicket.status);
 const messagesEndRef = useRef<HTMLDivElement>(null);
 const chatRef = useRef<HTMLDivElement>(null);
 const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+const typingName = useRealtimeTypingAppeal(db, appealTicket?.id, user?.uid);
 useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
 useEffect(() => {
 if (!db || !appealTicket) return;
@@ -2863,10 +2454,9 @@ const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any)
 if (!snap.exists()) return;
 const d = snap.data();
 setStatus(d.status || "waiting");
-setTypingName(d.typing && d.typingUserId !== user?.uid ? (d.typingUserName || null) : null);
 });
 return () => unsub();
-}, [db, appealTicket, user]);
+}, [db, appealTicket]);
 useEffect(() => {
 if (!db || !appealTicket || !user) return;
 messages.filter((m) => m.senderId !== user.uid && m.senderId !== "system" && !m.read).forEach(async (msg) => { await updateDoc(doc(db, "appeal_tickets", appealTicket.id, "messages", msg.id), { read: true, deliveryStatus: "read" }); });
@@ -2973,13 +2563,15 @@ const DashboardOverlay = ({ user, db, onClose, onOpenAppealChat }: { user: any; 
 const overlayRef = useRef<HTMLDivElement>(null);
 const closeIconRef = useRef<HTMLDivElement>(null);
 const [isClosing, setIsClosing] = useState(false);
-const [activeTab, setActiveTab] = useState<"main" | "settings" | "security" | "status">("main");
+const [activeTab, setActiveTab] = useState<"main" | "settings" | "security" | "status" | "manage-banding">("main");
 const [isAnonymous, setIsAnonymous] = useState(false);
 const [saving, setSaving] = useState(false);
 const [loading, setLoading] = useState(true);
 const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 const [passkeyCount, setPasskeyCount] = useState(0);
 const [quickBanStatus, setQuickBanStatus] = useState<AccountStatusInfo>({ isBanned: false, reason: "", message: "", canCreateTicket: true, canSendMessage: true });
+const [appealTickets, setAppealTickets] = useState<AppealTicket[]>([]);
+const [selectedAppealTicket, setSelectedAppealTicket] = useState<AppealTicket | null>(null);
 
 useEffect(() => {
 if (!user || !db) return;
@@ -3017,6 +2609,17 @@ setLoading(false);
 }, [user, db, activeTab]);
 
 useEffect(() => {
+if (!user || !db || user.email !== ADMIN_EMAIL) return;
+const q = query(collection(db, "appeal_tickets"), orderBy("createdAt", "desc"));
+const unsub = onSnapshot(q, (s: any) => {
+const list: AppealTicket[] = [];
+s.forEach((d: any) => list.push({ id: d.id, ...d.data() } as AppealTicket));
+setAppealTickets(list);
+});
+return () => unsub();
+}, [user, db]);
+
+useEffect(() => {
 if (!overlayRef.current) return;
 gsap.fromTo(overlayRef.current, { x: "100%" }, { x: "0%", duration: 0.7, ease: "power4.out" });
 }, []);
@@ -3037,14 +2640,80 @@ catch { alert("Gagal menyimpan pengaturan."); }
 finally { setSaving(false); }
 };
 
+const handleAcceptAppeal = async (ticket: AppealTicket) => {
+if (!db) return;
+if (!confirm(`Terima banding dari ${ticket.userName}? User akan di-unban otomatis.`)) return;
+try {
+await unbanUser(ticket.userId);
+const ticketRef = doc(db, "appeal_tickets", ticket.id);
+await addDoc(collection(db, "appeal_tickets", ticket.id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITERIMA oleh ${AGENT_NAME}. Akun Anda telah diaktifkan kembali.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { 
+status: "resolved", 
+decision: "DITERIMA", 
+decidedAt: serverTimestamp(), 
+decidedBy: AGENT_NAME, 
+typing: false, 
+typingUserId: null, 
+typingUserName: null, 
+lastMessage: "Banding DITERIMA", 
+lastMessageTime: serverTimestamp(), 
+lastMessageSender: "Sistem" 
+});
+setSelectedAppealTicket(null);
+alert(`Banding ${ticket.userName} telah diterima. User telah di-unban.`);
+} catch (e) {
+console.error(e);
+alert("Gagal memproses penerimaan banding.");
+}
+};
+
+const handleResolveAppeal = async (id: string) => {
+if (!db) return;
+if (!confirm("Tandai ticket sebagai SELESAI?")) return;
+const ticketRef = doc(db, "appeal_tickets", id);
+await addDoc(collection(db, "appeal_tickets", id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah SELESAI diproses oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { status: "resolved", decision: "SELESAI", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME });
+};
+const handleRejectAppeal = async (id: string) => {
+if (!db) return;
+if (!confirm("TOLAK banding ini?")) return;
+const ticketRef = doc(db, "appeal_tickets", id);
+await addDoc(collection(db, "appeal_tickets", id, "messages"), { 
+senderId: "system", 
+senderName: "Sistem", 
+text: `Banding telah DITOLAK oleh ${AGENT_NAME}.`, 
+timestamp: serverTimestamp(), 
+read: false, 
+isEncrypted: false, 
+deliveryStatus: "sent" 
+});
+await updateDoc(ticketRef, { status: "closed", decision: "DITOLAK", decidedAt: serverTimestamp(), decidedBy: AGENT_NAME });
+};
+
 const displayName = isAnonymous ? "Anonim" : user?.displayName || user?.email?.split("@")[0] || "User";
 const gmailEmail = user?.email || "Email tidak tersedia";
-const headerTitle = activeTab === "main" ? "Dashboard" : activeTab === "settings" ? "Pengaturan Privasi" : activeTab === "security" ? "Security Center" : "Detail Status Akun";
+const headerTitle = activeTab === "main" ? "Dashboard" : activeTab === "settings" ? "Pengaturan Privasi" : activeTab === "security" ? "Security Center" : activeTab === "manage-banding" ? "Manage Banding" : "Detail Status Akun";
 return (
-<div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "600px", backgroundColor: WHITE, zIndex: 9998, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, overflow: "hidden" }}>
+<div ref={overlayRef} style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "100%", maxWidth: "600px", backgroundColor: WHITE, zIndex: 9998, display: "flex", flexDirection: "column", fontFamily: FONT_FAMILY, color: BLUE, boxShadow: "-10px 0 40px rgba(0,0,0,0.2)", overflow: "hidden" }}>
 <div style={{ padding: "24px", display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-{(activeTab === "settings" || activeTab === "security" || activeTab === "status") && (
+{(activeTab === "settings" || activeTab === "security" || activeTab === "status" || activeTab === "manage-banding") && (
 <button onClick={() => setActiveTab("main")} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", display: "flex", alignItems: "center", padding: 0 }}><ChevronLeftIcon size={24} color={BLUE} /></button>
 )}
 <h2 style={{ fontSize: "28px", fontWeight: 800, margin: 0, color: BLUE }}>{headerTitle}</h2>
@@ -3058,6 +2727,58 @@ return (
 <SecurityCenterPanel user={user} db={db} onBack={() => setActiveTab("main")} />
 ) : activeTab === "status" ? (
 <AccountStatusPage user={user} db={db} onBack={() => setActiveTab("main")} onOpenAppealChat={onOpenAppealChat} />
+) : activeTab === "manage-banding" ? (
+<div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+<h3 style={{ fontSize: "18px", fontWeight: 700, color: BLUE }}>Daftar Permintaan Banding</h3>
+{appealTickets.length === 0 ? (
+<div style={{ textAlign: "center", color: "#999", padding: "20px" }}>Tidak ada permintaan banding.</div>
+) : (
+<>
+<div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+{appealTickets.map((t) => {
+const isSelected = selectedAppealTicket?.id === t.id;
+const meta = appealStatusMeta(t.status);
+return (
+<div key={t.id} 
+onClick={() => setSelectedAppealTicket(t)}
+style={{ backgroundColor: isSelected ? BLUE : "#F0F4FF", borderRadius: "12px", padding: "16px", border: `1.5px solid ${isSelected ? BLUE : "rgba(13,60,252,0.1)"}`, display: "flex", flexDirection: "column", gap: "10px", cursor: "pointer", transition: "all 0.2s" }}>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+<div style={{ width: "36px", height: "36px", borderRadius: "50%", backgroundColor: isSelected ? WHITE : BLUE, color: isSelected ? BLUE : WHITE, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "14px", fontWeight: 700, overflow: "hidden", flexShrink: 0 }}>
+{t.userPhoto ? <img src={t.userPhoto} alt={t.userName} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : t.userName.charAt(0).toUpperCase()}
+</div>
+<div>
+<div style={{ fontWeight: 700, fontSize: "14px", color: isSelected ? WHITE : BLUE }}>{t.userName}</div>
+<div style={{ fontSize: "11px", color: isSelected ? "rgba(255,255,255,0.8)" : "#666" }}>{t.userEmail}</div>
+</div>
+</div>
+<StabiloBadge label={meta.label} bg={isSelected ? WHITE : meta.bg} text={isSelected ? BLUE : meta.text} border={isSelected ? WHITE : meta.border} size="sm" />
+</div>
+<div style={{ fontSize: "12px", color: isSelected ? "rgba(255,255,255,0.9)" : "#555", fontStyle: "italic" }}>Alasan: {t.banReason}</div>
+</div>
+);
+})}
+</div>
+{selectedAppealTicket && (
+<div style={{ marginTop: "16px" }}>
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+<h4 style={{ fontSize: "16px", fontWeight: 700, color: BLUE, margin: 0 }}>Chat dengan {selectedAppealTicket.userName}</h4>
+<button onClick={() => setSelectedAppealTicket(null)} style={{ background: "transparent", border: "none", color: BLUE, cursor: "pointer", fontSize: "18px" }}>×</button>
+</div>
+<DashboardAppealChat 
+user={user} 
+db={db} 
+appealTicket={selectedAppealTicket} 
+isAdmin={true}
+onAccept={() => handleAcceptAppeal(selectedAppealTicket)}
+onResolve={() => handleResolveAppeal(selectedAppealTicket.id)}
+onReject={() => handleRejectAppeal(selectedAppealTicket.id)}
+/>
+</div>
+)}
+</>
+)}
+</div>
 ) : activeTab === "main" ? (
 <>
 <div style={{ backgroundColor: BLUE, borderRadius: "24px", padding: "24px", marginBottom: "20px", display: "flex", flexDirection: "column", gap: "16px", boxSizing: "border-box" }}>
@@ -3074,7 +2795,7 @@ return (
 </div>
 <button
 onClick={() => setActiveTab("status")}
-style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLUE, borderRadius: "20px", padding: "20px", marginBottom: "20px", border: "none", cursor: "pointer", fontFamily: FONT_FAMILY, color: WHITE, flexDirection: "column", gap: "12px", boxSizing: "border-box" }}
+style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLUE, borderRadius: "20px", padding: "20px", marginBottom: "20px", border: "none", cursor: "pointer", fontFamily: FONT_FAMILY, color: WHITE, flexDirection: "column", gap: "12px", boxShadow: "0 12px 32px rgba(13,60,252,0.3)", boxSizing: "border-box" }}
 >
 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", width: "100%" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
@@ -3096,6 +2817,31 @@ style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLU
 <ArrowRightIcon size={14} color={WHITE} />
 </div>
 </button>
+{user?.email === ADMIN_EMAIL && (
+<button
+onClick={() => setActiveTab("manage-banding")}
+style={{ display: "flex", width: "100%", textAlign: "left", backgroundColor: BLUE, borderRadius: "20px", padding: "20px", marginBottom: "20px", border: "none", cursor: "pointer", fontFamily: FONT_FAMILY, color: WHITE, flexDirection: "column", gap: "12px", boxShadow: "0 12px 32px rgba(13,60,252,0.3)", boxSizing: "border-box" }}
+>
+<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", width: "100%" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
+<div style={{ width: "44px", height: "44px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+<ChatIcon size={24} color={BLUE} />
+</div>
+<div style={{ textAlign: "left", minWidth: 0 }}>
+<div style={{ fontSize: "16px", fontWeight: 800, color: WHITE }}>Manage Banding</div>
+<div style={{ fontSize: "12px", color: WHITE, opacity: 0.85, fontWeight: 600 }}>Kelola permintaan banding user</div>
+</div>
+</div>
+<div style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "6px 12px", backgroundColor: WHITE, borderRadius: "10px", flexShrink: 0 }}>
+<span style={{ fontSize: "11px", fontWeight: 800, color: BLUE, letterSpacing: "0.06em", textTransform: "uppercase" }}>{appealTickets.length} New</span>
+</div>
+</div>
+<div style={{ display: "flex", alignItems: "center", gap: "6px", color: WHITE, fontSize: "12px", fontWeight: 700, opacity: 0.9 }}>
+<span>Klik untuk kelola</span>
+<ArrowRightIcon size={14} color={WHITE} />
+</div>
+</button>
+)}
 <div style={{ backgroundColor: BLUE, borderRadius: "24px", padding: "24px", marginBottom: "20px", display: "flex", flexDirection: "column", gap: "12px", boxSizing: "border-box" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
 <div style={{ width: "40px", height: "40px", borderRadius: "12px", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}><TrustIcon size={24} color={BLUE} /></div>
@@ -3165,17 +2911,300 @@ Passkey: {passkeyCount} terdaftar
 );
 };
 
+// ===== RIGHT NAVBAR - DENGAN ICON PESAN & COUNTER =====
+const RightNavbar = ({ user, auth, db, onOpenDashboard, onOpenSystemMessages, messageCount }: { user: any; auth: any; db: any; onOpenDashboard: () => void; onOpenSystemMessages: () => void; messageCount: number }) => {
+const displayName = user?.displayName || user?.email?.split("@")[0] || "User";
+const photoURL = user?.photoURL || "";
+const userIsAdmin = user?.email === ADMIN_EMAIL;
+const [isAnonymous, setIsAnonymous] = useState(false);
+const msgBtnRef = useRef<HTMLButtonElement>(null);
+  
+useEffect(() => {
+if (!user || !db) return;
+getDoc(doc(db, "users", user.uid)).then((snap) => { if (snap.exists()) setIsAnonymous(snap.data().isAnonymous === true); }).catch(() => {});
+}, [user, db]);
+
+// Animasi pulse saat counter bertambah
+useEffect(() => {
+if (msgBtnRef.current && messageCount > 0) {
+gsap.fromTo(msgBtnRef.current, { scale: 1 }, { scale: 1.15, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.out" });
+}
+}, [messageCount]);
+
+const displayNameAnon = isAnonymous ? "Anonim" : displayName;
+const handleLogout = async () => {
+if (!auth) return;
+try { if (db && user) await updateDoc(doc(db, "users", user.uid), { online: false, lastSeen: serverTimestamp() }); await signOut(auth); }
+catch (e) { console.error(e); }
+};
+if (!user) {
+return (
+<div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px", fontFamily: FONT_FAMILY }}>
+<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+{/* TOMBOL PESAN SISTEM - WALAUPUN BELUM LOGIN */}
+<button 
+ref={msgBtnRef}
+onClick={onOpenSystemMessages} 
+style={{ 
+position: "relative",
+display: "inline-flex", 
+alignItems: "center", 
+gap: "8px", 
+padding: "10px 16px", 
+backgroundColor: BLUE, 
+borderRadius: "10px", 
+border: `1px solid ${BLUE}`, 
+boxShadow: "0 8px 24px rgba(13,60,252,0.35)", 
+cursor: "pointer" 
+}}
+title="Pesan Sistem"
+>
+<MessageIcon size={20} color="#ffffff" />
+{messageCount > 0 && (
+<span style={{ 
+position: "absolute", 
+top: -6, 
+right: -6, 
+backgroundColor: RED, 
+color: WHITE, 
+fontSize: 10, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY,
+minWidth: 18,
+height: 18,
+borderRadius: 9,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+padding: "0 5px",
+border: `2px solid ${WHITE}`,
+animation: "statusPulse 1.4s ease-in-out infinite"
+}}>
+{messageCount > 99 ? "99+" : messageCount}
+</span>
+)}
+</button>
+<Link href="/signin" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "10px", padding: "10px 18px 10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)", cursor: "pointer" }}>
+<PeopleIcon size={20} color="#ffffff" />
+<span style={{ color: "#ffffff", fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap" }}>Sign In</span>
+</Link>
+</div>
+</div>
+);
+}
+return (
+<div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+{/* TOMBOL PESAN SISTEM */}
+<button 
+ref={msgBtnRef}
+onClick={onOpenSystemMessages} 
+style={{ 
+position: "relative",
+display: "inline-flex", 
+alignItems: "center", 
+gap: "8px", 
+padding: "10px 16px", 
+backgroundColor: BLUE, 
+borderRadius: "10px", 
+border: `1px solid ${BLUE}`, 
+boxShadow: "0 8px 24px rgba(13,60,252,0.35)", 
+cursor: "pointer" 
+}}
+title="Pesan Sistem"
+>
+<MessageIcon size={20} color="#ffffff" />
+{messageCount > 0 && (
+<span style={{ 
+position: "absolute", 
+top: -6, 
+right: -6, 
+backgroundColor: RED, 
+color: WHITE, 
+fontSize: 10, 
+fontWeight: 800, 
+fontFamily: FONT_FAMILY,
+minWidth: 18,
+height: 18,
+borderRadius: 9,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+padding: "0 5px",
+border: `2px solid ${WHITE}`,
+animation: "statusPulse 1.4s ease-in-out infinite"
+}}>
+{messageCount > 99 ? "99+" : messageCount}
+</span>
+)}
+</button>
+<div style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 16px", backgroundColor: BLUE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)" }}>
+<div style={{ width: "36px", height: "36px", borderRadius: "8px", overflow: "hidden", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+{photoURL && !isAnonymous ? <img src={photoURL} alt={displayName} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} referrerPolicy="no-referrer" /> : <span style={{ fontSize: "16px", fontWeight: 800, color: BLUE }}>{displayNameAnon.charAt(0).toUpperCase()}</span>}
+</div>
+<span style={{ color: WHITE, fontSize: "14px", fontWeight: 700, letterSpacing: "0.02em", fontFamily: FONT_FAMILY, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: "6px" }}>{displayNameAnon}{userIsAdmin && <VerifiedBadgeWhite size={18} />}</span>
+</div>
+<button onClick={onOpenDashboard} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", backgroundColor: BLUE, color: WHITE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)", fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>Dashboard<NorthEastArrow size={16} color={WHITE} /></button>
+<button onClick={handleLogout} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", backgroundColor: BLUE, color: WHITE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)", fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>Logout<LogoutIcon size={16} color={WHITE} /></button>
+</div>
+</div>
+);
+};
+
+// ===== ONBOARDING TOUR =====
+const OnboardingTour = ({ steps, onComplete, isActive, currentStep, setCurrentStep }: any) => {
+const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
+const [tooltipPos, setTooltipPos] = useState({ top: 0, left: 0 });
+const step = steps[currentStep];
+useEffect(() => {
+if (!isActive || !step) return;
+const updateRect = () => {
+const el = document.querySelector(`[data-tour="${step.target}"]`);
+if (el) {
+const rect = el.getBoundingClientRect();
+setTargetRect(rect);
+const tw = 340, th = 200, gap = 14;
+let top = 0, left = 0;
+let pos = step.position || "bottom";
+const sb = window.innerHeight - rect.bottom, sa = rect.top, sr = window.innerWidth - rect.right, sl = rect.left;
+if (pos === "bottom" && sb < th + gap) pos = sa > sb ? "top" : "bottom";
+if (pos === "top" && sa < th + gap) pos = sb > sa ? "bottom" : "top";
+if (pos === "right" && sr < tw + gap) pos = sl > sr ? "left" : "right";
+if (pos === "left" && sl < tw + gap) pos = sr > sl ? "right" : "left";
+if (pos === "bottom") { top = rect.bottom + gap; left = rect.left + rect.width / 2 - tw / 2; }
+else if (pos === "top") { top = rect.top - th - gap; left = rect.left + rect.width / 2 - tw / 2; }
+else if (pos === "left") { top = rect.top + rect.height / 2 - th / 2; left = rect.left - tw - gap; }
+else if (pos === "right") { top = rect.top + rect.height / 2 - th / 2; left = rect.right + gap; }
+const pad = 12;
+if (left < pad) left = pad;
+if (left + tw > window.innerWidth - pad) left = window.innerWidth - tw - pad;
+if (top < pad) top = pad;
+if (top + th > window.innerHeight - pad) top = window.innerHeight - th - pad;
+setTooltipPos({ top, left });
+} else setTargetRect(null);
+};
+updateRect();
+const el = document.querySelector(`[data-tour="${step.target}"]`);
+if (el) (el as HTMLElement).scrollIntoView({ behavior: "smooth", block: "center" });
+const t = setTimeout(updateRect, 400);
+window.addEventListener("resize", updateRect);
+window.addEventListener("scroll", updateRect, true);
+return () => { window.removeEventListener("resize", updateRect); window.removeEventListener("scroll", updateRect, true); clearTimeout(t); };
+}, [isActive, currentStep, step]);
+if (!isActive || !step) return null;
+const next = () => currentStep < steps.length - 1 ? setCurrentStep(currentStep + 1) : onComplete();
+const prev = () => currentStep > 0 && setCurrentStep(currentStep - 1);
+const skip = () => onComplete();
+return (
+<>
+<div onClick={skip} style={{ position: "fixed", inset: 0, backgroundColor: "rgba(0,0,0,0.6)", zIndex: 9998, pointerEvents: "auto" }} />
+{targetRect && <div style={{ position: "fixed", top: targetRect.top - 6, left: targetRect.left - 6, width: targetRect.width + 12, height: targetRect.height + 12, borderRadius: "12px", boxShadow: `0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px ${BLUE}`, zIndex: 9999, pointerEvents: "none", transition: "all 0.3s ease" }} />}
+<div style={{ position: "fixed", top: tooltipPos.top, left: tooltipPos.left, width: "340px", backgroundColor: BLUE, borderRadius: "14px", padding: "22px 24px", zIndex: 10000, fontFamily: FONT_FAMILY, transition: "all 0.3s ease" }}>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+<span style={{ fontSize: "11px", fontWeight: 700, color: WHITE, letterSpacing: "0.1em", textTransform: "uppercase", opacity: 0.9 }}>Step {currentStep + 1} of {steps.length}</span>
+<button onClick={skip} style={{ background: "transparent", border: "none", color: WHITE, cursor: "pointer", fontSize: "18px", fontFamily: FONT_FAMILY, padding: 0, lineHeight: 1, opacity: 0.9 }}>×</button>
+</div>
+<h4 style={{ fontSize: "18px", fontWeight: 700, color: WHITE, margin: 0, marginBottom: "8px" }}>{step.title}</h4>
+<p style={{ fontSize: "13px", fontWeight: 400, color: WHITE, margin: 0, marginBottom: "18px", lineHeight: 1.5, opacity: 0.95 }}>{step.content}</p>
+<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+<button onClick={prev} disabled={currentStep === 0} style={{ padding: "7px 14px", backgroundColor: "transparent", color: currentStep === 0 ? "rgba(255,255,255,0.4)" : WHITE, border: currentStep === 0 ? "1px solid rgba(255,255,255,0.2)" : `1px solid ${WHITE}`, borderRadius: "8px", fontSize: "12px", fontWeight: 600, cursor: currentStep === 0 ? "not-allowed" : "pointer", fontFamily: FONT_FAMILY }}>Back</button>
+<button onClick={skip} style={{ padding: "7px 14px", backgroundColor: "transparent", color: WHITE, border: "none", borderRadius: "8px", fontSize: "12px", fontWeight: 500, cursor: "pointer", fontFamily: FONT_FAMILY, opacity: 0.8 }}>Skip Tour</button>
+<button onClick={next} style={{ padding: "7px 18px", backgroundColor: WHITE, color: BLUE, border: "none", borderRadius: "8px", fontSize: "12px", fontWeight: 700, cursor: "pointer", fontFamily: FONT_FAMILY, display: "flex", alignItems: "center", gap: "6px" }}>{currentStep === steps.length - 1 ? "Finish" : "Next"}<NorthEastArrow size={14} color={BLUE} /></button>
+</div>
+<div style={{ display: "flex", justifyContent: "center", gap: "5px", marginTop: "14px" }}>
+{steps.map((_: any, i: number) => (<div key={i} style={{ width: i === currentStep ? "18px" : "6px", height: "6px", borderRadius: "3px", backgroundColor: i === currentStep ? WHITE : "rgba(255,255,255,0.35)", transition: "all 0.3s ease" }} />))}
+</div>
+</div>
+</>
+);
+};
+
+// ===== ROLLING NEW MESSAGE =====
+const RollingNewMessage = ({ senderName, message }: { senderName: string; message: string; isFromAgent: boolean }) => {
+const containerRef = useRef<HTMLDivElement>(null);
+const textRef = useRef<HTMLDivElement>(null);
+const prevMessageRef = useRef<string>("");
+useEffect(() => {
+if (!containerRef.current || !textRef.current) return;
+if (message === prevMessageRef.current) return;
+prevMessageRef.current = message;
+gsap.killTweensOf([containerRef.current, textRef.current]);
+gsap.set(containerRef.current, { height: 0, opacity: 0 });
+gsap.set(textRef.current, { yPercent: 120, opacity: 0, rotateX: -90, transformOrigin: "50% 100%" });
+const tl = gsap.timeline();
+tl.to(containerRef.current, { height: 24, opacity: 1, duration: 0.4, ease: "power2.out" }).to(textRef.current, { yPercent: 0, opacity: 1, rotateX: 0, duration: 0.6, ease: "back.out(1.7)" }, "-=0.2");
+return () => tl.kill();
+}, [message]);
+const safeMessage = typeof message === "string" ? message : "";
+return (
+<div ref={containerRef} style={{ overflow: "hidden", height: 0, opacity: 0, display: "flex", alignItems: "center", gap: "6px", fontFamily: FONT_FAMILY, fontSize: "13px", whiteSpace: "nowrap", paddingLeft: "4px" }}>
+<div ref={textRef} style={{ display: "flex", alignItems: "center", gap: "6px", overflow: "hidden", width: "100%" }}>
+<span style={{ fontWeight: 700, color: BLUE, flexShrink: 0 }}>{senderName}</span>
+<span style={{ color: "#666", flexShrink: 0 }}>from</span>
+<span style={{ color: BLUE, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontStyle: "italic", fontWeight: 500 }}>{safeMessage.length > 60 ? safeMessage.substring(0, 60) + "..." : safeMessage}</span>
+</div>
+</div>
+);
+};
+
+// ===== CLOSE ROOM BUTTON =====
+const CloseRoomButton = ({ onConfirm, disabled }: { onConfirm: () => void; disabled?: boolean }) => {
+const btnRef = useRef<HTMLButtonElement>(null);
+const iconRef = useRef<HTMLDivElement>(null);
+useEffect(() => { if (iconRef.current) gsap.fromTo(iconRef.current, { rotate: 0, scale: 0.7, opacity: 0 }, { rotate: 360, scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }); }, []);
+const handleEnter = () => { if (disabled) return; if (btnRef.current) gsap.to(btnRef.current, { scale: 1.08, duration: 0.25, ease: "power2.out" }); if (iconRef.current) gsap.to(iconRef.current, { rotate: "+=90", duration: 0.35, ease: "power2.out" }); };
+const handleLeave = () => { if (disabled) return; if (btnRef.current) gsap.to(btnRef.current, { scale: 1, duration: 0.25, ease: "power2.out" }); };
+const handleClick = () => { if (disabled) return; if (btnRef.current) gsap.timeline().to(btnRef.current, { scale: 0.92, duration: 0.12, ease: "power2.in" }).to(btnRef.current, { scale: 1, duration: 0.2, ease: "back.out(2)" }); onConfirm(); };
+return (
+<button ref={btnRef} onClick={handleClick} onMouseEnter={handleEnter} onMouseLeave={handleLeave} disabled={disabled} style={{ width: "36px", height: "36px", display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: WHITE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", cursor: disabled ? "not-allowed" : "pointer", padding: 0, opacity: disabled ? 0.4 : 1 }}>
+<div ref={iconRef} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><CloseIcon size={16} color={BLUE} /></div>
+</button>
+);
+};
+
+// ===== BANNED BANNER =====
+const BannedInfoBanner = ({ banReason, banMessage, onAppeal, hasAppeal, appealStatus }: { banReason: string; banMessage: string; onAppeal: () => void; hasAppeal: boolean; appealStatus?: string }) => {
+const ref = useRef<HTMLDivElement>(null);
+useEffect(() => { if (ref.current) gsap.fromTo(ref.current, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }); }, []);
+const finished = appealStatus === "resolved" || appealStatus === "closed";
+const meta = appealStatusMeta(appealStatus);
+const getButtonText = () => {
+if (!hasAppeal) return "Ajukan Banding";
+if (finished) return "Ticket Chat";
+return "Banding Sedang Diproses — Buka Ticket";
+};
+return (
+<div ref={ref} style={{ backgroundColor: BLUE, padding: "20px 24px", display: "flex", flexDirection: "column", gap: "12px", borderBottom: `2px solid ${WHITE}`, flexShrink: 0 }}>
+<div style={{ display: "flex", alignItems: "center", gap: "12px" }}><ShieldBanIcon size={28} color={WHITE} /><span style={{ fontSize: "18px", fontWeight: 800, color: WHITE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase" }}>Account Permanently Banned</span></div>
+<div style={{ fontSize: "14px", color: WHITE, fontFamily: FONT_FAMILY, lineHeight: 1.5, opacity: 0.95 }}><strong>Reason:</strong> {banReason || "Suspicious Activity"}</div>
+{banMessage && <div style={{ fontSize: "13px", color: WHITE, fontFamily: FONT_FAMILY, lineHeight: 1.5, opacity: 0.9, padding: "10px 14px", backgroundColor: "rgba(255,255,255,0.15)", borderRadius: "8px", border: "1px solid rgba(255,255,255,0.3)" }}>{banMessage}</div>}
+{hasAppeal && (
+<div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+<span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
+{appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
+</span>
+<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
+</div>
+)}
+<button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+{getButtonText()}
+<ArrowRightIcon size={14} color={BLUE} />
+</button>
+</div>
+);
+};
+
 // ===== APPEAL CHAT ROOM (BODY UTAMA) =====
 const AppealChatRoom = ({ user, isAdmin, db, appealTicket, onClose }: any) => {
 const [messages, setMessages] = useState<AppealMessage[]>([]);
 const [messageText, setMessageText] = useState("");
 const [replyTo, setReplyTo] = useState<AppealMessage | null>(null);
 const [encryptionReady, setEncryptionReady] = useState(false);
-const [typingName, setTypingName] = useState<string | null>(null);
 const [status, setStatus] = useState<string>(appealTicket?.status || "waiting");
 const messagesEndRef = useRef<HTMLDivElement>(null);
 const chatRef = useRef<HTMLDivElement>(null);
 const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+const typingName = useRealtimeTypingAppeal(db, appealTicket?.id, user?.uid);
 useEffect(() => { getCryptoKey().then(() => setEncryptionReady(true)).catch(() => setEncryptionReady(true)); }, []);
 useEffect(() => {
 if (!db || !appealTicket) return;
@@ -3193,10 +3222,9 @@ const unsub = onSnapshot(doc(db, "appeal_tickets", appealTicket.id), (snap: any)
 if (!snap.exists()) return;
 const d = snap.data();
 setStatus(d.status || "waiting");
-setTypingName(d.typing && d.typingUserId !== user?.uid ? (d.typingUserName || null) : null);
 });
 return () => unsub();
-}, [db, appealTicket, user]);
+}, [db, appealTicket]);
 useEffect(() => {
 if (!db || !appealTicket || !user) return;
 messages.filter((m) => m.senderId !== user.uid && m.senderId !== "system" && !m.read).forEach(async (msg) => { await updateDoc(doc(db, "appeal_tickets", appealTicket.id, "messages", msg.id), { read: true, deliveryStatus: "read" }); });
@@ -3475,7 +3503,8 @@ if (!effUser || !isMounted) { setCheckingBan(false); return; }
 setCheckingBan(true);
 try {
 const s = await checkBanStatus(effUser.uid);
-if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED\nReason: ${s.reason}`); }
+if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED
+Reason: ${s.reason}`); }
 else { setIsBanned(false); setBanReason(""); setCanCreateTicket(true); setCanSendMessage(true); setBanMessage(null); }
 } catch (e) { console.error(e); } finally { setCheckingBan(false); }
 })();
@@ -3586,7 +3615,8 @@ typingTimeoutRef.current = setTimeout(async () => { await updateDoc(ref, { typin
 const checkBanBefore = async (): Promise<boolean> => {
 const effUser = getEffectiveUser();
 if (!effUser) return true;
-try { const s = await checkBanStatus(effUser.uid); if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED\nReason: ${s.reason}`); return true; } return false; } catch { return false; }
+try { const s = await checkBanStatus(effUser.uid); if (s.isBanned) { setIsBanned(true); setBanReason(s.reason); setCanCreateTicket(s.canCreateTicket); setCanSendMessage(s.canSendMessage); setBanMessage(`YOUR ACCOUNT HAS BEEN PERMANENTLY BANNED
+Reason: ${s.reason}`); return true; } return false; } catch { return false; }
 };
 
 const startChatAsGuest = async () => {
@@ -3643,7 +3673,8 @@ if (!isAdmin) {
 if (await checkBanBefore()) { setMessageText(""); return; }
 if (!canSendMessage) { setBanMessage("NO PERMISSION"); setMessageText(""); return; }
 const r = containsBannedContent(messageText);
-if (r.isBanned) { await banUserPermanent(effUser.uid, effUser.email || "", effUser.displayName || "User", r.reason, messageText); setIsBanned(true); setBanReason(r.reason); setCanCreateTicket(false); setCanSendMessage(false); setBanMessage(`BANNED\nReason: ${r.reason}`); setMessageText(""); return; }
+if (r.isBanned) { await banUserPermanent(effUser.uid, effUser.email || "", effUser.displayName || "User", r.reason, messageText); setIsBanned(true); setBanReason(r.reason); setCanCreateTicket(false); setCanSendMessage(false); setBanMessage(`BANNED
+Reason: ${r.reason}`); setMessageText(""); return; }
 }
 if (!encryptionReady) { alert("Encryption init..."); return; }
 if (selectedTicket.status === "resolved" || selectedTicket.status === "closed") { alert("This chat is finished."); return; }
@@ -3673,7 +3704,8 @@ try {
 const exist = appealTickets.find((t) => t.userId === effUser.uid && t.status !== "closed" && t.status !== "resolved");
 if (exist) { onOpenBannedAppealChat(exist); return; }
 const ref = await addDoc(collection(db, "appeal_tickets"), { userId: effUser.uid, userName: effUser.displayName || effUser.email || "User", userEmail: effUser.email, userPhoto: effUser.photoURL || "", status: "waiting", topic: "Banding Banned", banReason, banMessage: banMessage || "", createdAt: serverTimestamp(), unreadCount: 0, typing: false, typingUserId: null, typingUserName: null });
-const init = `Saya mengajukan banding.\nAlasan: ${banReason}`;
+const init = `Saya mengajukan banding.
+Alasan: ${banReason}`;
 await addDoc(collection(db, "appeal_tickets", ref.id, "messages"), { senderId: effUser.uid, senderName: effUser.displayName || effUser.email || "User", text: await encryptMessage(init), timestamp: serverTimestamp(), read: false, isEncrypted: true, deliveryStatus: "sent" });
 await updateDoc(ref, { lastMessage: init, lastMessageTime: serverTimestamp(), lastMessageSender: effUser.displayName || effUser.email || "User" });
 onOpenBannedAppealChat({ id: ref.id, userId: effUser.uid, userName: effUser.displayName || effUser.email || "User", userEmail: effUser.email, status: "waiting", topic: "Banding Banned", banReason, banMessage: banMessage || "", createdAt: new Date(), unreadCount: 0, typing: false });
@@ -3727,12 +3759,13 @@ const renderSearchBar = () => (
 </div>
 );
 
+// ===== RENDER CHATBOT MODE =====
 const renderChatbotMode = () => {
 const effUser = getEffectiveUser();
   
 if (!effUser) {
 return (
-<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden" }}>
+<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden", boxShadow: "0 20px 60px rgba(13,60,252,0.2)" }}>
 <div style={{ padding: "20px", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 <div style={{ width: 40, height: 40, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -3751,7 +3784,7 @@ return (
 </button>
 </div>
 <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 30px", backgroundColor: "#FAFBFF", textAlign: "center", overflowY: "auto" }}>
-<div style={{ width: 80, height: 80, borderRadius: "50%", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20 }}>
+<div style={{ width: 80, height: 80, borderRadius: "50%", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 20, boxShadow: "0 8px 24px rgba(13,60,252,0.3)" }}>
 <ChatIcon size={40} color={WHITE} />
 </div>
 <h2 style={{ fontSize: 24, fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, margin: 0, marginBottom: 16, letterSpacing: "-0.02em" }}>Selamat Datang di Live Chat</h2>
@@ -3765,6 +3798,7 @@ fontFamily: FONT_FAMILY,
 lineHeight: 1.6, 
 margin: "0 0 24px 0", 
 maxWidth: 340,
+boxShadow: "0 6px 20px rgba(13,60,252,0.2)",
 textAlign: "left"
 }}>
 <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 15 }}>Hubungi Tim Support Kami</div>
@@ -3774,7 +3808,7 @@ Anda dapat langsung memulai percakapan dengan agen support kami tanpa perlu logi
 </div>
 <button 
 onClick={startChatAsGuest}
-style={{ padding: "14px 32px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "12px", fontSize: "15px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "10px", marginBottom: 12 }}
+style={{ padding: "14px 32px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "12px", fontSize: "15px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "10px", boxShadow: "0 8px 24px rgba(13,60,252,0.3)", marginBottom: 12 }}
 >
 <ChatIcon size={18} color={WHITE} />
 Mulai Chat Sekarang
@@ -3794,7 +3828,7 @@ const currentUserTickets = effUser ? tickets.filter((t: Ticket) => t.userId === 
 const displayTickets = isAdmin ? tickets : currentUserTickets;
 
 return (
-<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden" }}>
+<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden", boxShadow: "0 20px 60px rgba(13,60,252,0.2)" }}>
 <div style={{ padding: "16px 20px", backgroundColor: BLUE, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 <div style={{ width: 38, height: 38, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -3817,7 +3851,7 @@ return (
 <button 
 data-tour="start-chat-button" 
 onClick={() => setShowStartChat(true)} 
-style={{ width: "100%", padding: "14px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "12px", fontSize: "14px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "16px" }}
+style={{ width: "100%", padding: "14px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "12px", fontSize: "14px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "16px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }}
 >
 <PlusIcon size={16} color={WHITE} />
 New Chat
@@ -3894,7 +3928,7 @@ const displayUserName = isAdmin ? selectedTicket.userName : AGENT_NAME;
 const showVerified = !isAdmin;
 
 return (
-<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden" }}>
+<div style={{ display: "flex", flexDirection: "column", height: "700px", width: "420px", backgroundColor: WHITE, borderRadius: "20px", border: `2px solid ${BLUE}`, overflow: "hidden", boxShadow: "0 20px 60px rgba(13,60,252,0.2)" }}>
 <div style={{ padding: "14px 16px", backgroundColor: BLUE, display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, gap: 10 }}>
 <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1 }}>
 <div style={{ width: 38, height: 38, borderRadius: "50%", backgroundColor: WHITE, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
@@ -3940,7 +3974,7 @@ selectedTicket.userPhoto ? <img src={selectedTicket.userPhoto} alt={selectedTick
 const isMine = msg.senderId === effUser.uid;
 return (
 <div key={msg.id || idx} style={{ alignSelf: isMine ? "flex-end" : "flex-start", maxWidth: "85%" }}>
-<div style={{ padding: "10px 14px", borderRadius: "12px", backgroundColor: isMine ? BLUE : "#ffffff", color: isMine ? WHITE : BLACK, fontSize: "13px", fontFamily: FONT_FAMILY, wordBreak: "break-word", border: isMine ? "none" : "1px solid rgba(0,0,0,0.08)" }}>
+<div style={{ padding: "10px 14px", borderRadius: "12px", backgroundColor: isMine ? BLUE : "#ffffff", color: isMine ? WHITE : BLACK, fontSize: "13px", fontFamily: FONT_FAMILY, wordBreak: "break-word", border: isMine ? "none" : "1px solid rgba(0,0,0,0.08)", boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
 {!isMine && <div style={{ fontSize: "11px", fontWeight: 700, color: BLUE, marginBottom: "4px", display: "flex", alignItems: "center", gap: 4 }}>{msg.senderName}<VerifiedSeal size={10} variant="blue-on-white" /></div>}
 {msg.replyTo && <div style={{ padding: "5px 8px", backgroundColor: isMine ? "rgba(255,255,255,0.2)" : "rgba(13,60,252,0.1)", borderLeft: `3px solid ${isMine ? WHITE : BLUE}`, borderRadius: "4px", marginBottom: "5px", fontSize: "10px", color: isMine ? WHITE : BLUE, fontStyle: "italic", fontFamily: FONT_FAMILY }}><strong>{msg.replyTo.senderName}:</strong> {msg.replyTo.text}</div>}
 <div>{msg.text}</div>
@@ -4003,13 +4037,13 @@ Live Chat
 const effUser = getEffectiveUser();
 const userTickets = effUser ? tickets.filter((t) => t.userId === effUser.uid) : [];
 
-if (!effUser) return (<><OnboardingTour steps={tourSteps} onComplete={completeTour} isActive={showTour} currentStep={tourStep} setCurrentStep={setTourStep} /><div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 ref={liveChatTitleRef} data-tour="livechat-title" style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><p style={{ fontSize: "15px", color: "#666", fontFamily: FONT_FAMILY, marginBottom: "10px" }}>Please login to use Live Chat Agent</p><div style={{ display: "flex", gap: "10px" }}><Link href="/" style={{ textDecoration: "none" }}><button data-tour="login-button" style={{ padding: "8px 20px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "6px", fontSize: "14px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Login</button></Link></div></div></>);
+if (!effUser) return (<><OnboardingTour steps={tourSteps} onComplete={completeTour} isActive={showTour} currentStep={tourStep} setCurrentStep={setTourStep} /><div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 ref={liveChatTitleRef} data-tour="livechat-title" style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><p style={{ fontSize: "15px", color: "#666", fontFamily: FONT_FAMILY, marginBottom: "10px" }}>Please login to use Live Chat Agent</p><div style={{ display: "flex", gap: "10px" }}><Link href="/" style={{ textDecoration: "none" }}><button data-tour="login-button" style={{ padding: "8px 20px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "6px", fontSize: "14px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Login</button></Link></div></div></>);
 
-if (!isAdmin && isBanned) return (<div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><BannedInfoBanner banReason={banReason} banMessage={banMessage || ""} onAppeal={createAppealTicket} hasAppeal={hasAppeal} appealStatus={appealTickets.find((t) => t.userId === effUser.uid)?.status} /></div>);
+if (!isAdmin && isBanned) return (<div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><BannedInfoBanner banReason={banReason} banMessage={banMessage || ""} onAppeal={createAppealTicket} hasAppeal={hasAppeal} appealStatus={appealTickets.find((t) => t.userId === effUser.uid)?.status} /></div>);
 
-if (!isAdmin && userTickets.length === 0 && !showStartChat) return (<><OnboardingTour steps={tourSteps} onComplete={completeTour} isActive={showTour} currentStep={tourStep} setCurrentStep={setTourStep} /><div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 ref={liveChatTitleRef} data-tour="livechat-title" style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><p style={{ fontSize: "15px", color: "#666", fontFamily: FONT_FAMILY, marginBottom: "16px" }}>Need help? Chat directly with our agent.</p><div style={{ display: "flex", gap: "10px" }}><button data-tour="start-chat-button" onClick={() => setShowStartChat(true)} style={{ padding: "10px 24px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Start Live Chat</button></div></div></>);
+if (!isAdmin && userTickets.length === 0 && !showStartChat) return (<><OnboardingTour steps={tourSteps} onComplete={completeTour} isActive={showTour} currentStep={tourStep} setCurrentStep={setTourStep} /><div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 ref={liveChatTitleRef} data-tour="livechat-title" style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><p style={{ fontSize: "15px", color: "#666", fontFamily: FONT_FAMILY, marginBottom: "16px" }}>Need help? Chat directly with our agent.</p><div style={{ display: "flex", gap: "10px" }}><button data-tour="start-chat-button" onClick={() => setShowStartChat(true)} style={{ padding: "10px 24px", backgroundColor: BLUE, color: WHITE, border: "none", borderRadius: "8px", fontSize: "15px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Start Live Chat</button></div></div></>);
 
-if (!isAdmin && showStartChat) return (<div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><div style={{ maxWidth: "400px" }}><div style={{ fontSize: "15px", marginBottom: "10px", fontFamily: FONT_FAMILY, fontWeight: 700, color: BLUE }}>Select your issue topic:</div><select value={selectedTopic} onChange={(e) => setSelectedTopic(e.target.value)} style={{ width: "100%", padding: "10px 14px", border: `2px solid ${BLUE}`, borderRadius: "8px", fontSize: "15px", fontFamily: FONT_FAMILY, outline: "none", backgroundColor: WHITE, marginBottom: "14px", color: BLUE, fontWeight: 600 }}><option value="">-- Select topic --</option>{topics.map((t) => <option key={t} value={t}>{t}</option>)}</select><div style={{ display: "flex", gap: "10px" }}><button onClick={startChat} disabled={!selectedTopic} style={{ padding: "8px 20px", backgroundColor: selectedTopic ? BLUE : "#ccc", color: WHITE, border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: selectedTopic ? "pointer" : "not-allowed", fontFamily: FONT_FAMILY }}>Start Chat</button><button onClick={() => setShowStartChat(false)} style={{ padding: "8px 20px", backgroundColor: "transparent", color: "#666", border: "1px solid #ccc", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Cancel</button></div></div></div>);
+if (!isAdmin && showStartChat) return (<div style={{ marginTop: "80px", paddingTop: "30px" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}><h3 style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3><button onClick={() => setChatbotMode(true)} style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }} title="Ubah ke tampilan Chatbot"><ToggleChatbotIcon size={16} color={WHITE} />Chatbot Mode</button></div><div style={{ maxWidth: "400px" }}><div style={{ fontSize: "15px", marginBottom: "10px", fontFamily: FONT_FAMILY, fontWeight: 700, color: BLUE }}>Select your issue topic:</div><select value={selectedTopic} onChange={(e) => setSelectedTopic(e.target.value)} style={{ width: "100%", padding: "10px 14px", border: `2px solid ${BLUE}`, borderRadius: "8px", fontSize: "15px", fontFamily: FONT_FAMILY, outline: "none", backgroundColor: WHITE, marginBottom: "14px", color: BLUE, fontWeight: 600 }}><option value="">-- Select topic --</option>{topics.map((t) => <option key={t} value={t}>{t}</option>)}</select><div style={{ display: "flex", gap: "10px" }}><button onClick={startChat} disabled={!selectedTopic} style={{ padding: "8px 20px", backgroundColor: selectedTopic ? BLUE : "#ccc", color: WHITE, border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: selectedTopic ? "pointer" : "not-allowed", fontFamily: FONT_FAMILY }}>Start Chat</button><button onClick={() => setShowStartChat(false)} style={{ padding: "8px 20px", backgroundColor: "transparent", color: "#666", border: "1px solid #ccc", borderRadius: "8px", fontSize: "14px", fontWeight: 600, cursor: "pointer", fontFamily: FONT_FAMILY }}>Cancel</button></div></div></div>);
 
 const waiting = filter(tickets.filter((t) => t.status === "waiting"));
 const active = filter(tickets.filter((t) => t.status === "active"));
@@ -4041,7 +4075,7 @@ return (
 <h3 ref={liveChatTitleRef} data-tour="livechat-title" style={{ fontSize: "80px", fontWeight: 700, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>Live Chat Agent</h3>
 <button 
 onClick={() => setChatbotMode(true)} 
-style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px" }}
+style={{ padding: "10px 18px", backgroundColor: BLUE, color: WHITE, border: `2px solid ${BLUE}`, borderRadius: "10px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, display: "inline-flex", alignItems: "center", gap: "8px", boxShadow: "0 6px 20px rgba(13,60,252,0.3)" }}
 title="Ubah ke tampilan Chatbot"
 >
 <ToggleChatbotIcon size={16} color={WHITE} />
@@ -4146,26 +4180,24 @@ const [showAdminAppealSection, setShowAdminAppealSection] = useState(false);
 const [bannedAppealTicket, setBannedAppealTicket] = useState<AppealTicket | null>(null);
 const [showBannedAppealSection, setShowBannedAppealSection] = useState(false);
 const [showDashboard, setShowDashboard] = useState(false);
-const [showMessageSystem, setShowMessageSystem] = useState(false);
-const [messageCounter, setMessageCounter] = useState(2);
+// ===== STATE BARU: SYSTEM MESSAGES =====
+const [showSystemMessages, setShowSystemMessages] = useState(false);
+const [messageCount, setMessageCount] = useState(2); // Mulai dari 2 (sesuai 2 artikel)
 const preloaderRef = useRef<HTMLDivElement>(null);
 const textRef = useRef<HTMLSpanElement>(null);
 const counterRef = useRef<HTMLSpanElement>(null);
 const mainPageRef = useRef<HTMLDivElement>(null);
 const wrapperRef = useRef<HTMLDivElement>(null);
 
-// Subscribe ke system_messages untuk counter real-time
+// Counter pesan otomatis bertambah setiap 30 detik
 useEffect(() => {
-if (!db) return;
-const unsub = onSnapshot(query(collection(db, "system_messages")), (snap: any) => {
-let unreadCount = 0;
-snap.forEach((d: any) => {
-const data = d.data();
-if (!data.read) unreadCount++;
+const interval = setInterval(() => {
+setMessageCount((prev) => {
+const newCount = prev + 1;
+return newCount > 99 ? 1 : newCount; // Reset ke 1 jika > 99
 });
-setMessageCounter(unreadCount);
-});
-return () => unsub();
+}, 30000); // Setiap 30 detik
+return () => clearInterval(interval);
 }, []);
 
 useEffect(() => setIsMounted(true), []);
@@ -4223,6 +4255,8 @@ return (
 </div>
 </div>
 </div>
+{/* SYSTEM MESSAGES MODAL */}
+<SystemMessagesModal open={showSystemMessages} onClose={() => setShowSystemMessages(false)} />
 {showDashboard && (
 <DashboardOverlay
 user={user}
@@ -4257,36 +4291,22 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 }}
 />
 )}
-{showMessageSystem && (
-<MessageSystemDashboard open={showMessageSystem} onClose={() => setShowMessageSystem(false)} />
-)}
 <div ref={mainPageRef} style={{ position: "relative", width: "100%", minHeight: "100vh", backgroundColor: WHITE, margin: 0, padding: 0, fontFamily: FONT_FAMILY, overflow: "visible", display: "flex", flexDirection: "column", willChange: "transform" }}>
 <TopBanner />
 <div style={{ position: "fixed", top: "44px", left: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <div style={{ position: "fixed", top: "44px", right: 0, width: "200px", height: "120px", pointerEvents: "none", zIndex: 8500, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", maskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)", WebkitMaskImage: "linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)" }} />
 <LeftNavbar shifted={navbarShifted} />
-<RightNavbar user={user} auth={auth} db={db} onOpenDashboard={() => setShowDashboard(true)} onOpenMessages={() => setShowMessageSystem(true)} messageCounter={messageCounter} />
+<RightNavbar 
+user={user} 
+auth={auth} 
+db={db} 
+onOpenDashboard={() => setShowDashboard(true)} 
+onOpenSystemMessages={() => setShowSystemMessages(true)}
+messageCount={messageCount}
+/>
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
-<div style={{ 
-marginTop: "20px",
-marginBottom: "40px",
-maxWidth: "1000px"
-}}>
-<div style={{ 
-fontSize: "70px", 
-fontWeight: 400, 
-color: BLACK, 
-fontFamily: FONT_FAMILY, 
-letterSpacing: "-0.03em", 
-lineHeight: 1.05,
-margin: 0
-}}>
-Providing ease<br />without cost in all products
-</div>
-</div>
-
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
 {!isAdmin && showBannedAppealSection && bannedAppealTicket && (
