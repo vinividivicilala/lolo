@@ -273,7 +273,6 @@ const LIME = "#E3FB96";
 const GREEN = "#4ADE80";
 const MINT = "#00E3AA";
 const RED = "#DC2626";
-const FADED = "#9ca3af";
 const STORE_LINK = "https://apps.microsoft.com/detail/9nv1fg4b6xvn?hl=id-ID&gl=ID";
 const FARID_LINK = "https://farid-ardiansyah.netlify.app/";
 const SECURITY_ISSUER = "Menuru Security Center";
@@ -641,6 +640,7 @@ datePosted: "20 Desember 2026",
 const SystemMessagesPanel = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
 const [currentPage, setCurrentPage] = useState<1 | 2>(1);
 const panelRef = useRef<HTMLDivElement>(null);
+const overlayRef = useRef<HTMLDivElement>(null);
 
 useEffect(() => {
 if (open && panelRef.current) {
@@ -671,6 +671,7 @@ onClose();
 return (
 <>
 <div 
+ref={overlayRef}
 onClick={handleClose}
 style={{ 
 position: "fixed", 
@@ -702,6 +703,7 @@ overflow: "hidden",
 boxShadow: "0 30px 80px rgba(13,60,252,0.4)"
 }}
 >
+{/* HEADER */}
 <div style={{ 
 padding: "24px 32px", 
 display: "flex", 
@@ -759,6 +761,7 @@ cursor: "pointer"
 </div>
 </div>
 
+{/* CONTENT */}
 <div style={{ 
 flex: 1, 
 overflowY: "auto", 
@@ -994,6 +997,7 @@ fontFamily: FONT_FAMILY,
 )}
 </div>
 
+{/* FOOTER PAGINATION */}
 <div style={{ 
 padding: "20px 32px", 
 display: "flex", 
@@ -1207,123 +1211,6 @@ Farid Ardiansyah
 )}
 <FaridVerifiedPanel open={showPanel} anchorRect={anchorRect} onClose={() => setShowPanel(false)} />
 </>
-);
-};
-
-// ===== HIGHLIGHT TEMA SECTION (BARU) =====
-const HighlightTemaSection = () => {
-const sectionRef = useRef<HTMLDivElement>(null);
-const titleRef = useRef<HTMLHeadingElement>(null);
-const p1Ref = useRef<HTMLParagraphElement>(null);
-const p2Ref = useRef<HTMLParagraphElement>(null);
-
-useEffect(() => {
-if (!sectionRef.current || !titleRef.current || !p1Ref.current || !p2Ref.current) return;
-const ctx = gsap.context(() => {
-gsap.fromTo(titleRef.current, 
-{ opacity: 0, y: 40 }, 
-{ 
-opacity: 1, 
-y: 0, 
-duration: 1, 
-ease: "power3.out",
-scrollTrigger: { 
-trigger: sectionRef.current, 
-start: "top 80%",
-toggleActions: "play none none reverse"
-}
-}
-);
-gsap.fromTo(p1Ref.current, 
-{ opacity: 0, y: 30 }, 
-{ 
-opacity: 1, 
-y: 0, 
-duration: 0.9, 
-ease: "power3.out",
-delay: 0.2,
-scrollTrigger: { 
-trigger: sectionRef.current, 
-start: "top 75%",
-toggleActions: "play none none reverse"
-}
-}
-);
-gsap.fromTo(p2Ref.current, 
-{ opacity: 0, y: 30 }, 
-{ 
-opacity: 1, 
-y: 0, 
-duration: 0.9, 
-ease: "power3.out",
-delay: 0.4,
-scrollTrigger: { 
-trigger: sectionRef.current, 
-start: "top 70%",
-toggleActions: "play none none reverse"
-}
-}
-);
-}, sectionRef);
-return () => ctx.revert();
-}, []);
-
-return (
-<div 
-ref={sectionRef}
-style={{ 
-padding: "80px 40px 60px 40px", 
-maxWidth: "1600px", 
-margin: "0 auto", 
-width: "100%",
-fontFamily: FONT_FAMILY,
-}}
->
-<h2 
-ref={titleRef}
-style={{
-fontSize: "80px",
-fontWeight: 800,
-color: BLACK,
-letterSpacing: "-0.03em",
-lineHeight: 1.05,
-margin: 0,
-marginBottom: "40px",
-opacity: 0,
-}}
->
-Highlight Tema
-</h2>
-<p 
-ref={p1Ref}
-style={{
-fontSize: "22px",
-fontWeight: 500,
-color: BLACK,
-lineHeight: 1.6,
-margin: 0,
-marginBottom: "28px",
-maxWidth: "1100px",
-opacity: 0,
-}}
->
-Di tengah perkembangan teknologi yang <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>semakin pesat dan tak terbendung</span>, Menuru hadir sebagai platform yang <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>mengutamakan pengalaman pengguna</span> dengan pendekatan yang <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>manusiawi dan inovatif</span>. Kami percaya bahwa setiap interaksi digital seharusnya terasa <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>natural dan bermakna</span>, bukan sekadar transaksi tanpa jiwa yang meninggalkan kesan hambar.
-</p>
-<p 
-ref={p2Ref}
-style={{
-fontSize: "22px",
-fontWeight: 500,
-color: BLACK,
-lineHeight: 1.6,
-margin: 0,
-maxWidth: "1100px",
-opacity: 0,
-}}
->
-Tema utama kami tahun ini adalah <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>"Koneksi yang Autentik"</span> — sebuah komitmen untuk membangun <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>jembatan antara manusia dan teknologi</span> melalui fitur-fitur yang <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>intuitif, aman, dan terpercaya</span>. Dari live chat agent hingga sistem keamanan berlapis, setiap detail dirancang untuk <span style={{ color: FADED, fontWeight: 400, fontStyle: "italic" }}>memberikan ketenangan pikiran</span> bagi seluruh pengguna Menuru di mana pun mereka berada.
-</p>
-</div>
 );
 };
 
@@ -1613,13 +1500,44 @@ linkHref={iconType === "trust" ? "/trust" : iconType === "career" ? "/careers" :
 );
 };
 
+// ===== LEFT NAVBAR - DIPERBAIKI: TAMBAH TEKS FREE UTILITIES DI BAWAH LOGO MENURU =====
 const LeftNavbar = ({ shifted }: { shifted: boolean }) => {
 return (
 <div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", alignItems: "center", gap: "8px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
-<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", marginRight: "16px" }}>
+<div style={{ display: "flex", flexDirection: "column", gap: "2px", marginRight: "16px" }}>
+<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px" }}>
 <img src="/images/gfssa.jpg" alt="Menuru" style={{ height: "60px", width: "auto", maxWidth: "none", objectFit: "contain", display: "block", flexShrink: 0, mixBlendMode: "multiply" }} />
 <span style={{ color: BLUE, fontSize: "60px", fontWeight: 700, letterSpacing: "-0.03em", fontFamily: FONT_FAMILY, lineHeight: 1, whiteSpace: "nowrap" }}>Menuru</span>
 </Link>
+{/* ===== TEKS FREE UTILITIES - 2 BARIS DI BAWAH JUDUL MENURU ===== */}
+<div style={{ 
+display: "flex", 
+flexDirection: "column", 
+gap: "0px", 
+marginLeft: "72px",
+marginTop: "-4px",
+fontFamily: FONT_FAMILY,
+}}>
+<div style={{ 
+fontSize: "13px", 
+fontWeight: 500, 
+color: BLACK, 
+letterSpacing: "0.01em",
+lineHeight: 1.3,
+}}>
+Free utilities
+</div>
+<div style={{ 
+fontSize: "13px", 
+fontWeight: 400, 
+color: "rgba(0,0,0,0.45)",
+letterSpacing: "0.01em",
+lineHeight: 1.3,
+}}>
+for everyone, everywhere
+</div>
+</div>
+</div>
 <NavbarButton label="Teams" panelTitle="Trust" panelDescription="Your security and privacy are our top priorities with end-to-end encryption." panelImage="/images/p0l.jpg" panelRightTitle="Why Trust Us" panelRightDescription="Our systems are monitored 24/7 to protect your data." iconType="trust" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton label="Individual" panelTitle="Careers" panelDescription="Join our team and build a meaningful career in a supportive environment." panelImage="/images/xxz.jpg" panelRightTitle="Life at Menuru" panelRightDescription="A collaborative, flexible work culture with plenty of opportunities to grow together." iconType="career" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton 
@@ -3311,7 +3229,7 @@ return (
 <span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
 {appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
 </span>
-<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
+<StabiloBadge label={meta.label} bg={meta.bg} text={meta.text} border={meta.border} size="sm" />
 </div>
 )}
 <button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -4411,8 +4329,6 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
-{/* ===== HIGHLIGHT TEMA SECTION (BARU) - DI BAWAH JUDUL MENURU ===== */}
-<HighlightTemaSection />
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
 {!isAdmin && showBannedAppealSection && bannedAppealTicket && (
