@@ -405,6 +405,8 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
+
+// ===== ICON PESAN SVG =====
 const MessageIcon = ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
 <path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -601,7 +603,7 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== DATA PESAN SISTEM (NATAL 2026 & TAHUN BARU 2027) =====
+// ===== DATA PESAN SISTEM =====
 interface SystemMessage {
 id: number;
 title: string;
@@ -640,7 +642,6 @@ datePosted: "20 Desember 2026",
 const SystemMessagesPanel = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
 const [currentPage, setCurrentPage] = useState<1 | 2>(1);
 const panelRef = useRef<HTMLDivElement>(null);
-const overlayRef = useRef<HTMLDivElement>(null);
 
 useEffect(() => {
 if (open && panelRef.current) {
@@ -671,7 +672,6 @@ onClose();
 return (
 <>
 <div 
-ref={overlayRef}
 onClick={handleClose}
 style={{ 
 position: "fixed", 
@@ -703,7 +703,6 @@ overflow: "hidden",
 boxShadow: "0 30px 80px rgba(13,60,252,0.4)"
 }}
 >
-{/* HEADER */}
 <div style={{ 
 padding: "24px 32px", 
 display: "flex", 
@@ -761,7 +760,6 @@ cursor: "pointer"
 </div>
 </div>
 
-{/* CONTENT */}
 <div style={{ 
 flex: 1, 
 overflowY: "auto", 
@@ -997,7 +995,6 @@ fontFamily: FONT_FAMILY,
 )}
 </div>
 
-{/* FOOTER PAGINATION */}
 <div style={{ 
 padding: "20px 32px", 
 display: "flex", 
@@ -1500,44 +1497,49 @@ linkHref={iconType === "trust" ? "/trust" : iconType === "career" ? "/careers" :
 );
 };
 
-// ===== LEFT NAVBAR - DIPERBAIKI: TAMBAH TEKS FREE UTILITIES DI BAWAH LOGO MENURU =====
+// ===== LEFT NAVBAR - DENGAN TEKS FREE UTILITIES =====
 const LeftNavbar = ({ shifted }: { shifted: boolean }) => {
 return (
-<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", alignItems: "center", gap: "8px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
-<div style={{ display: "flex", flexDirection: "column", gap: "2px", marginRight: "16px" }}>
-<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px" }}>
+<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", flexDirection: "column", gap: "8px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
+<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", marginRight: "16px" }}>
 <img src="/images/gfssa.jpg" alt="Menuru" style={{ height: "60px", width: "auto", maxWidth: "none", objectFit: "contain", display: "block", flexShrink: 0, mixBlendMode: "multiply" }} />
 <span style={{ color: BLUE, fontSize: "60px", fontWeight: 700, letterSpacing: "-0.03em", fontFamily: FONT_FAMILY, lineHeight: 1, whiteSpace: "nowrap" }}>Menuru</span>
 </Link>
-{/* ===== TEKS FREE UTILITIES - 2 BARIS DI BAWAH JUDUL MENURU ===== */}
+
+{/* ===== BARU: TEKS FREE UTILITIES DI BAWAH LOGO MENURU ===== */}
 <div style={{ 
 display: "flex", 
 flexDirection: "column", 
-gap: "0px", 
-marginLeft: "72px",
-marginTop: "-4px",
+marginTop: "12px",
+marginBottom: "16px",
+paddingLeft: "2px",
+lineHeight: 0.92,
+}}>
+<div style={{
+fontSize: "90px",
+fontWeight: 400,
+color: BLACK,
+letterSpacing: "-0.04em",
 fontFamily: FONT_FAMILY,
+whiteSpace: "nowrap",
+lineHeight: 0.92,
 }}>
-<div style={{ 
-fontSize: "13px", 
-fontWeight: 500, 
-color: BLACK, 
-letterSpacing: "0.01em",
-lineHeight: 1.3,
+Free Utilities
+</div>
+<div style={{
+fontSize: "90px",
+fontWeight: 400,
+color: BLACK,
+opacity: 0.32,
+letterSpacing: "-0.04em",
+fontFamily: FONT_FAMILY,
+whiteSpace: "nowrap",
+lineHeight: 0.92,
 }}>
-Free utilities
-</div>
-<div style={{ 
-fontSize: "13px", 
-fontWeight: 400, 
-color: "rgba(0,0,0,0.45)",
-letterSpacing: "0.01em",
-lineHeight: 1.3,
-}}>
-for everyone, everywhere
+for Everyone
 </div>
 </div>
-</div>
+
 <NavbarButton label="Teams" panelTitle="Trust" panelDescription="Your security and privacy are our top priorities with end-to-end encryption." panelImage="/images/p0l.jpg" panelRightTitle="Why Trust Us" panelRightDescription="Our systems are monitored 24/7 to protect your data." iconType="trust" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton label="Individual" panelTitle="Careers" panelDescription="Join our team and build a meaningful career in a supportive environment." panelImage="/images/xxz.jpg" panelRightTitle="Life at Menuru" panelRightDescription="A collaborative, flexible work culture with plenty of opportunities to grow together." iconType="career" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton 
@@ -3229,7 +3231,7 @@ return (
 <span style={{ fontSize: 13, color: WHITE, fontWeight: 700, fontFamily: FONT_FAMILY }}>
 {appealStatus === "resolved" ? "Banding telah diterima & selesai" : appealStatus === "closed" ? "Banding telah ditolak" : "Banding sedang diproses"}
 </span>
-<StabiloBadge label={meta.label} bg={meta.bg} text={meta.text} border={meta.border} size="sm" />
+<StabiloBadge label={meta.label} bg={WHITE} text={BLUE} border={WHITE} size="sm" />
 </div>
 )}
 <button onClick={onAppeal} style={{ alignSelf: "flex-start", padding: "10px 18px", backgroundColor: WHITE, color: BLUE, border: `1.5px solid ${WHITE}`, borderRadius: "8px", fontSize: "13px", fontWeight: 800, cursor: "pointer", fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", display: "inline-flex", alignItems: "center", gap: "8px" }}>
@@ -3805,7 +3807,6 @@ const renderSearchBar = () => (
 </div>
 );
 
-// ===== RENDER CHATBOT MODE =====
 const renderChatbotMode = () => {
 const effUser = getEffectiveUser();
   
