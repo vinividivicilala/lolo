@@ -405,8 +405,6 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
-
-// ===== ICON PESAN SVG =====
 const MessageIcon = ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
 <path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -603,7 +601,7 @@ const random = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
 return `#TICKET-${yy}${mm}${dd}-${hh}${min}-${random}`;
 };
 
-// ===== DATA PESAN SISTEM =====
+// ===== DATA PESAN SISTEM (NATAL 2026 & TAHUN BARU 2027) =====
 interface SystemMessage {
 id: number;
 title: string;
@@ -1078,6 +1076,106 @@ Halaman 2
 );
 };
 
+// ===== HERO SECTION - LOGO MENURU + TAGLINE (BARU) =====
+const HeroTaglineSection = () => {
+const sectionRef = useRef<HTMLDivElement>(null);
+const titleRef = useRef<HTMLDivElement>(null);
+const taglineRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+if (!sectionRef.current || !titleRef.current || !taglineRef.current) return;
+const ctx = gsap.context(() => {
+gsap.fromTo(titleRef.current, 
+{ opacity: 0, y: 40 }, 
+{ opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }
+);
+gsap.fromTo(taglineRef.current, 
+{ opacity: 0, y: 50 }, 
+{ opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.2 }
+);
+}, sectionRef);
+return () => ctx.revert();
+}, []);
+
+return (
+<div 
+ref={sectionRef}
+style={{ 
+padding: "80px 40px 40px 40px", 
+maxWidth: "1600px", 
+margin: "0 auto", 
+width: "100%",
+}}
+>
+{/* Logo Menuru */}
+<div 
+ref={titleRef}
+style={{ 
+display: "flex", 
+alignItems: "center", 
+gap: "20px",
+marginBottom: "50px"
+}}
+>
+<img 
+src="/images/gfssa.jpg" 
+alt="Menuru" 
+style={{ 
+height: "90px", 
+width: "auto", 
+maxWidth: "none", 
+objectFit: "contain", 
+display: "block", 
+mixBlendMode: "multiply" 
+}} 
+/>
+<span style={{ 
+color: BLUE, 
+fontSize: "90px", 
+fontWeight: 700, 
+letterSpacing: "-0.03em", 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1, 
+whiteSpace: "nowrap" 
+}}>Menuru</span>
+</div>
+
+{/* 2 Baris Teks tentang Free Utilities */}
+<div 
+ref={taglineRef}
+style={{ 
+fontSize: "90px", 
+fontWeight: 300, 
+color: BLACK, 
+fontFamily: FONT_FAMILY, 
+lineHeight: 1.15,
+letterSpacing: "-0.025em",
+maxWidth: "1400px",
+}}
+>
+<span>Free utilities </span>
+<span style={{ 
+backgroundColor: LIME, 
+padding: "2px 14px", 
+color: "rgba(0,0,0,0.4)",
+borderRadius: "6px",
+fontWeight: 300,
+}}>for everyone</span>
+<br />
+<span>Built with </span>
+<span style={{ 
+backgroundColor: LIME, 
+padding: "2px 14px", 
+color: "rgba(0,0,0,0.4)",
+borderRadius: "6px",
+fontWeight: 300,
+}}>love</span>
+<span> by Menuru team</span>
+</div>
+</div>
+);
+};
+
 // ===== FARID VERIFIED PANEL =====
 const FaridVerifiedPanel = ({ open, anchorRect, onClose }: { open: boolean; anchorRect: DOMRect | null; onClose: () => void; }) => {
 const [phase, setPhase] = useState<"loading" | "expand" | "fullpage">("loading");
@@ -1497,49 +1595,13 @@ linkHref={iconType === "trust" ? "/trust" : iconType === "career" ? "/careers" :
 );
 };
 
-// ===== LEFT NAVBAR - DENGAN TEKS FREE UTILITIES =====
 const LeftNavbar = ({ shifted }: { shifted: boolean }) => {
 return (
-<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", flexDirection: "column", gap: "8px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
+<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", alignItems: "center", gap: "8px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
 <Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", marginRight: "16px" }}>
 <img src="/images/gfssa.jpg" alt="Menuru" style={{ height: "60px", width: "auto", maxWidth: "none", objectFit: "contain", display: "block", flexShrink: 0, mixBlendMode: "multiply" }} />
 <span style={{ color: BLUE, fontSize: "60px", fontWeight: 700, letterSpacing: "-0.03em", fontFamily: FONT_FAMILY, lineHeight: 1, whiteSpace: "nowrap" }}>Menuru</span>
 </Link>
-
-{/* ===== BARU: TEKS FREE UTILITIES DI BAWAH LOGO MENURU ===== */}
-<div style={{ 
-display: "flex", 
-flexDirection: "column", 
-marginTop: "12px",
-marginBottom: "16px",
-paddingLeft: "2px",
-lineHeight: 0.92,
-}}>
-<div style={{
-fontSize: "90px",
-fontWeight: 400,
-color: BLACK,
-letterSpacing: "-0.04em",
-fontFamily: FONT_FAMILY,
-whiteSpace: "nowrap",
-lineHeight: 0.92,
-}}>
-Free Utilities
-</div>
-<div style={{
-fontSize: "90px",
-fontWeight: 400,
-color: BLACK,
-opacity: 0.32,
-letterSpacing: "-0.04em",
-fontFamily: FONT_FAMILY,
-whiteSpace: "nowrap",
-lineHeight: 0.92,
-}}>
-for Everyone
-</div>
-</div>
-
 <NavbarButton label="Teams" panelTitle="Trust" panelDescription="Your security and privacy are our top priorities with end-to-end encryption." panelImage="/images/p0l.jpg" panelRightTitle="Why Trust Us" panelRightDescription="Our systems are monitored 24/7 to protect your data." iconType="trust" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton label="Individual" panelTitle="Careers" panelDescription="Join our team and build a meaningful career in a supportive environment." panelImage="/images/xxz.jpg" panelRightTitle="Life at Menuru" panelRightDescription="A collaborative, flexible work culture with plenty of opportunities to grow together." iconType="career" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton 
@@ -3807,6 +3869,7 @@ const renderSearchBar = () => (
 </div>
 );
 
+// ===== RENDER CHATBOT MODE =====
 const renderChatbotMode = () => {
 const effUser = getEffectiveUser();
   
@@ -4329,6 +4392,9 @@ setTimeout(() => { const el = document.getElementById("banned-appeal-section"); 
 <RightNavbar user={user} auth={auth} db={db} onOpenDashboard={() => setShowDashboard(true)} />
 <div style={{ marginTop: "44px" }}><div style={{ paddingTop: "120px" }} /></div>
 <div style={{ position: "relative", zIndex: 1, flex: "1 0 auto", backgroundColor: WHITE }}>
+{/* ===== HERO SECTION - LOGO MENURU + TAGLINE (BARU) ===== */}
+<HeroTaglineSection />
+
 <div style={{ padding: "0 40px", maxWidth: "1600px", margin: "0 auto", width: "100%" }}>
 <LiveChatAgent user={user} isAdmin={isAdmin} db={db} auth={auth} onOpenAppealChat={(t: AppealTicket) => { setAdminAppealTicket(t); setShowAdminAppealSection(true); }} onOpenBannedAppealChat={(t: AppealTicket) => { setBannedAppealTicket(t); setShowBannedAppealSection(true); }} />
 {isAdmin && showAdminAppealSection && adminAppealTicket && <div style={{ marginTop: "30px", height: "600px" }}><div style={{ fontSize: "13px", fontWeight: 800, color: BLUE, fontFamily: FONT_FAMILY, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: "12px" }}>Chat Ajukan Banding</div><AppealChatRoom user={user} isAdmin={true} db={db} appealTicket={adminAppealTicket} onClose={() => { setShowAdminAppealSection(false); setAdminAppealTicket(null); }} /></div>}
@@ -4352,17 +4418,4 @@ body::-webkit-scrollbar { display: none !important; width: 0 !important; height:
 .split-char-livechat { display: inline-block; will-change: transform, opacity, filter; }
 .footer-menuru-char { display: inline-block; will-change: transform, opacity; color: #ffffff !important; transform-origin: 50% 100%; }
 .chat-messages-container::-webkit-scrollbar, .chat-list-container::-webkit-scrollbar, .chat-list-container > div::-webkit-scrollbar, .online-panel-container::-webkit-scrollbar, .online-panel-container > div::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
-.chat-messages-container, .chat-list-container, .chat-list-container > div, .online-panel-container, .online-panel-container > div { scrollbar-width: none !important; -ms-overflow-style: none !important; }
-@keyframes blinking-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.75); } }
-@keyframes verifiedPop { 0% { transform: scale(0.3) rotate(-25deg); opacity: 0; } 20% { transform: scale(1) rotate(0deg); opacity: 1; } 40% { transform: scale(1.12) rotate(0deg); } 60% { transform: scale(1) rotate(0deg); } 80% { transform: scale(1.18) rotate(0deg); } 100% { transform: scale(1) rotate(0deg); } }
-@keyframes drawCheck { 0% { stroke-dashoffset: 100; opacity: 0; } 100% { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes statusPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.35); } }
-.footer-gallery-row { gap: 12px !important; }
-.footer-gallery-item img { mix-blend-mode: screen !important; }
-@media (max-width: 1024px) { .footer-gallery-row { gap: 10px !important; } .footer-gallery-item { height: clamp(140px, 24vw, 280px) !important; } }
-@media (max-width: 768px) { .footer-gallery-row { gap: 8px !important; grid-template-columns: repeat(4, 1fr) !important; } .footer-gallery-item { height: clamp(120px, 28vw, 200px) !important; } }
-@media (max-width: 480px) { .footer-gallery-row { gap: 6px !important; grid-template-columns: repeat(3, 1fr) !important; } .footer-gallery-item { height: clamp(100px, 30vw, 160px) !important; } }
-`}</style>
-</>
-);
-}
+.chat-messages-container, .chat-list-container, .chat-list-container > div, .online-panel-container, .
