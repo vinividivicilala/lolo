@@ -273,6 +273,7 @@ const LIME = "#E3FB96";
 const GREEN = "#4ADE80";
 const MINT = "#00E3AA";
 const RED = "#DC2626";
+const FADED = "#9ca3af";
 const STORE_LINK = "https://apps.microsoft.com/detail/9nv1fg4b6xvn?hl=id-ID&gl=ID";
 const FARID_LINK = "https://farid-ardiansyah.netlify.app/";
 const SECURITY_ISSUER = "Menuru Security Center";
@@ -405,6 +406,8 @@ const ToggleChatbotIcon = ({ size = 18, color = "currentColor" }: { size?: numbe
 <path d="M9 7H15M9 10H13" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
 </svg>
 );
+
+// ===== ICON PESAN SVG =====
 const MessageIcon = ({ size = 18, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
 <path d="M21 15C21 15.5304 20.7893 16.0391 20.4142 16.4142C20.0391 16.7893 19.5304 17 19 17H7L3 21V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H19C19.5304 3 20.0391 3.21071 20.4142 3.58579C20.7893 3.96086 21 4.46957 21 5V15Z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -607,6 +610,7 @@ id: number;
 title: string;
 description: string;
 author: string;
+authorVerified: boolean;
 teams: string;
 category: string;
 note: string;
@@ -619,20 +623,22 @@ id: 1,
 title: "Selamat Hari Natal 2026",
 description: "Merayakan kelahiran Sang Juru Selamat dengan penuh sukacita, kasih, dan harapan baru. Semoga damai Natal menyertai setiap langkah kita bersama keluarga dan orang-orang tercinta.",
 author: "Farid Ardiansyah",
+authorVerified: true,
 teams: "Menuru Creative Team",
 category: "Holiday Announcement",
 note: "Pesan resmi dari Founder & Developer Menuru",
-datePosted: "20 Desember 2026",
+datePosted: "27 Desember 2026",
 },
 {
 id: 2,
 title: "Selamat Tahun Baru 2027",
 description: "Menyambut tahun baru dengan semangat baru, tujuan baru, dan harapan baru. Mari kita tutup tahun 2026 dengan pencapaian terbaik dan awali 2027 dengan langkah penuh optimisme bersama Menuru.",
 author: "Farid Ardiansyah",
+authorVerified: true,
 teams: "Menuru Creative Team",
 category: "New Year Announcement",
 note: "Pesan resmi dari Founder & Developer Menuru",
-datePosted: "20 Desember 2026",
+datePosted: "27 Desember 2026",
 },
 ];
 
@@ -769,6 +775,7 @@ padding: "32px",
 backgroundColor: BLUE
 }}>
 {currentPage === 1 ? (
+/* ===== HALAMAN 1: 2 JUDUL ===== */
 <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
 <div style={{ 
 fontSize: "14px", 
@@ -839,6 +846,7 @@ opacity: 0.7,
 ))}
 </div>
 ) : (
+/* ===== HALAMAN 2: DETAIL LENGKAP ===== */
 <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
 <div style={{ 
 fontSize: "14px", 
@@ -865,6 +873,7 @@ backgroundColor: WHITE,
 borderRadius: "14px",
 padding: "32px",
 }}>
+{/* JUDUL */}
 <div style={{
 fontSize: "50px",
 fontWeight: 800,
@@ -878,6 +887,7 @@ marginBottom: "20px",
 {msg.title}
 </div>
 
+{/* DESKRIPSI */}
 <div style={{
 fontSize: "50px",
 fontWeight: 500,
@@ -891,6 +901,7 @@ opacity: 0.9,
 {msg.description}
 </div>
 
+{/* META INFO */}
 <div style={{
 display: "flex",
 flexDirection: "column",
@@ -898,6 +909,7 @@ gap: "12px",
 paddingTop: "24px",
 borderTop: `2px solid ${BLUE}20`,
 }}>
+{/* AUTHOR DENGAN VERIFIED BADGE */}
 <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
 <span style={{
 fontSize: "13px",
@@ -916,8 +928,12 @@ fontSize: "16px",
 fontWeight: 700,
 color: BLUE,
 fontFamily: FONT_FAMILY,
+display: "inline-flex",
+alignItems: "center",
+gap: "6px",
 }}>
 {msg.author}
+{msg.authorVerified && <VerifiedSeal size={18} variant="blue-on-white" />}
 </span>
 </div>
 
@@ -1500,52 +1516,29 @@ linkHref={iconType === "trust" ? "/trust" : iconType === "career" ? "/careers" :
 );
 };
 
-// ===== LEFT NAVBAR - DENGAN TEKS FREE UTILITIES DI BAWAH LOGO MENURU =====
+// ===== LEFT NAVBAR - DENGAN FREE UTILITIES TEXT DI BAWAH LOGO =====
 const LeftNavbar = ({ shifted }: { shifted: boolean }) => {
 return (
-<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "16px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
-{/* LOGO + JUDUL MENURU */}
-<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", marginRight: "16px" }}>
+<div style={{ 
+position: "fixed", 
+top: "64px", 
+left: shifted ? "340px" : "60px", 
+zIndex: 9000, 
+fontFamily: FONT_FAMILY, 
+transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", 
+willChange: "left" 
+}}>
+{/* ROW 1: Logo Menuru + Navbar Buttons (Teams, Individual, Resources) di samping */}
+<div style={{ 
+display: "flex", 
+alignItems: "center", 
+gap: "16px" 
+}}>
+<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px" }}>
 <img src="/images/gfssa.jpg" alt="Menuru" style={{ height: "60px", width: "auto", maxWidth: "none", objectFit: "contain", display: "block", flexShrink: 0, mixBlendMode: "multiply" }} />
 <span style={{ color: BLUE, fontSize: "60px", fontWeight: 700, letterSpacing: "-0.03em", fontFamily: FONT_FAMILY, lineHeight: 1, whiteSpace: "nowrap" }}>Menuru</span>
 </Link>
-
-{/* ===== TEKS FREE UTILITIES - 2 BARIS, 90PX, TIDAK TEBAL, HIGHLIGHT PUDAR ===== */}
-<div style={{ 
-display: "flex", 
-flexDirection: "column", 
-gap: "0px", 
-marginLeft: "0px",
-lineHeight: 0.95,
-}}>
-{/* BARIS 1 */}
-<div style={{ 
-fontSize: "90px", 
-fontWeight: 400, 
-color: BLACK, 
-fontFamily: FONT_FAMILY, 
-letterSpacing: "-0.03em", 
-whiteSpace: "nowrap",
-lineHeight: 1,
-}}>
-Free utilities <span style={{ color: BLACK, opacity: 0.35, fontWeight: 400 }}>for creators</span>
-</div>
-{/* BARIS 2 */}
-<div style={{ 
-fontSize: "90px", 
-fontWeight: 400, 
-color: BLACK, 
-fontFamily: FONT_FAMILY, 
-letterSpacing: "-0.03em", 
-whiteSpace: "nowrap",
-lineHeight: 1,
-}}>
-<span style={{ color: BLACK, opacity: 0.35, fontWeight: 400 }}>and </span>teams<span style={{ color: BLACK, opacity: 0.35, fontWeight: 400 }}> worldwide</span>
-</div>
-</div>
-
-{/* NAVBAR BUTTONS */}
-<div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px" }}>
+<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
 <NavbarButton label="Teams" panelTitle="Trust" panelDescription="Your security and privacy are our top priorities with end-to-end encryption." panelImage="/images/p0l.jpg" panelRightTitle="Why Trust Us" panelRightDescription="Our systems are monitored 24/7 to protect your data." iconType="trust" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton label="Individual" panelTitle="Careers" panelDescription="Join our team and build a meaningful career in a supportive environment." panelImage="/images/xxz.jpg" panelRightTitle="Life at Menuru" panelRightDescription="A collaborative, flexible work culture with plenty of opportunities to grow together." iconType="career" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton 
@@ -1572,6 +1565,35 @@ titleTextColor="#ffffff"
 descriptionTextColor="rgba(255,255,255,0.92)" 
 isResources={true} 
 />
+</div>
+</div>
+
+{/* ROW 2: Free Utilities text di bawah logo Menuru (bukan di bawah navbar buttons) */}
+<div style={{ 
+marginTop: "-8px",
+marginLeft: "0px",
+lineHeight: 0.92,
+}}>
+<div style={{ 
+fontSize: "90px", 
+fontWeight: 300, 
+color: BLACK, 
+letterSpacing: "-0.04em", 
+fontFamily: FONT_FAMILY, 
+whiteSpace: "nowrap",
+}}>
+Free <span style={{ color: FADED, fontWeight: 300 }}>Utilities</span>
+</div>
+<div style={{ 
+fontSize: "90px", 
+fontWeight: 300, 
+color: BLACK, 
+letterSpacing: "-0.04em", 
+fontFamily: FONT_FAMILY, 
+whiteSpace: "nowrap",
+}}>
+<span style={{ color: FADED, fontWeight: 300 }}>for</span> Everyone
+</div>
 </div>
 </div>
 );
@@ -1662,7 +1684,7 @@ return (
 </div>
 </div>
 <p style={{ margin: 0, color: WHITE, fontSize: "14px", lineHeight: 1.6, opacity: 0.95 }}>
-Google Authenticator menambahkan lapisan keamanan ekstra dengan kode 6 digit yang berubah setiap 30 detik.
+Google Authenticator menambahkan lapisan keamanan ekstra dengan kode 6 digit yang berubah setiap 30 detik. Setup dilakukan <strong>sekali saja</strong>; setelah aktif, secret tidak bisa diganti tanpa menonaktifkan terlebih dahulu.
 </p>
 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "8px" }}>
 {!enabled ? (
@@ -1938,7 +1960,7 @@ return (
 </div>
 </div>
 <p style={{ margin: 0, color: WHITE, fontSize: "14px", lineHeight: 1.6, opacity: 0.95 }}>
-Passkey menggunakan standar WebAuthn: fingerprint, Face ID, Windows Hello, PIN perangkat, atau security key USB.
+Passkey menggunakan standar WebAuthn: fingerprint, Face ID, Windows Hello, PIN perangkat, atau security key USB. Data kriptografi tersimpan di perangkat Anda, tidak pernah dikirim ke server.
 </p>
 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
 {!webAuthnSupported && <span style={{ padding: "6px 12px", backgroundColor: "#fef3c7", color: "#92400e", borderRadius: "8px", fontSize: "12px", fontWeight: 700 }}>Browser tidak mendukung WebAuthn</span>}
