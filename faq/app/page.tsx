@@ -273,7 +273,6 @@ const LIME = "#E3FB96";
 const GREEN = "#4ADE80";
 const MINT = "#00E3AA";
 const RED = "#DC2626";
-const FADED = "#9ca3af";
 const STORE_LINK = "https://apps.microsoft.com/detail/9nv1fg4b6xvn?hl=id-ID&gl=ID";
 const FARID_LINK = "https://farid-ardiansyah.netlify.app/";
 const SECURITY_ISSUER = "Menuru Security Center";
@@ -304,6 +303,9 @@ const NorthEastArrow = ({ size = 20, color = "currentColor" }: { size?: number; 
 );
 const ChevronLeftIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const ChevronRightIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 const LogoutIcon = ({ size = 20, color = "currentColor" }: { size?: number; color?: string }) => (
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none"><path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M16 17L21 12L16 7" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /><path d="M21 12H9" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -610,7 +612,6 @@ id: number;
 title: string;
 description: string;
 author: string;
-authorVerified: boolean;
 teams: string;
 category: string;
 note: string;
@@ -623,185 +624,144 @@ id: 1,
 title: "Selamat Hari Natal 2026",
 description: "Merayakan kelahiran Sang Juru Selamat dengan penuh sukacita, kasih, dan harapan baru. Semoga damai Natal menyertai setiap langkah kita bersama keluarga dan orang-orang tercinta.",
 author: "Farid Ardiansyah",
-authorVerified: true,
 teams: "Menuru Creative Team",
 category: "Holiday Announcement",
 note: "Pesan resmi dari Founder & Developer Menuru",
-datePosted: "27 Desember 2026",
+datePosted: "20 Desember 2026",
 },
 {
 id: 2,
 title: "Selamat Tahun Baru 2027",
 description: "Menyambut tahun baru dengan semangat baru, tujuan baru, dan harapan baru. Mari kita tutup tahun 2026 dengan pencapaian terbaik dan awali 2027 dengan langkah penuh optimisme bersama Menuru.",
 author: "Farid Ardiansyah",
-authorVerified: true,
 teams: "Menuru Creative Team",
 category: "New Year Announcement",
 note: "Pesan resmi dari Founder & Developer Menuru",
-datePosted: "27 Desember 2026",
+datePosted: "20 Desember 2026",
 },
 ];
 
-// ===== SYSTEM MESSAGES PANEL =====
-const SystemMessagesPanel = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-const [currentPage, setCurrentPage] = useState<1 | 2>(1);
+// ===== SYSTEM MESSAGES INLINE (bukan modal) - PERBAIKAN DESIGN =====
+const SystemMessagesInline = () => {
+const [currentIndex, setCurrentIndex] = useState(0);
 const panelRef = useRef<HTMLDivElement>(null);
-const overlayRef = useRef<HTMLDivElement>(null);
+const currentMsg = SYSTEM_MESSAGES[currentIndex];
 
 useEffect(() => {
-if (open && panelRef.current) {
+if (panelRef.current) {
 gsap.fromTo(panelRef.current, 
-{ opacity: 0, y: 40, scale: 0.95 }, 
-{ opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }
+{ opacity: 0, y: 20 }, 
+{ opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }
 );
 }
-}, [open]);
+}, [currentIndex]);
 
-useEffect(() => {
-if (!open) setCurrentPage(1);
-}, [open]);
+const handlePrev = () => {
+setCurrentIndex((prev) => (prev === 0 ? SYSTEM_MESSAGES.length - 1 : prev - 1));
+};
 
-if (!open) return null;
-
-const handleClose = () => {
-if (panelRef.current) {
-gsap.to(panelRef.current, { 
-opacity: 0, y: 30, scale: 0.95, duration: 0.3, ease: "power2.in",
-onComplete: onClose
-});
-} else {
-onClose();
-}
+const handleNext = () => {
+setCurrentIndex((prev) => (prev === SYSTEM_MESSAGES.length - 1 ? 0 : prev + 1));
 };
 
 return (
-<>
-<div 
-ref={overlayRef}
-onClick={handleClose}
-style={{ 
-position: "fixed", 
-inset: 0, 
-zIndex: 9997, 
-background: "rgba(0,0,0,0.5)", 
-pointerEvents: "auto",
-backdropFilter: "blur(4px)"
-}} 
-/>
-<div 
-ref={panelRef}
-style={{ 
-position: "fixed", 
-top: "50%", 
-left: "50%", 
-transform: "translate(-50%, -50%)",
-width: "90%",
-maxWidth: "900px",
-maxHeight: "85vh",
-backgroundColor: BLUE, 
-borderRadius: "24px", 
-zIndex: 9998, 
-display: "flex", 
-flexDirection: "column", 
-fontFamily: FONT_FAMILY, 
-color: WHITE, 
-overflow: "hidden",
-boxShadow: "0 30px 80px rgba(13,60,252,0.4)"
-}}
->
-{/* HEADER */}
 <div style={{ 
-padding: "24px 32px", 
+width: "100%", 
+marginTop: "40px",
+marginBottom: "40px",
+}}>
+{/* HEADER SECTION */}
+<div style={{ 
 display: "flex", 
 alignItems: "center", 
-justifyContent: "space-between", 
-flexShrink: 0,
-borderBottom: "1px solid rgba(255,255,255,0.15)"
+justifyContent: "space-between",
+marginBottom: "24px",
 }}>
 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
 <div style={{ 
-width: "44px", 
-height: "44px", 
-borderRadius: "12px", 
-backgroundColor: WHITE, 
+width: "52px", 
+height: "52px", 
+borderRadius: "14px", 
+backgroundColor: BLUE, 
 display: "flex", 
 alignItems: "center", 
-justifyContent: "center" 
+justifyContent: "center",
+boxShadow: "0 8px 24px rgba(13,60,252,0.25)"
 }}>
-<MessageIcon size={24} color={BLUE} />
+<MessageIcon size={28} color={WHITE} />
 </div>
 <div>
-<div style={{ fontSize: "20px", fontWeight: 800, color: WHITE, letterSpacing: "-0.02em" }}>Pesan Sistem</div>
-<div style={{ fontSize: "12px", color: "rgba(255,255,255,0.8)", fontWeight: 600 }}>Pengumuman Resmi Menuru</div>
-</div>
-</div>
-<div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
 <div style={{ 
-padding: "6px 14px", 
-backgroundColor: WHITE, 
+fontSize: "24px", 
+fontWeight: 800, 
 color: BLUE, 
-borderRadius: "8px", 
-fontSize: "12px", 
-fontWeight: 800,
-letterSpacing: "0.5px"
+letterSpacing: "-0.02em",
+fontFamily: FONT_FAMILY,
+margin: 0,
+}}>Pesan Sistem</div>
+<div style={{ 
+fontSize: "13px", 
+color: "#666", 
+fontWeight: 600,
+fontFamily: FONT_FAMILY,
 }}>
-{currentPage} / 2
+Pengumuman Resmi Menuru • {SYSTEM_MESSAGES.length} pesan
 </div>
-<button 
-onClick={handleClose}
-style={{ 
-background: WHITE, 
-border: "none", 
-color: BLUE, 
-borderRadius: "50%", 
-width: "40px", 
-height: "40px", 
+</div>
+</div>
+<div style={{ 
 display: "flex", 
 alignItems: "center", 
-justifyContent: "center", 
-cursor: "pointer" 
-}}
->
-<PlusIcon size={22} color={BLUE} />
-</button>
+gap: "8px",
+}}>
+<span style={{
+fontSize: "12px",
+fontWeight: 700,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+padding: "6px 12px",
+backgroundColor: LIME,
+borderRadius: "6px",
+border: `1.5px solid ${LIME}`,
+}}>
+{currentIndex + 1} / {SYSTEM_MESSAGES.length}
+</span>
 </div>
 </div>
 
-{/* CONTENT */}
-<div style={{ 
-flex: 1, 
-overflowY: "auto", 
-padding: "32px",
-backgroundColor: BLUE
-}}>
-{currentPage === 1 ? (
-/* ===== HALAMAN 1: 2 JUDUL ===== */
-<div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-<div style={{ 
-fontSize: "14px", 
-fontWeight: 700, 
-color: "rgba(255,255,255,0.85)", 
-letterSpacing: "1px",
-textTransform: "uppercase",
-marginBottom: "8px"
-}}>
-Daftar Pengumuman ({SYSTEM_MESSAGES.length})
-</div>
-
-{SYSTEM_MESSAGES.map((msg) => (
-<div 
-key={msg.id}
-style={{ 
+{/* SINGLE MESSAGE CARD - 1 judul = 1 halaman */}
+<div ref={panelRef} style={{
+width: "100%",
 backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}
->
+borderRadius: "24px",
+padding: "10px",
+boxShadow: "0 20px 60px rgba(13,60,252,0.25)",
+}}>
 <div style={{
 backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "28px 32px",
+borderRadius: "18px",
+padding: "40px 44px",
 }}>
+{/* COUNTER NOMOR + JUDUL */}
+<div style={{ 
+display: "flex", 
+alignItems: "flex-start", 
+gap: "20px",
+marginBottom: "28px",
+}}>
+<div style={{
+fontSize: "72px",
+fontWeight: 800,
+color: BLUE,
+lineHeight: 1,
+fontFamily: FONT_FAMILY,
+letterSpacing: "-0.04em",
+opacity: 0.15,
+flexShrink: 0,
+}}>
+{String(currentMsg.id).padStart(2, "0")}
+</div>
+<div style={{ flex: 1 }}>
 <div style={{
 fontSize: "50px",
 fontWeight: 800,
@@ -811,10 +771,10 @@ lineHeight: 1.05,
 margin: 0,
 fontFamily: FONT_FAMILY,
 }}>
-{msg.title}
+{currentMsg.title}
 </div>
 <div style={{
-marginTop: "16px",
+marginTop: "14px",
 display: "flex",
 gap: "8px",
 flexWrap: "wrap",
@@ -825,66 +785,16 @@ fontSize: "11px",
 fontWeight: 800,
 color: WHITE,
 backgroundColor: BLUE,
-padding: "4px 10px",
+padding: "5px 12px",
 borderRadius: "6px",
 letterSpacing: "0.5px",
 textTransform: "uppercase",
-}}>
-{msg.category}
-</span>
-<span style={{
-fontSize: "11px",
-fontWeight: 700,
-color: BLUE,
-opacity: 0.7,
-}}>
-{msg.datePosted}
-</span>
-</div>
-</div>
-</div>
-))}
-</div>
-) : (
-/* ===== HALAMAN 2: DETAIL LENGKAP ===== */
-<div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
-<div style={{ 
-fontSize: "14px", 
-fontWeight: 700, 
-color: "rgba(255,255,255,0.85)", 
-letterSpacing: "1px",
-textTransform: "uppercase",
-marginBottom: "8px"
-}}>
-Detail Pengumuman
-</div>
-
-{SYSTEM_MESSAGES.map((msg) => (
-<div 
-key={msg.id}
-style={{ 
-backgroundColor: BLUE,
-borderRadius: "20px",
-padding: "8px",
-}}
->
-<div style={{
-backgroundColor: WHITE,
-borderRadius: "14px",
-padding: "32px",
-}}>
-{/* JUDUL */}
-<div style={{
-fontSize: "50px",
-fontWeight: 800,
-color: BLUE,
-letterSpacing: "-0.03em",
-lineHeight: 1.05,
-margin: 0,
 fontFamily: FONT_FAMILY,
-marginBottom: "20px",
 }}>
-{msg.title}
+{currentMsg.category}
+</span>
+</div>
+</div>
 </div>
 
 {/* DESKRIPSI */}
@@ -892,208 +802,327 @@ marginBottom: "20px",
 fontSize: "50px",
 fontWeight: 500,
 color: BLUE,
-lineHeight: 1.25,
+lineHeight: 1.2,
 letterSpacing: "-0.02em",
 fontFamily: FONT_FAMILY,
-marginBottom: "28px",
+marginBottom: "36px",
 opacity: 0.9,
 }}>
-{msg.description}
+{currentMsg.description}
 </div>
 
-{/* META INFO */}
+{/* META INFO - HORIZONTAL (ke samping), DOUBLE BG PUTIH-BIRU */}
 <div style={{
 display: "flex",
-flexDirection: "column",
+flexDirection: "row",
 gap: "12px",
-paddingTop: "24px",
-borderTop: `2px solid ${BLUE}20`,
+flexWrap: "wrap",
+paddingTop: "28px",
+borderTop: `2px solid ${BLUE}15`,
 }}>
-{/* AUTHOR DENGAN VERIFIED BADGE */}
-<div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+{/* AUTHOR dengan verified Instagram */}
+<div style={{
+backgroundColor: BLUE,
+borderRadius: "14px",
+padding: "6px",
+flex: "1 1 240px",
+minWidth: "240px",
+}}>
+<div style={{
+backgroundColor: WHITE,
+borderRadius: "10px",
+padding: "14px 18px",
+display: "flex",
+alignItems: "center",
+gap: "12px",
+}}>
+<div style={{
+width: "40px",
+height: "40px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+flexShrink: 0,
+}}>
+<PeopleIcon size={20} color={WHITE} />
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{
+fontSize: "10px",
+fontWeight: 800,
+color: BLUE,
+opacity: 0.6,
+letterSpacing: "0.8px",
+textTransform: "uppercase",
+fontFamily: FONT_FAMILY,
+marginBottom: "2px",
+}}>Author</div>
+<div style={{
+display: "flex",
+alignItems: "center",
+gap: "4px",
+}}>
 <span style={{
+fontSize: "15px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+overflow: "hidden",
+textOverflow: "ellipsis",
+whiteSpace: "nowrap",
+}}>
+{currentMsg.author}
+</span>
+<VerifiedSeal size={14} variant="blue-on-white" />
+</div>
+</div>
+</div>
+</div>
+
+{/* TEAMS */}
+<div style={{
+backgroundColor: BLUE,
+borderRadius: "14px",
+padding: "6px",
+flex: "1 1 240px",
+minWidth: "240px",
+}}>
+<div style={{
+backgroundColor: WHITE,
+borderRadius: "10px",
+padding: "14px 18px",
+display: "flex",
+alignItems: "center",
+gap: "12px",
+}}>
+<div style={{
+width: "40px",
+height: "40px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+flexShrink: 0,
+}}>
+<CareerIcon size={22} color={WHITE} />
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{
+fontSize: "10px",
+fontWeight: 800,
+color: BLUE,
+opacity: 0.6,
+letterSpacing: "0.8px",
+textTransform: "uppercase",
+fontFamily: FONT_FAMILY,
+marginBottom: "2px",
+}}>Teams</div>
+<div style={{
+fontSize: "15px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+overflow: "hidden",
+textOverflow: "ellipsis",
+whiteSpace: "nowrap",
+}}>
+{currentMsg.teams}
+</div>
+</div>
+</div>
+</div>
+
+{/* DATE POSTED */}
+<div style={{
+backgroundColor: BLUE,
+borderRadius: "14px",
+padding: "6px",
+flex: "1 1 240px",
+minWidth: "240px",
+}}>
+<div style={{
+backgroundColor: WHITE,
+borderRadius: "10px",
+padding: "14px 18px",
+display: "flex",
+alignItems: "center",
+gap: "12px",
+}}>
+<div style={{
+width: "40px",
+height: "40px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+flexShrink: 0,
+}}>
+<ClockIcon size={20} color={WHITE} />
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{
+fontSize: "10px",
+fontWeight: 800,
+color: BLUE,
+opacity: 0.6,
+letterSpacing: "0.8px",
+textTransform: "uppercase",
+fontFamily: FONT_FAMILY,
+marginBottom: "2px",
+}}>Date Posted</div>
+<div style={{
+fontSize: "15px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+overflow: "hidden",
+textOverflow: "ellipsis",
+whiteSpace: "nowrap",
+}}>
+{currentMsg.datePosted}
+</div>
+</div>
+</div>
+</div>
+
+{/* KETERANGAN */}
+<div style={{
+backgroundColor: BLUE,
+borderRadius: "14px",
+padding: "6px",
+flex: "1 1 240px",
+minWidth: "240px",
+}}>
+<div style={{
+backgroundColor: WHITE,
+borderRadius: "10px",
+padding: "14px 18px",
+display: "flex",
+alignItems: "center",
+gap: "12px",
+}}>
+<div style={{
+width: "40px",
+height: "40px",
+borderRadius: "50%",
+backgroundColor: BLUE,
+display: "flex",
+alignItems: "center",
+justifyContent: "center",
+flexShrink: 0,
+}}>
+<DocsIcon size={20} color={WHITE} />
+</div>
+<div style={{ flex: 1, minWidth: 0 }}>
+<div style={{
+fontSize: "10px",
+fontWeight: 800,
+color: BLUE,
+opacity: 0.6,
+letterSpacing: "0.8px",
+textTransform: "uppercase",
+fontFamily: FONT_FAMILY,
+marginBottom: "2px",
+}}>Keterangan</div>
+<div style={{
+fontSize: "15px",
+fontWeight: 800,
+color: BLUE,
+fontFamily: FONT_FAMILY,
+overflow: "hidden",
+textOverflow: "ellipsis",
+whiteSpace: "nowrap",
+}}>
+{currentMsg.note}
+</div>
+</div>
+</div>
+</div>
+</div>
+
+{/* NAVIGASI PREV / NEXT */}
+<div style={{
+display: "flex",
+justifyContent: "space-between",
+alignItems: "center",
+marginTop: "28px",
+gap: "12px",
+}}>
+<button
+onClick={handlePrev}
+style={{
+padding: "12px 24px",
+backgroundColor: BLUE,
+color: WHITE,
+border: "none",
+borderRadius: "12px",
 fontSize: "13px",
 fontWeight: 800,
-color: WHITE,
-backgroundColor: BLUE,
-padding: "6px 12px",
-borderRadius: "8px",
-letterSpacing: "0.5px",
-textTransform: "uppercase",
-}}>
-Author
-</span>
-<span style={{
-fontSize: "16px",
-fontWeight: 700,
-color: BLUE,
+cursor: "pointer",
 fontFamily: FONT_FAMILY,
 display: "inline-flex",
 alignItems: "center",
+gap: "8px",
+letterSpacing: "0.5px",
+textTransform: "uppercase",
+boxShadow: "0 6px 20px rgba(13,60,252,0.25)",
+}}
+>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+Sebelumnya
+</button>
+
+<div style={{
+display: "flex",
 gap: "6px",
+alignItems: "center",
 }}>
-{msg.author}
-{msg.authorVerified && <VerifiedSeal size={18} variant="blue-on-white" />}
-</span>
-</div>
-
-<div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-<span style={{
-fontSize: "13px",
-fontWeight: 800,
-color: WHITE,
-backgroundColor: BLUE,
-padding: "6px 12px",
-borderRadius: "8px",
-letterSpacing: "0.5px",
-textTransform: "uppercase",
-}}>
-Teams
-</span>
-<span style={{
-fontSize: "16px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-}}>
-{msg.teams}
-</span>
-</div>
-
-<div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-<span style={{
-fontSize: "13px",
-fontWeight: 800,
-color: WHITE,
-backgroundColor: BLUE,
-padding: "6px 12px",
-borderRadius: "8px",
-letterSpacing: "0.5px",
-textTransform: "uppercase",
-}}>
-Date Posted
-</span>
-<span style={{
-fontSize: "16px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-}}>
-{msg.datePosted}
-</span>
-</div>
-
-<div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-<span style={{
-fontSize: "13px",
-fontWeight: 800,
-color: WHITE,
-backgroundColor: BLUE,
-padding: "6px 12px",
-borderRadius: "8px",
-letterSpacing: "0.5px",
-textTransform: "uppercase",
-}}>
-Keterangan
-</span>
-<span style={{
-fontSize: "16px",
-fontWeight: 700,
-color: BLUE,
-fontFamily: FONT_FAMILY,
-}}>
-{msg.note}
-</span>
-</div>
-</div>
-</div>
-</div>
+{SYSTEM_MESSAGES.map((_, i) => (
+<div 
+key={i}
+onClick={() => setCurrentIndex(i)}
+style={{
+width: i === currentIndex ? "32px" : "8px",
+height: "8px",
+borderRadius: "4px",
+backgroundColor: i === currentIndex ? BLUE : "rgba(13,60,252,0.25)",
+transition: "all 0.3s ease",
+cursor: "pointer",
+}}
+/>
 ))}
 </div>
-)}
-</div>
 
-{/* FOOTER PAGINATION */}
-<div style={{ 
-padding: "20px 32px", 
-display: "flex", 
-alignItems: "center", 
-justifyContent: "space-between",
-flexShrink: 0,
-borderTop: "1px solid rgba(255,255,255,0.15)",
-backgroundColor: BLUE
-}}>
 <button
-onClick={() => setCurrentPage(1)}
-disabled={currentPage === 1}
+onClick={handleNext}
 style={{
-padding: "10px 20px",
-backgroundColor: currentPage === 1 ? "rgba(255,255,255,0.2)" : WHITE,
-color: currentPage === 1 ? "rgba(255,255,255,0.5)" : BLUE,
+padding: "12px 24px",
+backgroundColor: BLUE,
+color: WHITE,
 border: "none",
-borderRadius: "10px",
+borderRadius: "12px",
 fontSize: "13px",
 fontWeight: 800,
-cursor: currentPage === 1 ? "not-allowed" : "pointer",
+cursor: "pointer",
 fontFamily: FONT_FAMILY,
 display: "inline-flex",
 alignItems: "center",
-gap: "6px",
+gap: "8px",
 letterSpacing: "0.5px",
 textTransform: "uppercase",
+boxShadow: "0 6px 20px rgba(13,60,252,0.25)",
 }}
 >
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{ transform: "rotate(180deg)" }}><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-Halaman 1
-</button>
-
-<div style={{
-display: "flex",
-gap: "6px",
-alignItems: "center",
-}}>
-<div style={{
-width: currentPage === 1 ? "28px" : "8px",
-height: "8px",
-borderRadius: "4px",
-backgroundColor: currentPage === 1 ? WHITE : "rgba(255,255,255,0.4)",
-transition: "all 0.3s ease",
-}} />
-<div style={{
-width: currentPage === 2 ? "28px" : "8px",
-height: "8px",
-borderRadius: "4px",
-backgroundColor: currentPage === 2 ? WHITE : "rgba(255,255,255,0.4)",
-transition: "all 0.3s ease",
-}} />
-</div>
-
-<button
-onClick={() => setCurrentPage(2)}
-disabled={currentPage === 2}
-style={{
-padding: "10px 20px",
-backgroundColor: currentPage === 2 ? "rgba(255,255,255,0.2)" : WHITE,
-color: currentPage === 2 ? "rgba(255,255,255,0.5)" : BLUE,
-border: "none",
-borderRadius: "10px",
-fontSize: "13px",
-fontWeight: 800,
-cursor: currentPage === 2 ? "not-allowed" : "pointer",
-fontFamily: FONT_FAMILY,
-display: "inline-flex",
-alignItems: "center",
-gap: "6px",
-letterSpacing: "0.5px",
-textTransform: "uppercase",
-}}
->
-Halaman 2
-<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+Selanjutnya
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
 </button>
 </div>
 </div>
-</>
+</div>
 );
 };
 
@@ -1516,29 +1545,16 @@ linkHref={iconType === "trust" ? "/trust" : iconType === "career" ? "/careers" :
 );
 };
 
-// ===== LEFT NAVBAR - DENGAN FREE UTILITIES TEXT DI BAWAH LOGO =====
+// ===== LEFT NAVBAR - DENGAN FREE UTILITIES DI BAWAH LOGO =====
 const LeftNavbar = ({ shifted }: { shifted: boolean }) => {
 return (
-<div style={{ 
-position: "fixed", 
-top: "64px", 
-left: shifted ? "340px" : "60px", 
-zIndex: 9000, 
-fontFamily: FONT_FAMILY, 
-transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", 
-willChange: "left" 
-}}>
-{/* ROW 1: Logo Menuru + Navbar Buttons (Teams, Individual, Resources) di samping */}
-<div style={{ 
-display: "flex", 
-alignItems: "center", 
-gap: "16px" 
-}}>
-<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px" }}>
+<div style={{ position: "fixed", top: "64px", left: shifted ? "340px" : "60px", zIndex: 9000, display: "flex", flexDirection: "column", gap: "20px", fontFamily: FONT_FAMILY, transition: "left 0.6s cubic-bezier(0.65, 0, 0.35, 1)", willChange: "left" }}>
+{/* BARIS 1: LOGO MENURU + NAVBAR BUTTONS (Teams, Individual, Resources) */}
+<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+<Link href="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "12px", marginRight: "16px" }}>
 <img src="/images/gfssa.jpg" alt="Menuru" style={{ height: "60px", width: "auto", maxWidth: "none", objectFit: "contain", display: "block", flexShrink: 0, mixBlendMode: "multiply" }} />
 <span style={{ color: BLUE, fontSize: "60px", fontWeight: 700, letterSpacing: "-0.03em", fontFamily: FONT_FAMILY, lineHeight: 1, whiteSpace: "nowrap" }}>Menuru</span>
 </Link>
-<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
 <NavbarButton label="Teams" panelTitle="Trust" panelDescription="Your security and privacy are our top priorities with end-to-end encryption." panelImage="/images/p0l.jpg" panelRightTitle="Why Trust Us" panelRightDescription="Our systems are monitored 24/7 to protect your data." iconType="trust" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton label="Individual" panelTitle="Careers" panelDescription="Join our team and build a meaningful career in a supportive environment." panelImage="/images/xxz.jpg" panelRightTitle="Life at Menuru" panelRightDescription="A collaborative, flexible work culture with plenty of opportunities to grow together." iconType="career" bigPanelWidth={850} bigPanelHeight={260} />
 <NavbarButton 
@@ -1566,33 +1582,35 @@ descriptionTextColor="rgba(255,255,255,0.92)"
 isResources={true} 
 />
 </div>
-</div>
 
-{/* ROW 2: Free Utilities text di bawah logo Menuru (bukan di bawah navbar buttons) */}
+{/* BARIS 2: FREE UTILITIES - DI BAWAH LOGO MENURU (bukan di navbar buttons) */}
 <div style={{ 
+marginLeft: "0px", 
 marginTop: "-8px",
-marginLeft: "0px",
-lineHeight: 0.92,
+lineHeight: 1.05,
 }}>
 <div style={{ 
 fontSize: "90px", 
-fontWeight: 300, 
+fontWeight: 400, 
 color: BLACK, 
-letterSpacing: "-0.04em", 
 fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.03em",
 whiteSpace: "nowrap",
 }}>
-Free <span style={{ color: FADED, fontWeight: 300 }}>Utilities</span>
+<span style={{ opacity: 1 }}>Free </span>
+<span style={{ opacity: 0.35 }}>Utilities</span>
 </div>
 <div style={{ 
 fontSize: "90px", 
-fontWeight: 300, 
+fontWeight: 400, 
 color: BLACK, 
-letterSpacing: "-0.04em", 
 fontFamily: FONT_FAMILY, 
+letterSpacing: "-0.03em",
 whiteSpace: "nowrap",
+marginTop: "-10px",
 }}>
-<span style={{ color: FADED, fontWeight: 300 }}>for</span> Everyone
+<span style={{ opacity: 0.35 }}>For </span>
+<span style={{ opacity: 1 }}>Everyone</span>
 </div>
 </div>
 </div>
@@ -1684,7 +1702,7 @@ return (
 </div>
 </div>
 <p style={{ margin: 0, color: WHITE, fontSize: "14px", lineHeight: 1.6, opacity: 0.95 }}>
-Google Authenticator menambahkan lapisan keamanan ekstra dengan kode 6 digit yang berubah setiap 30 detik. Setup dilakukan <strong>sekali saja</strong>; setelah aktif, secret tidak bisa diganti tanpa menonaktifkan terlebih dahulu.
+Google Authenticator menambahkan lapisan keamanan ekstra dengan kode 6 digit yang berubah setiap 30 detik.
 </p>
 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "8px" }}>
 {!enabled ? (
@@ -1960,7 +1978,7 @@ return (
 </div>
 </div>
 <p style={{ margin: 0, color: WHITE, fontSize: "14px", lineHeight: 1.6, opacity: 0.95 }}>
-Passkey menggunakan standar WebAuthn: fingerprint, Face ID, Windows Hello, PIN perangkat, atau security key USB. Data kriptografi tersimpan di perangkat Anda, tidak pernah dikirim ke server.
+Passkey menggunakan standar WebAuthn: fingerprint, Face ID, Windows Hello, PIN perangkat, atau security key USB.
 </p>
 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
 {!webAuthnSupported && <span style={{ padding: "6px 12px", backgroundColor: "#fef3c7", color: "#92400e", borderRadius: "8px", fontSize: "12px", fontWeight: 700 }}>Browser tidak mendukung WebAuthn</span>}
@@ -3067,7 +3085,7 @@ fontFamily: FONT_FAMILY,
 </Link>
 </div>
 </div>
-<SystemMessagesPanel open={showSystemMessages} onClose={() => setShowSystemMessages(false)} />
+{showSystemMessages && <SystemMessagesInline />}
 </>
 );
 }
@@ -3076,18 +3094,19 @@ return (
 <div style={{ position: "fixed", top: "64px", right: "24px", zIndex: 9000, fontFamily: FONT_FAMILY, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "10px" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
 <button
-onClick={() => setShowSystemMessages(true)}
+onClick={() => setShowSystemMessages(!showSystemMessages)}
 style={{ 
 display: "inline-flex", 
 alignItems: "center", 
 gap: "8px", 
 padding: "10px 14px", 
-backgroundColor: BLUE, 
+backgroundColor: showSystemMessages ? BLACK : BLUE, 
 borderRadius: "10px", 
-border: `1px solid ${BLUE}`, 
+border: `1px solid ${showSystemMessages ? BLACK : BLUE}`, 
 boxShadow: "0 8px 24px rgba(13,60,252,0.35)", 
 cursor: "pointer",
-position: "relative"
+position: "relative",
+transition: "all 0.2s ease"
 }}
 title="Pesan Sistem"
 >
@@ -3123,7 +3142,7 @@ fontFamily: FONT_FAMILY,
 <button onClick={handleLogout} style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", backgroundColor: BLUE, color: WHITE, borderRadius: "10px", border: `1px solid ${BLUE}`, boxShadow: "0 8px 24px rgba(13,60,252,0.35)", fontFamily: FONT_FAMILY, fontSize: "14px", fontWeight: 700, cursor: "pointer" }}>Logout<LogoutIcon size={16} color={WHITE} /></button>
 </div>
 </div>
-<SystemMessagesPanel open={showSystemMessages} onClose={() => setShowSystemMessages(false)} />
+{showSystemMessages && <SystemMessagesInline />}
 </>
 );
 };
